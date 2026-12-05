@@ -42,9 +42,22 @@ button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:
 .seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .seg>span{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
 .pb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.pb label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
-.pb input{flex:1;accent-color:var(--acc);min-width:120px}
-.pb output{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5em;text-align:right}
+.pb label{font-size:14px;font-weight:650;white-space:nowrap}
+.pb input{accent-color:var(--acc)}
+.pb output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px;color:var(--muted)}
+.trk{flex:1 1 260px;display:flex;flex-direction:column;gap:2px;min-width:200px}
+.trk input{width:100%;margin:0}
+.bands{display:flex;gap:2px;font-size:12.5px;color:var(--muted)}
+.bands span{padding-top:3px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gauges{display:grid;gap:6px;margin:6px 0 8px}
+.g{display:grid;grid-template-columns:4.8em minmax(0,1fr) 6.8em 5.6em;align-items:center;gap:8px;font-size:14px}
+.g>span{font-weight:650}
+.gb{height:16px;border-radius:4px;background:var(--chip);border:1px solid var(--line);overflow:hidden}
+.gb i{display:block;height:100%;background:var(--cv);width:0}
+.gb i.p{background:var(--cp)}
+.g b{font-variant-numeric:tabular-nums;text-align:right}
+.g em{font-style:normal;font-size:13px;font-weight:650;white-space:nowrap}
+.g em.r{color:var(--cv)}.g em.f{color:var(--cp)}
 .duct{position:relative;background:var(--st);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #cv{display:block;width:100%;height:350px;touch-action:none;cursor:ew-resize}
 .under{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:stretch}
@@ -100,6 +113,7 @@ body{display:block;height:auto}
 #cv{height:290px}
 .panel{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .pb output{min-width:0}
+.g{grid-template-columns:4.4em minmax(0,1fr) 5.6em 4.9em;gap:6px;font-size:13.5px}
 }
 @media (max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stats b{font-size:15px}}
 </style>
@@ -108,22 +122,22 @@ body{display:block;height:auto}
 <header class="top">
   <a class="home" href="index.html">← A&amp;P Study Lab</a>
   <h1>Venturi Lab</h1>
-  <p>Subsonic, sonic and supersonic flow through a venturi and a nozzle. Lower the back pressure and watch pressure trade against velocity. Drag across the duct or the charts to probe any point.</p>
+  <p>Subsonic, sonic and supersonic flow through a venturi and a nozzle. Slide the flow speed up and watch pressure fall wherever the air speeds up. Drag across the duct or the charts to probe any point.</p>
 </header>
 
 <main class="app">
   <section class="lab" aria-label="Flow simulator">
     <div class="row">
       <div class="seg" role="group" aria-label="Duct shape"><span>Shape</span><button data-geo="cd" aria-pressed="true">Converging-diverging</button><button data-geo="cn" aria-pressed="false">Convergent only</button></div>
-      <div class="seg" role="group" aria-label="Color the flow by"><span>Color by</span><button data-col="p" aria-pressed="true">Pressure</button><button data-col="v" aria-pressed="false">Velocity</button><button data-col="T" aria-pressed="false">Temperature</button><button data-col="s" aria-pressed="false">Schlieren</button></div>
+      <div class="seg" role="group" aria-label="Color the flow by"><span>Color by</span><button data-col="split" aria-pressed="true">Speed + pressure</button><button data-col="p" aria-pressed="false">Pressure</button><button data-col="v" aria-pressed="false">Velocity</button><button data-col="T" aria-pressed="false">Temperature</button><button data-col="s" aria-pressed="false">Schlieren</button></div>
       <button id="motion" aria-pressed="true">Flow animation</button>
     </div>
     <div class="seg" id="presets" role="group" aria-label="Presets"><span>Presets</span></div>
-    <div class="pb"><label for="pbr">Back pressure p<sub>b</sub> / p<sub>0</sub></label><input id="pbr" type="range" min="0.02" max="1" step="0.001" value="0.094"><output id="pbo" for="pbr"></output></div>
+    <div class="pb"><label for="spd">Flow speed</label><div class="trk"><input id="spd" type="range" min="0" max="1" step="0.001" value="0.25"><div class="bands" id="bands"></div></div><output id="pbo" for="spd"></output></div>
     <div class="duct"><canvas id="cv" tabindex="0" aria-label="Duct with flow, manometer tubes and probe. Use left and right arrow keys to move the probe."></canvas></div>
     <div class="under">
-      <div class="legend"><b id="lgT" style="color:var(--ink)"></b><div class="bar" id="lgB"></div><div class="ends"><span id="lgL"></span><span id="lgH"></span></div><span>Blue manometer columns: height = static pressure at that tap. Supply: 30 psia, 59 °F. Air, γ = 1.4.</span></div>
-      <div class="probe" aria-live="polite"><h4 id="prT"></h4><div class="pgrid" id="prG"></div><p id="prR"></p></div>
+      <div class="legend"><b id="lgT" style="color:var(--ink)"></b><div class="bar" id="lgB"></div><div class="ends"><span id="lgL"></span><span id="lgH"></span></div><span>At each tap: <b style="color:var(--cp)">blue column = pressure</b> (full = 30 psia supply), <b style="color:var(--cv)">orange column = speed</b> (full = 1,800 ft/s). Supply 30 psia, 59 °F. Air, γ = 1.4.</span></div>
+      <div class="probe" aria-live="polite"><h4 id="prT"></h4><div class="gauges"><div class="g"><span>Speed</span><div class="gb"><i id="gV"></i></div><b id="gVn"></b><em id="gVa"></em></div><div class="g"><span>Pressure</span><div class="gb"><i id="gP" class="p"></i></div><b id="gPn"></b><em id="gPa"></em></div></div><div class="pgrid" id="prG"></div><p id="prR"></p></div>
     </div>
     <div class="charts"><svg id="ch" role="img" aria-label="Pressure, velocity, temperature and density along the duct"></svg><p id="chc" style="margin:0;padding:0 14px 10px;font-size:13px;color:var(--muted)"></p></div>
   </section>
@@ -132,7 +146,7 @@ body{display:block;height:auto}
     <h2 id="nowT"></h2>
     <p id="nowP"></p>
     <div class="stats" id="stats"></div>
-    <figure><svg id="mf" viewBox="0 0 360 150" role="img" aria-label="Mass flow versus back pressure"></svg><figcaption>Mass flow rises as you lower the back pressure, until the throat reaches Mach 1. After that it's fixed: the nozzle is <b>choked</b>.</figcaption></figure>
+    <figure><svg id="mf" viewBox="0 0 360 150" role="img" aria-label="Mass flow versus back pressure"></svg><figcaption>Speeding up the flow means lowering the outside (back) pressure. Mass flow rises until the throat reaches Mach 1, then stays fixed: the nozzle is <b>choked</b>.</figcaption></figure>
 
     <h3>The area–velocity rule</h3>
     <div class="scroll"><table class="rule"><thead><tr><th></th><th>Converging<br>(area shrinks)</th><th>Diverging<br>(area grows)</th></tr></thead><tbody>
@@ -239,16 +253,16 @@ function solve(pb){
   const g=GEO[geo], c=crit(), o={pb,...c,xs:null}; let Mx, p0x=()=>1;
   if(pb>=0.9995){ o.reg='none'; o.md=0; Mx=()=>0; }
   else if(geo==='cd'){
-    if(pb>c.p1+.0015){ const Me=MofP(pb), As=g.Ae/AR(Me); o.reg='sub'; o.md=As; Mx=x=>Msub(area(x)/As); }
-    else if(pb>=c.p1-.0015){ o.reg='sonic'; o.md=1; Mx=x=>Msub(area(x)); }
+    if(pb>c.p1+2e-6){ const Me=MofP(pb), As=g.Ae/AR(Me); o.reg='sub'; o.md=As; Mx=x=>Msub(area(x)/As); }
+    else if(pb>=c.p1-2e-6){ o.reg='sonic'; o.md=1; Mx=x=>Msub(area(x)); }
     else if(pb>c.p2){ o.reg='shock'; o.md=1;
       const xs=bis(s=>{ const M1=Msup(area(s)), r=nsP0(M1); return r*prs(Msub(g.Ae*r))-pb; },g.xt+1e-4,1);
       const M1=Msup(area(xs)), r=nsP0(M1); Object.assign(o,{xs,M1,M2:nsM2(M1),r,pj:nsP(M1)});
       Mx=x=>x<=g.xt?Msub(area(x)):x<xs?Msup(area(x)):Msub(area(x)*r); p0x=x=>x<xs?1:r; }
     else { o.md=1; o.reg=Math.abs(pb-c.p3)<.004?'design':pb>c.p3?'over':'under'; Mx=x=>x<=g.xt?Msub(area(x)):Msup(area(x)); }
   } else {
-    if(pb>c.p1+.0015){ const Me=MofP(pb), As=1/AR(Me); o.reg='cnsub'; o.md=As; Mx=x=>Msub(area(x)/As); }
-    else { o.reg=pb>=c.p1-.0015?'cnchoke':'cnunder'; o.md=1; Mx=x=>Msub(area(x)); }
+    if(pb>c.p1+2e-6){ const Me=MofP(pb), As=1/AR(Me); o.reg='cnsub'; o.md=As; Mx=x=>Msub(area(x)/As); }
+    else { o.reg=pb>=c.p1-2e-6?'cnchoke':'cnunder'; o.md=1; Mx=x=>Msub(area(x)); }
   }
   const N=260, X=[...Array(N+1)].map((_,i)=>i/N);
   X.push(g.xt); if(o.xs) X.push(o.xs-1e-7,o.xs+1e-7); X.sort((a,b)=>a-b);
@@ -261,9 +275,16 @@ const mdotOf=pb=>{ const c=crit(); if(pb>=1) return 0; if(pb<=c.p1) return 1; co
 
 /* ---------- state ---------- */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let pb=.094, col='p', motion=!reduce, S=null, REF=[], probeX=.38;
-const PRE={cd:[['Subsonic venturi',.97],['Sonic throat (choked)','p1'],['Shock in nozzle',.7],['Over-expanded',.3],['Supersonic (design)','p3'],['Under-expanded',.04]],cn:[['Subsonic',.8],['Just choked','p1'],['Choked, under-expanded',.3]]};
-const pv=v=>typeof v==='string'?crit()[v]:v;
+let pb=.9, col='split', motion=!reduce, S=null, REF=[], probeX=.38, tT=.25, tD=.25;
+const PRE={cd:[['Subsonic venturi',.25],['Sonic throat (choked)',.4],['Shock in nozzle',.52],['Over-expanded',.708],['Supersonic (design)','design'],['Under-expanded',.925]],cn:[['Subsonic',.35],['Just choked',.6],['Choked, under-expanded',.736]]};
+/* flow-speed slider t (0..1) -> back pressure. CD: 0-0.4 throat Mach 0 to 1; 0.4-0.65 shock walks from throat to exit; 0.65-1 outside pressure keeps falling. CN: 0-0.6 exit Mach 0 to 1; then choked. */
+function pbOf(t){ const g=GEO[geo]; if(t<=0) return 1;
+  if(geo==='cd'){ const c=crit(); if(t<.4){ const Mt=t/.4*.999; return prs(Msub(g.Ae*AR(Mt))); }
+    if(t<.65){ const xs=g.xt+(t-.4)/.25*(1-g.xt); if(xs<=g.xt+1e-4) return c.p1; const r=nsP0(Msup(area(xs))); return r*prs(Msub(g.Ae*r)); }
+    return c.p2*Math.pow(.02/c.p2,(t-.65)/.35); }
+  if(t<.6) return prs(t/.6*.999); const p1=prs(1); return p1*Math.pow(.1/p1,(t-.6)/.4); }
+const tDesign=()=>{ const c=crit(); return .65+.35*Math.log(c.p3/c.p2)/Math.log(.02/c.p2); };
+const tv=v=>v==='design'?tDesign():v;
 const pct=v=>`${(v*100).toFixed(v<.1?1:0)}%`, psi=v=>`${(v*P0).toFixed(1)} psia`, ft=v=>`${Math.round(v).toLocaleString()} ft/s`, fF=t=>`${Math.round((t*T0K-273.15)*9/5+32)} °F`, m2=M=>M.toFixed(2);
 
 /* ---------- canvas ---------- */
@@ -273,7 +294,9 @@ const X=x=>ML+(x-XMIN)/(XMAX-XMIN)*(W-ML-MR), Xi=px=>XMIN+(px-ML)/(W-ML-MR)*(XMA
 function readCss(){ const cs=getComputedStyle(document.documentElement); ['st','ink','muted','line','wall','wall2','glass','acc','cp','cv','ca','ct','cr','panel'].forEach(k=>css[k]=cs.getPropertyValue('--'+k).trim()); }
 const STOPS=[[0,[27,42,107]],[.25,[37,99,201]],[.5,[34,166,160]],[.75,[242,194,48]],[1,[224,72,0]]];
 function cmap(t){ t=Math.max(0,Math.min(1,t)); for(let i=1;i<STOPS.length;i++) if(t<=STOPS[i][0]){ const [a,ca]=STOPS[i-1],[b,cb]=STOPS[i], u=(t-a)/(b-a); return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*u)).join(',')})`; } return 'rgb(224,72,0)'; }
-const COL={p:{n:'Static pressure',v:q=>q.p,lo:'0 psia',hi:'30 psia'},v:{n:'Velocity',v:q=>q.V/1800,lo:'0 ft/s',hi:'1,800 ft/s'},T:{n:'Temperature',v:q=>(q.T-.5)/.5,lo:`${Math.round((.5*T0K-273.15)*1.8+32)} °F`,hi:'59 °F'},s:{n:'Schlieren (density change)',v:null,lo:'steady',hi:'sharp change'}};
+const SPD=[[255,243,230],[217,72,15]], PRS=[[234,241,251],[27,63,143]];
+const mix=(A,t)=>{ t=Math.max(0,Math.min(1,t)); return `rgb(${A[0].map((v,j)=>Math.round(v+(A[1][j]-v)*t)).join(',')})`; }, spdC=V=>mix(SPD,Math.sqrt(Math.max(0,V)/1800)), prsC=p=>mix(PRS,Math.pow(p,2.2));
+const COL={split:{n:'Speed (top half) and pressure (bottom half)',v:null,lo:'slow, low pressure',hi:'fast, high pressure (scale stretched to show small changes)'},p:{n:'Static pressure',v:q=>q.p,lo:'0 psia',hi:'30 psia'},v:{n:'Velocity',v:q=>q.V/1800,lo:'0 ft/s',hi:'1,800 ft/s'},T:{n:'Temperature',v:q=>(q.T-.5)/.5,lo:`${Math.round((.5*T0K-273.15)*1.8+32)} °F`,hi:'59 °F'},s:{n:'Schlieren (density change)',v:null,lo:'steady',hi:'sharp change'}};
 let geomL={};
 function layout(){ const r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); W=r.width; H=r.height; cv.width=Math.round(W*d); cv.height=Math.round(H*d); ctx.setTransform(d,0,0,d,0,0);
   const k=Math.min(H*.105,(W-ML-MR)*.075), hmax=k*Math.sqrt(2.6), wall=8, colL=H*.27, datum=16+colL+6, cy=datum+hmax+wall+14;
@@ -290,22 +313,23 @@ function seedParts(){ parts=[...Array(240)].map(()=>({x:Math.random()*1.36,f:(Ma
 function draw(){
   if(!W) return; const {cy,wall,datum,colL,hmax}=geomL, g=GEO[geo];
   ctx.clearRect(0,0,W,H);
-  const schl=col==='s';
-  const val=q=>schl?0:COL[col].v(q);
+  const schl=col==='s', split=col==='split';
+  const val=q=>schl||split?0:COL[col].v(q);
   /* outside air */
-  if(S.reg!=='none'){ ctx.globalAlpha=.22; ctx.fillStyle=schl?'#9aa1ab':cmap(col==='p'?S.pb:col==='T'?1:0); ctx.fillRect(X(1),cy-hmax*1.5,X(XMAX)-X(1),hmax*3); ctx.globalAlpha=1; }
+  if(S.reg!=='none'){ ctx.globalAlpha=.22; ctx.fillStyle=schl?'#9aa1ab':split?prsC(S.pb):cmap(col==='p'?S.pb:col==='T'?1:0); ctx.fillRect(X(1),cy-hmax*1.5,X(XMAX)-X(1),hmax*3); ctx.globalAlpha=1; }
   /* supply */
-  const hs=hmax*1.2; ctx.fillStyle=schl?'#d8dde2':cmap(col==='p'?1:col==='T'?1:0); ctx.fillRect(X(XMIN),cy-hs,X(0)-X(XMIN),hs*2);
+  const hs=hmax*1.2; if(split){ ctx.fillStyle=spdC(0); ctx.fillRect(X(XMIN),cy-hs,X(0)-X(XMIN),hs); ctx.fillStyle=prsC(1); ctx.fillRect(X(XMIN),cy,X(0)-X(XMIN),hs); } else { ctx.fillStyle=schl?'#d8dde2':cmap(col==='p'?1:col==='T'?1:0); ctx.fillRect(X(XMIN),cy-hs,X(0)-X(XMIN),hs*2); }
   ctx.strokeStyle=css.wall2; ctx.lineWidth=2; ctx.strokeRect(X(XMIN),cy-hs,X(0)-X(XMIN),hs*2);
   /* duct field */
   const x0=X(0), x1=X(1); let prevR=null;
   for(let px=x0;px<x1;px+=2){ const x=Xi(px), q=at(S,x), h=half(x);
     if(schl){ const q2=at(S,Math.min(1,x+.006)), d=Math.min(1,Math.abs(q2.r-q.r)/(.006)*.22); const c=Math.round(225-200*d); ctx.fillStyle=`rgb(${c},${c},${c+6})`; }
+    else if(split){ ctx.fillStyle=spdC(q.V); ctx.fillRect(px,cy-h,2.6,h); ctx.fillStyle=prsC(q.p); ctx.fillRect(px,cy,2.6,h); continue; }
     else ctx.fillStyle=cmap(val(q));
     ctx.fillRect(px,cy-h,2.6,h*2); }
   /* jet */
   if(S.reg!=='none'){ const e=S.ex; for(let px=x1;px<X(XMAX);px+=2){ const u=Xi(px)-1, h=plumeH(u), fade=Math.max(0,1-u/.36);
-      ctx.globalAlpha=.25+.6*fade; ctx.fillStyle=schl?'#c4c9cf':cmap(val(e)); ctx.fillRect(px,cy-h,2.6,h*2); } ctx.globalAlpha=1;
+      ctx.globalAlpha=.25+.6*fade; if(split){ ctx.fillStyle=spdC(e.V); ctx.fillRect(px,cy-h,2.6,h); ctx.fillStyle=prsC(S.pb); ctx.fillRect(px,cy,2.6,h); } else { ctx.fillStyle=schl?'#c4c9cf':cmap(val(e)); ctx.fillRect(px,cy-h,2.6,h*2); } } ctx.globalAlpha=1;
     if(['over','under','cnunder'].includes(S.reg)){ const lam=.11; ctx.strokeStyle=schl?'#1d2229':'rgba(255,255,255,.85)'; ctx.lineWidth=1.6;
       for(let kx=0;kx<3;kx++){ const ua=kx*lam, ub=ua+lam; ctx.globalAlpha=1-kx*.28; ctx.beginPath(); ctx.moveTo(X(1+ua),cy-plumeH(ua)); ctx.lineTo(X(1+ub),cy+plumeH(ub)); ctx.moveTo(X(1+ua),cy+plumeH(ua)); ctx.lineTo(X(1+ub),cy-plumeH(ub)); ctx.stroke(); } ctx.globalAlpha=1; } }
   /* walls */
@@ -313,11 +337,15 @@ function draw(){
   wallPath(-1); wallPath(1);
   /* manometer */
   ctx.strokeStyle=css.wall2; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X(TAPS[geo][0])-14,datum); ctx.lineTo(X(TAPS[geo].at(-1))+14,datum); ctx.stroke();
-  TAPS[geo].forEach(tx=>{ const px=X(tx), q=at(S,tx), top=16, yw=cy-half(tx)-wall;
-    ctx.fillStyle=css.glass; ctx.fillRect(px-2,datum,4,yw-datum);
-    ctx.fillStyle=css.glass; ctx.fillRect(px-6,top,12,datum-top); ctx.strokeStyle=css.wall2; ctx.strokeRect(px-6,top,12,datum-top);
-    const lv=S.reg==='none'?1:q.p; ctx.fillStyle=css.cp; ctx.fillRect(px-5,datum-lv*colL,10,lv*colL); ctx.fillRect(px-1.5,datum,3,yw-datum); });
-  ctx.fillStyle=css.muted; ctx.font='600 12.5px Geist,system-ui,sans-serif'; ctx.textAlign='right'; ctx.fillText('p₀',ML-8,datum-colL+4); ctx.fillText('0',ML-8,datum+4);
+  const cw=W<560?9:12;
+  TAPS[geo].forEach(tx=>{ const px=X(tx), q=at(S,tx), top=16, yw=cy-half(tx)-wall, lv=S.reg==='none'?1:q.p, sv=S.reg==='none'?0:Math.min(1,q.V/1800), xp=px-cw-1, xv=px+1;
+    ctx.fillStyle=css.glass; ctx.fillRect(xp+cw/2-2,datum,4,yw-datum);
+    ctx.strokeStyle=css.wall2; ctx.lineWidth=1;
+    ctx.fillStyle=css.glass; ctx.fillRect(xp,top,cw,datum-top); ctx.strokeRect(xp,top,cw,datum-top);
+    ctx.fillStyle=css.cp; ctx.fillRect(xp+1,datum-lv*colL,cw-2,lv*colL); ctx.fillRect(xp+cw/2-1.5,datum,3,yw-datum);
+    ctx.fillStyle=css.glass; ctx.fillRect(xv,top,cw,datum-top); ctx.strokeRect(xv,top,cw,datum-top);
+    ctx.fillStyle=css.cv; ctx.fillRect(xv+1,datum-sv*colL,cw-2,sv*colL); });
+  ctx.fillStyle=css.muted; ctx.font='600 12.5px Geist,system-ui,sans-serif'; ctx.textAlign='right'; ctx.fillText('max',ML-8,datum-colL+4); ctx.fillText('0',ML-8,datum+4);
   /* markers */
   const lab=(t,x,y,c,al='center')=>{ ctx.font='600 13px Geist,system-ui,sans-serif'; ctx.textAlign=al; ctx.lineWidth=4; ctx.strokeStyle=css.st; ctx.strokeText(t,x,y); ctx.fillStyle=c; ctx.fillText(t,x,y); };
   const yb=cy+hmax+wall+18;
@@ -328,10 +356,11 @@ function draw(){
   if(S.reg!=='none'&&!['sub','cnsub'].includes(S.reg)){ const xt=X(g.xt), ht=half(g.xt); ctx.setLineDash([5,4]); ctx.strokeStyle=css.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xt,cy-ht); ctx.lineTo(xt,cy+ht); ctx.stroke(); ctx.setLineDash([]); lab('M = 1',xt,yb+19,css.ink); }
   if(S.xs){ const xs=X(S.xs), h=half(S.xs); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(xs,cy-h); ctx.lineTo(xs,cy+h); ctx.stroke(); ctx.strokeStyle=css.acc; ctx.lineWidth=2.5; ctx.stroke(); lab('Normal shock',xs,yb+19,css.acc); }
   if(['over','under','cnunder'].includes(S.reg)) lab(S.reg==='over'?'Oblique shocks':'Expansion waves',X(1.18),yb+19,css.ink);
+  if(split){ const h0=half(.02); lab('Speed',X(.012),cy-h0*.45,'#7a2a06','left'); lab('Pressure',X(.012),cy+h0*.55,'#13306e','left'); }
   /* particles */
-  if(S.reg!=='none'){ ctx.fillStyle='rgba(255,255,255,.92)'; ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.2;
+  if(S.reg!=='none'){ ctx.fillStyle='rgba(255,255,255,.95)'; ctx.strokeStyle=split?'rgba(40,44,50,.55)':'rgba(255,255,255,.5)'; ctx.lineWidth=1.2;
     parts.forEach(p=>{ const x=p.x, h=x<=1?half(x):plumeH(x-1), px=X(x), py=cy+p.f*h, v=x<=1?at(S,x).V:S.ex.V, L=Math.min(16,v/90);
-      ctx.beginPath(); ctx.moveTo(px-L,py); ctx.lineTo(px,py); ctx.stroke(); ctx.beginPath(); ctx.arc(px,py,1.7,0,7); ctx.fill(); }); }
+      ctx.beginPath(); ctx.moveTo(px-L,py); ctx.lineTo(px,py); ctx.stroke(); ctx.beginPath(); ctx.arc(px,py,1.9,0,7); ctx.fill(); if(split) ctx.stroke(); }); }
   else { lab('No flow: back pressure equals supply pressure',X(.5),cy+5,css.ink); }
   /* probe */
   const pxp=X(probeX); ctx.strokeStyle=css.ink; ctx.lineWidth=1.5; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(pxp,14); ctx.lineTo(pxp,H-6); ctx.stroke(); ctx.setLineDash([]);
@@ -339,6 +368,8 @@ function draw(){
 }
 let last=performance.now();
 function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(Math.abs(tD-tT)>.0004){ tD+=(tT-tD)*Math.min(1,dt*3.2); if(Math.abs(tD-tT)<.0004) tD=tT; compute(); }
+  if(gT.V&&performance.now()-Math.max(gT.V,gT.P)<1000) gauges();
   if(motion&&S&&S.reg!=='none'){ parts.forEach(p=>{ const v=p.x<=1?at(S,Math.max(0,p.x)).V:S.ex.V; p.x+=v/A0FT*.3*dt; if(p.x>XMAX){ p.x=-.0; p.f=(Math.random()*2-1)*.86; } }); }
   draw(); requestAnimationFrame(frame); }
 
@@ -355,11 +386,13 @@ function charts(){
     s+=`<line x1="${x1}" x2="${x1}" y1="${y0}" y2="${y0+ph}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
     if(geo==='cd') s+=`<line x1="${xs(GEO.cd.xt)}" x2="${xs(GEO.cd.xt)}" y1="${y0}" y2="${y0+ph}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
     body(Y,y0); };
-  panel(0,'Static pressure (fraction of supply p₀)',1,[0,.25,.5,.75,1],t=>t.toFixed(2),(Y)=>{
+  panel(0,w<560?'Speed and pressure together':'Speed and pressure together: as one rises, the other falls',1,[0,.25,.5,.75,1],t=>t.toFixed(2),(Y)=>{
     REF.forEach(r=>{ s+=`<path d="${path(r.pts,q=>q.p,Y)}" fill="none" stroke="var(--ca)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>`; });
     s+=`<line x1="${ML}" x2="${x1}" y1="${Y(.528)}" y2="${Y(.528)}" stroke="var(--acc)" stroke-dasharray="6 4" opacity=".8"/><text x="${ML+6}" y="${Y(.528)-5}" font-size="12" fill="var(--acc)">critical 0.528</text>`;
-    if(S.reg!=='none') s+=`<line x1="${x1}" x2="${w-MR}" y1="${Y(S.pb)}" y2="${Y(S.pb)}" stroke="var(--cp)" stroke-width="2" stroke-dasharray="5 4"/><text x="${w-MR-4}" y="${Y(S.pb)-6}" font-size="12" text-anchor="end" fill="var(--cp)">outside p_b</text>`;
-    s+=`<path d="${path(S.pts,q=>q.p,Y)}" fill="none" stroke="var(--cp)" stroke-width="3"/>`; });
+    if(S.reg!=='none') s+=`<line x1="${x1}" x2="${w-MR}" y1="${Y(S.pb)}" y2="${Y(S.pb)}" stroke="var(--cp)" stroke-width="2" stroke-dasharray="5 4"/><text x="${x1+6}" y="${Y(S.pb)+15}" font-size="12" fill="var(--cp)">outside p_b</text>`;
+    [0,500,1000,1500].forEach(t=>s+=`<text x="${w-MR-2}" y="${Y(t/2000)-3}" font-size="12" text-anchor="end" fill="var(--cv)">${t.toLocaleString()}</text>`);
+    s+=`<path d="${path(S.pts,q=>q.V/2000,Y)}" fill="none" stroke="var(--cv)" stroke-width="3"/><path d="${path(S.pts,q=>q.p,Y)}" fill="none" stroke="var(--cp)" stroke-width="3"/>`;
+    s+=`<text x="${ML+6}" y="${Y(1)+14}" font-size="12" font-weight="650" fill="var(--cp)">${w<560?'Pressure':'Pressure (left scale, fraction of p₀)'}</text><text x="${w-MR-2}" y="${Y(1)+14}" font-size="12" font-weight="650" text-anchor="end" fill="var(--cv)">${w<560?'Speed, ft/s':'Speed (right scale, ft/s)'}</text>`; });
   panel(1,'Velocity (ft/s) and local speed of sound',2000,[0,500,1000,1500,2000],t=>t.toLocaleString(),(Y)=>{
     REF.forEach(r=>{ s+=`<path d="${path(r.pts,q=>q.V,Y)}" fill="none" stroke="var(--ca)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>`; });
     s+=`<path d="${path(S.pts,q=>q.a,Y)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 4"/><text x="${xs(.03)}" y="${Y(S.pts[0].a)-6}" font-size="12" fill="var(--ink)">speed of sound</text>`;
@@ -397,7 +430,15 @@ function nowText(){ const t=S.th, e=S.ex, c=S;
   $('#nowT').textContent=T[0]; $('#nowP').innerHTML=T[1];
   const st=geo==='cd'?[['Throat Mach',m2(t.M)],['Throat pressure',pct(t.p)],['Exit Mach',m2(e.M)],['Exit velocity',ft(e.V)],['Exit pressure',pct(e.p)],['Mass flow',pct(S.md)+' of max']]:[['Exit Mach',m2(e.M)],['Exit velocity',ft(e.V)],['Exit pressure',pct(e.p)],['Exit temperature',fF(e.T)],['Outside',pct(S.pb)],['Mass flow',pct(S.md)+' of max']];
   $('#stats').innerHTML=st.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join(''); }
-function probeText(){ const g=GEO[geo], x=probeX;
+let gPrev=null, gT={V:0,P:0,dV:0,dP:0};
+function gauges(){ const x=probeX; let V,p; if(S.reg==='none'){ V=0; p=1; } else if(x<0){ V=0; p=1; } else if(x>1){ V=S.ex.V; p=S.pb; } else { const q=at(S,x); V=q.V; p=q.p; }
+  const now=performance.now();
+  if(gPrev){ const dv=V-gPrev.V, dp=p-gPrev.p; if(Math.abs(dv)>.3){ gT.V=now; gT.dV=Math.sign(dv); } if(Math.abs(dp)>.0003){ gT.P=now; gT.dP=Math.sign(dp); } }
+  gPrev={V,p};
+  $('#gV').style.width=`${Math.min(100,V/1800*100)}%`; $('#gP').style.width=`${p*100}%`; $('#gVn').textContent=ft(V); $('#gPn').textContent=psi(p);
+  const arr=(el,t,d)=>{ const on=now-t<900&&d; el.textContent=on?(d>0?'▲ rising':'▼ falling'):''; el.className=on?(d>0?'r':'f'):''; };
+  arr($('#gVa'),gT.V,gT.dV); arr($('#gPa'),gT.P,gT.dP); }
+function probeText(){ gauges(); const g=GEO[geo], x=probeX;
   if(x>1){ $('#prT').textContent='Probe: outside the nozzle'; $('#prG').innerHTML=''; $('#prR').innerHTML=S.reg==='none'?'No flow.':`Outside, the jet's pressure settles to the back pressure: <b>${psi(S.pb)}</b> (${pct(S.pb)} of supply).`; return; }
   if(x<0){ $('#prT').textContent='Probe: supply'; $('#prG').innerHTML=''; $('#prR').textContent='The supply (stagnation) conditions: 30 psia, 59 °F, essentially at rest.'; return; }
   const q=at(S,x), sec=Math.abs(x-g.xt)<.012?'throat':x<g.xt?'conv':'div', sup=q.M>1.0005, secN={conv:'converging section',div:'diverging section',throat:geo==='cd'?'throat':'exit (throat)'}[sec];
@@ -408,16 +449,19 @@ function probeText(){ const g=GEO[geo], x=probeX;
   if(S.xs&&Math.abs(x-S.xs)<.02) r+=' You\'re right at the normal shock.';
   $('#prR').innerHTML=r;
   document.querySelectorAll('.rule td').forEach(td=>td.classList.toggle('on',S.reg!=='none'&&sec!=='throat'&&td.dataset.c===`${sup?'sup':'sub'}-${sec}`)); }
-function legend(){ const c=COL[col]; $('#lgT').textContent=`Color: ${c.n}`; $('#lgB').style.background=col==='s'?'linear-gradient(90deg,#e1e1e7,#191920)':`linear-gradient(90deg,${[0,.25,.5,.75,1].map(cmap).join(',')})`; $('#lgL').textContent=c.lo; $('#lgH').textContent=c.hi; }
+function legend(){ const c=COL[col]; $('#lgT').textContent=`Color: ${c.n}`; $('#lgB').style.height=col==='split'?'18px':'12px'; $('#lgB').style.background=col==='split'?`linear-gradient(90deg,${spdC(0)},${spdC(1800)}) top/100% 50% no-repeat, linear-gradient(90deg,${prsC(0)},${prsC(1)}) bottom/100% 50% no-repeat`:col==='s'?'linear-gradient(90deg,#e1e1e7,#191920)':`linear-gradient(90deg,${[0,.25,.5,.75,1].map(cmap).join(',')})`; $('#lgL').textContent=c.lo; $('#lgH').textContent=c.hi; }
 
 /* ---------- update ---------- */
-function refs(){ const save=pb; REF=geo==='cd'?[['subsonic',.97],['sonic','p1'],['supersonic design','p3']].map(([n,v])=>({n,pts:solve(pv(v)).pts})):[['subsonic',.8],['choked','p1']].map(([n,v])=>({n,pts:solve(pv(v)).pts})); pb=save; }
-function update(){ S=solve(pb); $('#pbo').textContent=`${pb.toFixed(3)} (${psi(pb)})`; $('#pbr').value=pb; nowText(); probeText(); mfChart(); charts();
-  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(pv(PRE[geo][+b.dataset.i][1])-pb)<.0006))); }
+function refs(){ REF=(geo==='cd'?[['subsonic',.25],['sonic',.4],['supersonic design','design']]:[['subsonic',.35],['choked',.6]]).map(([n,v])=>({n,pts:solve(pbOf(tv(v))).pts})); }
+function compute(){ pb=pbOf(tD); S=solve(pb); $('#pbo').textContent=`Outside pressure ${pb.toFixed(3)} p₀ (${psi(pb)})`; nowText(); probeText(); mfChart(); charts(); }
+function setT(t,instant){ tT=Math.max(0,Math.min(1,t)); $('#spd').value=tT; if(instant||reduce){ tD=tT; compute(); }
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(tv(PRE[geo][+b.dataset.i][1])-tT)<.002))); }
+function bands(){ const B=geo==='cd'?[['Subsonic venturi',.4,'#2563c9'],['Choked, shock inside',.25,'#e04800'],['Supersonic exit',.35,'#7d3cc7']]:[['Subsonic',.6,'#2563c9'],['Choked at Mach 1',.4,'#e04800']];
+  $('#bands').innerHTML=B.map(([n,w,c])=>`<span style="flex:${w};border-top:4px solid ${c}">${n}</span>`).join(''); }
 function presets(){ $('#presets').innerHTML='<span>Presets</span>'+PRE[geo].map(([n],i)=>`<button data-i="${i}">${n}</button>`).join(''); }
-$('#presets').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; pb=pv(PRE[geo][+b.dataset.i][1]); update(); });
-$('#pbr').addEventListener('input',e=>{ pb=+e.target.value; update(); });
-document.querySelectorAll('[data-geo]').forEach(b=>b.addEventListener('click',()=>{ geo=b.dataset.geo; document.querySelectorAll('[data-geo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); probeX=geo==='cd'?.38:.995; pb=geo==='cd'?pv('p3'):.3; presets(); refs(); update(); }));
+$('#presets').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; setT(tv(PRE[geo][+b.dataset.i][1])); });
+$('#spd').addEventListener('input',e=>setT(+e.target.value));
+document.querySelectorAll('[data-geo]').forEach(b=>b.addEventListener('click',()=>{ geo=b.dataset.geo; document.querySelectorAll('[data-geo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); probeX=geo==='cd'?.38:.995; presets(); bands(); refs(); setT(geo==='cd'?.25:.35,true); }));
 document.querySelectorAll('[data-col]').forEach(b=>b.addEventListener('click',()=>{ col=b.dataset.col; document.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); legend(); }));
 const mb=$('#motion'); mb.setAttribute('aria-pressed',String(motion)); mb.onclick=()=>{ motion=!motion; mb.setAttribute('aria-pressed',String(motion)); };
 /* probe dragging on duct and charts */
@@ -427,9 +471,9 @@ cv.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight')
 new ResizeObserver(()=>{ layout(); charts(); }).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ readCss(); });
 new MutationObserver(readCss).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-readCss(); presets(); legend(); seedParts(); pb=pv('p3'); refs(); layout(); update(); requestAnimationFrame(frame);
+readCss(); presets(); bands(); legend(); seedParts(); refs(); layout(); setT(.25,true); requestAnimationFrame(frame);
 const HS={subsonic:['cd',0],sonic:['cd',1],shock:['cd',2],supersonic:['cd',4],convergent:['cn',2]};
-function fromHash(){ const h=HS[location.hash.slice(1)]; if(!h) return; if(h[0]!==geo) document.querySelector(`[data-geo=${h[0]}]`).click(); pb=pv(PRE[geo][h[1]][1]); update(); }
+function fromHash(){ const h=HS[location.hash.slice(1)]; if(!h) return; if(h[0]!==geo) document.querySelector(`[data-geo=${h[0]}]`).click(); setT(tv(PRE[geo][h[1]][1]),true); }
 fromHash(); window.addEventListener('hashchange',fromHash);
 }
 </script>
