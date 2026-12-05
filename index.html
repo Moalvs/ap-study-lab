@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>A&amp;P Study Lab</title>
-<meta name="description" content="Interactive 3D engine models and a multimeter lab for A&P students preparing for the FAA oral and practical.">
+<meta name="description" content="Interactive 3D engine models, a venturi and nozzle flow lab, and a multimeter lab for A&P students preparing for the FAA oral and practical.">
 <meta property="og:title" content="A&amp;P Study Lab">
-<meta property="og:description" content="Interactive 3D engine models and a multimeter lab for A&P students preparing for the FAA oral and practical.">
+<meta property="og:description" content="Interactive 3D engine models, a venturi and nozzle flow lab, and a multimeter lab for A&P students preparing for the FAA oral and practical.">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple
 header{padding-block:clamp(28px,4vw,48px) 20px}
 h1{margin:0;font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
 header p{margin:10px 0 0;max-width:62ch;color:var(--muted);font-size:17px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:20px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .pic{display:block;background:var(--pic);border-bottom:1px solid var(--line)}
 .pic svg{display:block;width:100%;height:auto}
@@ -58,7 +58,7 @@ footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
 <div class="wrap">
 <header>
   <h1>A&amp;P Study Lab</h1>
-  <p>Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, and work a meter on aircraft parts. Notes follow the FAA handbooks.</p>
+  <p>Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, watch air go supersonic through a nozzle, and work a meter on aircraft parts. Notes follow the FAA handbooks.</p>
 </header>
 
 <main class="cards">
@@ -140,6 +140,29 @@ footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
       <ul><li>Voltage across a part and to ground; reading a dead circuit</li><li>Resistance with the power off, lead zeroing and color codes</li><li>P-lead and ignition switch check, chafed wire, spark plug resistor</li></ul>
       <div class="jump"><span>Jump to</span><a href="multimeter.html#ign">P-leads</a><a href="multimeter.html#cb">Breaker circuit</a><a href="multimeter.html#ckt">Series-parallel</a></div>
       <a class="open" href="multimeter.html">Open Multimeter Lab</a>
+    </div>
+  </article>
+  <article class="card">
+    <a class="pic" href="venturi.html" aria-label="Open Venturi Lab">
+      <svg viewBox="0 0 400 210" role="img" aria-label="Converging-diverging nozzle colored by pressure, with manometer tubes">
+        <defs><linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#e04800"/><stop offset=".3" stop-color="#f2c230"/><stop offset=".42" stop-color="#22a6a0"/><stop offset=".65" stop-color="#2563c9"/><stop offset="1" stop-color="#1b2a6b"/></linearGradient></defs>
+        <g fill="#c9d3dc" stroke="#8f99a6"><rect x="46" y="16" width="12" height="70" rx="2"/><rect x="94" y="16" width="12" height="70" rx="2"/><rect x="144" y="16" width="12" height="70" rx="2"/><rect x="204" y="16" width="12" height="70" rx="2"/><rect x="264" y="16" width="12" height="70" rx="2"/><rect x="324" y="16" width="12" height="70" rx="2"/></g>
+        <g fill="#2563c9"><rect x="47" y="21" width="10" height="65"/><rect x="95" y="28" width="10" height="58"/><rect x="145" y="50" width="10" height="36"/><rect x="205" y="66" width="10" height="20"/><rect x="265" y="74" width="10" height="12"/><rect x="325" y="79" width="10" height="7"/></g>
+        <g stroke="#2563c9" stroke-width="3"><line x1="52" y1="86" x2="52" y2="94"/><line x1="100" y1="86" x2="100" y2="104"/><line x1="150" y1="86" x2="150" y2="124"/><line x1="210" y1="86" x2="210" y2="118"/><line x1="270" y1="86" x2="270" y2="112"/><line x1="330" y1="86" x2="330" y2="108"/></g>
+        <path d="M30 94 C 90 94 118 128 150 128 C 192 128 262 110 362 106 L362 194 C 262 190 192 172 150 172 C 118 172 90 206 30 206 Z" fill="url(#vg)"/>
+        <path d="M30 94 C 90 94 118 128 150 128 C 192 128 262 110 362 106" fill="none" stroke="#5d6672" stroke-width="7"/><path d="M30 206 C 90 206 118 172 150 172 C 192 172 262 190 362 194" fill="none" stroke="#5d6672" stroke-width="7"/>
+        <rect x="362" y="110" width="34" height="80" fill="#1b2a6b" opacity=".45"/>
+        <line x1="150" y1="122" x2="150" y2="178" stroke="#111418" stroke-width="2" stroke-dasharray="4 3"/>
+        <g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"><path d="M50 130h6M60 160h6M80 145h6M108 138h7M118 160h7M168 144h12M176 156h12M220 136h18M236 166h18M280 128h22M300 152h22M330 140h24M372 150h20"/></g>
+        <text x="150" y="196" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-size="13" font-weight="700" fill="#111418">M = 1</text>
+      </svg>
+    </a>
+    <div class="body">
+      <h2><a href="venturi.html">Venturi Lab</a></h2>
+      <p>Subsonic, sonic and supersonic flow through a venturi and a nozzle, from a real compressible-flow model. Lower the back pressure and watch pressure trade against velocity, the throat choke at Mach 1, and shocks form.</p>
+      <ul><li>The area–velocity rule: why supersonic flow speeds up in a diverging duct</li><li>Choking, the 0.528 critical pressure ratio, normal shocks and shock diamonds</li><li>Carburetor venturi, inlets, diffusers, nozzle guide vanes and exhaust nozzles</li></ul>
+      <div class="jump"><span>Jump to</span><a href="venturi.html#subsonic">Subsonic</a><a href="venturi.html#sonic">Sonic</a><a href="venturi.html#supersonic">Supersonic</a></div>
+      <a class="open" href="venturi.html">Open Venturi Lab</a>
     </div>
   </article>
 </main>

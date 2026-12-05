@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Interactive venturi and nozzle: subsonic, sonic (choked) and supersonic flow, with live pressure, velocity, temperature and density along the duct.">
+<meta property="og:title" content="Venturi Lab">
+<meta property="og:description" content="Interactive venturi and nozzle: subsonic, sonic (choked) and supersonic flow, with live pressure, velocity, temperature and density along the duct.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Venturi Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: physics behind inlets, diffusers and nozzles
+   IDEA the classroom venturi meter (glass duct, a row of manometer tubes) married to a supersonic test nozzle
+   PICTURE the duct itself, coloured by pressure, tracer particles racing through, manometer columns rising and falling
+   COLOUR aluminium chrome; flow field runs deep blue (low) to orange-red (high); pressure blue, velocity orange
+   TYPE Geist 650 headings + Geist text
+   LAYOUT laptop: controls, duct, three aligned charts on the left; live explanation and notes on the right; phone: stacked */
+:root{color-scheme:light;--bg:#e4e7ea;--st:#eef0f3;--panel:#fff;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#e04800;--amb:#fff3cf;--ambl:#dca100;--chip:#f1f3f5;--wall:#8f99a6;--wall2:#5d6672;--cp:#2563c9;--cv:#d9480f;--ca:#7b818c;--ct:#c2412d;--cr:#0f8a7e;--glass:#c9d3dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--st:#181b1f;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;--wall:#6b7480;--wall2:#9aa3ae;--cp:#6ea0ff;--cv:#ff8a4c;--ca:#9aa1ab;--ct:#ff7a5c;--cr:#3fc7b6;--glass:#3a434d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--st:#181b1f;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;--wall:#6b7480;--wall2:#9aa3ae;--cp:#6ea0ff;--cv:#ff8a4c;--ca:#9aa1ab;--ct:#ff7a5c;--cr:#3fc7b6;--glass:#3a434d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+.top{padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.home{display:inline-block;font-size:14px;font-weight:550;color:var(--muted);text-decoration:none;margin-bottom:2px}
+.home:hover{color:var(--acc)}
+h1{margin:0;font-size:clamp(26px,2.4vw,32px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+button{font:inherit;font-weight:550;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 11px;cursor:pointer;white-space:nowrap;font-size:14px}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.lab{min-height:0;overflow-y:auto;padding:12px max(1.5vw,16px) 24px;display:flex;flex-direction:column;gap:10px}
+.lab>*{flex:none}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.seg>span{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
+.pb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.pb label{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pb input{flex:1;accent-color:var(--acc);min-width:120px}
+.pb output{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:9.5em;text-align:right}
+.duct{position:relative;background:var(--st);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#cv{display:block;width:100%;height:350px;touch-action:none;cursor:ew-resize}
+.under{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:stretch}
+.legend{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:210px;flex:1 1 210px}
+.legend .bar{height:12px;border-radius:3px;border:1px solid var(--line)}
+.legend .ends{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.probe{flex:3 1 420px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.probe h4{margin:0 0 4px;font-size:14px;color:var(--head)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:2px 14px;font-size:14px}
+.pgrid div{display:flex;flex-direction:column}
+.pgrid span{font-size:13px;color:var(--muted)}
+.pgrid b{font-variant-numeric:tabular-nums;font-weight:650}
+.probe p{margin:6px 0 0;font-size:14px}
+.charts{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#ch{display:block;width:100%;touch-action:none;cursor:ew-resize}
+#ch text{font-family:Geist,system-ui,sans-serif}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 28px}
+.panel h2{margin:2px 0 8px;font-size:26px;line-height:1.1;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.panel h3{margin:18px 0 8px;font-size:16px;color:var(--head)}
+.panel p{margin:0 0 10px}
+.kick{font-size:13px;font-weight:600;color:var(--acc);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.stats div{background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.stats span{display:block;font-size:12.5px;color:var(--muted)}
+.stats b{font-size:17px;font-variant-numeric:tabular-nums}
+figure{margin:6px 0 4px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--chip);font-size:13px}
+.rule td.on{outline:3px solid var(--acc);outline-offset:-3px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.up{color:var(--cv);font-weight:650}.dn{color:var(--cp);font-weight:650}
+details{border-top:1px solid var(--line)}
+details.last{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:600;color:var(--head);display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+details[open]>summary::after{content:"\2212"}
+details>div{padding:0 2px 12px}
+details ul{margin:0 0 8px;padding-left:18px}
+details li{margin:0 0 6px}
+.oral{margin-top:14px;border:1px solid var(--ambl);border-radius:10px;background:var(--amb);padding:0 12px}
+.oral summary{color:var(--ink)}
+.eq{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin:6px 0;overflow-wrap:anywhere}
+.ref{font-size:13px;color:var(--muted);margin-top:14px}
+.ref b{color:var(--ink)}
+@media (max-width:860px){
+body{display:block;height:auto}
+.app{display:block}
+.lab{overflow:visible;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+#cv{height:290px}
+.panel{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.pb output{min-width:0}
+}
+@media (max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stats b{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="index.html">← A&amp;P Study Lab</a>
+  <h1>Venturi Lab</h1>
+  <p>Subsonic, sonic and supersonic flow through a venturi and a nozzle. Lower the back pressure and watch pressure trade against velocity. Drag across the duct or the charts to probe any point.</p>
+</header>
+
+<main class="app">
+  <section class="lab" aria-label="Flow simulator">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Duct shape"><span>Shape</span><button data-geo="cd" aria-pressed="true">Converging-diverging</button><button data-geo="cn" aria-pressed="false">Convergent only</button></div>
+      <div class="seg" role="group" aria-label="Color the flow by"><span>Color by</span><button data-col="p" aria-pressed="true">Pressure</button><button data-col="v" aria-pressed="false">Velocity</button><button data-col="T" aria-pressed="false">Temperature</button><button data-col="s" aria-pressed="false">Schlieren</button></div>
+      <button id="motion" aria-pressed="true">Flow animation</button>
+    </div>
+    <div class="seg" id="presets" role="group" aria-label="Presets"><span>Presets</span></div>
+    <div class="pb"><label for="pbr">Back pressure p<sub>b</sub> / p<sub>0</sub></label><input id="pbr" type="range" min="0.02" max="1" step="0.001" value="0.094"><output id="pbo" for="pbr"></output></div>
+    <div class="duct"><canvas id="cv" tabindex="0" aria-label="Duct with flow, manometer tubes and probe. Use left and right arrow keys to move the probe."></canvas></div>
+    <div class="under">
+      <div class="legend"><b id="lgT" style="color:var(--ink)"></b><div class="bar" id="lgB"></div><div class="ends"><span id="lgL"></span><span id="lgH"></span></div><span>Blue manometer columns: height = static pressure at that tap. Supply: 30 psia, 59 °F. Air, γ = 1.4.</span></div>
+      <div class="probe" aria-live="polite"><h4 id="prT"></h4><div class="pgrid" id="prG"></div><p id="prR"></p></div>
+    </div>
+    <div class="charts"><svg id="ch" role="img" aria-label="Pressure, velocity, temperature and density along the duct"></svg><p id="chc" style="margin:0;padding:0 14px 10px;font-size:13px;color:var(--muted)"></p></div>
+  </section>
+  <aside class="panel" id="panel">
+    <p class="kick">What's happening now</p>
+    <h2 id="nowT"></h2>
+    <p id="nowP"></p>
+    <div class="stats" id="stats"></div>
+    <figure><svg id="mf" viewBox="0 0 360 150" role="img" aria-label="Mass flow versus back pressure"></svg><figcaption>Mass flow rises as you lower the back pressure, until the throat reaches Mach 1. After that it's fixed: the nozzle is <b>choked</b>.</figcaption></figure>
+
+    <h3>The area–velocity rule</h3>
+    <div class="scroll"><table class="rule"><thead><tr><th></th><th>Converging<br>(area shrinks)</th><th>Diverging<br>(area grows)</th></tr></thead><tbody>
+      <tr><th>Subsonic<br>M &lt; 1</th><td data-c="sub-conv">Velocity <span class="up">↑</span><br>Pressure <span class="dn">↓</span></td><td data-c="sub-div">Velocity <span class="dn">↓</span><br>Pressure <span class="up">↑</span></td></tr>
+      <tr><th>Supersonic<br>M &gt; 1</th><td data-c="sup-conv">Velocity <span class="dn">↓</span><br>Pressure <span class="up">↑</span></td><td data-c="sup-div">Velocity <span class="up">↑</span><br>Pressure <span class="dn">↓</span></td></tr>
+    </tbody></table></div>
+    <p style="font-size:14px;margin-top:8px">Mach 1 can only occur at the throat, the smallest area. The outlined box is where your probe is.</p>
+
+    <h3>Notes</h3>
+    <details><summary>Pressure and velocity always trade</summary><div>
+      <p>Along a streamline with no shock, no heat added and no work done, the flow's energy is fixed. Speed up and static pressure (and temperature) must fall. Slow down and they rise. That's Bernoulli's principle, and it holds in supersonic flow too.</p>
+      <p>What flips at Mach 1 is <b>how the duct's area controls the velocity</b>, not the pressure–velocity trade. Check the charts: wherever velocity climbs, pressure falls.</p>
+    </div></details>
+    <details><summary>Why the rule flips at Mach 1</summary><div>
+      <p>Mass flow is the same at every station: <b>ṁ = ρ · A · V</b> (density × area × velocity).</p>
+      <ul><li>When air speeds up, its density drops: <span class="eq" style="display:inline-block;margin:2px 0">dρ/ρ = −M² · dV/V</span></li>
+      <li>At Mach 0.3, a 1% speed-up lowers density only 0.09%. Density barely changes, so to go faster the area must <b>shrink</b>.</li>
+      <li>At Mach 2, a 1% speed-up lowers density 4%. Density falls faster than speed rises, so to keep ρAV constant the area must <b>grow</b>.</li>
+      <li>Put together: <span class="eq" style="display:inline-block;margin:2px 0">dA/A = (M² − 1) · dV/V</span>. Below Mach 1 the bracket is negative, above Mach 1 it's positive, and at exactly Mach 1 the area must be at a minimum: the throat.</li></ul>
+      <p>The bottom chart shows this: watch density fall steeply in the supersonic part of the nozzle.</p>
+    </div></details>
+    <details><summary>Choking and the critical pressure ratio</summary><div>
+      <ul><li>Lowering the back pressure pulls more air through, until the throat reaches Mach 1. That's the most mass flow the throat can pass. The nozzle is <b>choked</b>.</li>
+      <li>Why it can't pass more: a change in back pressure travels upstream as a pressure wave at the speed of sound. At a Mach 1 throat the air moves downstream as fast as the wave moves upstream, so the supply side never "hears" it.</li>
+      <li>For air, a <b>convergent</b> nozzle chokes when the outside pressure falls to about <b>0.528 × supply pressure</b> (the critical pressure ratio). At the throat then T = 0.833 T₀ and ρ = 0.634 ρ₀.</li>
+      <li>A <b>converging-diverging</b> duct chokes at a much higher back pressure (0.937 here), because its diverging section recovers pressure. A device run this way, a critical-flow or sonic venturi, meters mass flow very precisely.</li>
+      <li>Only raising supply pressure or temperature, or enlarging the throat, changes choked mass flow.</li></ul>
+    </div></details>
+    <details><summary>Shock waves</summary><div>
+      <ul><li>A <b>normal shock</b> is a very thin, sudden jump from supersonic to subsonic flow. Across it pressure, temperature and density jump up and velocity drops.</li>
+      <li>It isn't a smooth trade like the rest of the nozzle: some <b>total pressure is lost</b> (turned into heat). The panel shows how much.</li>
+      <li>Here a normal shock sits inside the diverging section when the back pressure is too high for fully supersonic flow. Lower the back pressure and it moves downstream and out of the nozzle.</li>
+      <li><b>Oblique shocks</b> are angled. They turn the flow and squeeze an over-expanded jet. The repeating pattern they make is the "shock diamonds" (Mach diamonds) you see in afterburner exhaust.</li>
+      <li>Supersonic inlets use shocks on purpose, to slow the air to subsonic before it reaches the compressor.</li></ul>
+    </div></details>
+    <details><summary>Over- and under-expanded jets</summary><div>
+      <ul><li><b>Design point</b>: exit pressure equals outside pressure. A clean, parallel jet.</li>
+      <li><b>Over-expanded</b>: the nozzle expands the gas below outside pressure. Oblique shocks at the lip squeeze the jet inward.</li>
+      <li><b>Under-expanded</b>: the gas leaves above outside pressure and keeps expanding outside, ballooning outward through expansion waves.</li>
+      <li>In both off-design cases the flow <b>inside</b> a supersonic nozzle doesn't change, because conditions downstream can't travel upstream through supersonic flow. Only the jet outside changes.</li>
+      <li>Afterburning engines use a <b>variable</b> nozzle so the exit area can follow the conditions and stay near the design point.</li></ul>
+    </div></details>
+    <details><summary>Low speed: Bernoulli and the carburetor</summary><div>
+      <ul><li>Below about Mach 0.3, density changes so little that air acts incompressible and Bernoulli's equation holds: <span class="eq" style="display:inline-block;margin:2px 0">p + ½ρV² = constant</span> (static + dynamic = total pressure).</li>
+      <li>Example: standard sea-level air (ρ = 0.002377 slug/ft³) moving 200 ft/s through a venturi throat has a dynamic pressure of ½ × 0.002377 × 200² ≈ 47.5 lb/ft², a static pressure drop of about <b>0.33 psi</b>.</li>
+      <li>That low pressure at the throat is what draws fuel out of the carburetor's main discharge nozzle. More airflow, more drop, more fuel: the metering principle.</li>
+      <li>Try the "Subsonic venturi" preset: the manometer columns drop at the throat and climb back in the diverging section.</li></ul>
+    </div></details>
+    <details class="last"><summary>Where you'll find these in the aircraft</summary><div>
+      <div class="scroll"><table><thead><tr><th>Part</th><th>Shape and flow</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>Carburetor venturi</td><td>Converging-diverging, subsonic</td><td>Low pressure at the throat draws fuel</td></tr>
+      <tr><td>Turbine engine inlet (subsonic)</td><td>Diverging, subsonic</td><td>Slows air and raises pressure (ram recovery)</td></tr>
+      <tr><td>Compressor diffuser</td><td>Diverging, subsonic</td><td>Trades velocity for pressure before the combustor; highest pressure in the engine</td></tr>
+      <tr><td>Turbine nozzle guide vanes</td><td>Converging, subsonic up to choked</td><td>Speed the gas up and aim it at the turbine blades</td></tr>
+      <tr><td>Convergent exhaust nozzle</td><td>Converging; chokes at Mach 1 at high power</td><td>Accelerates the exhaust; pressure left over when choked expands outside</td></tr>
+      <tr><td>C-D exhaust nozzle</td><td>Converging-diverging, supersonic past the throat</td><td>Supersonic jet on afterburning engines; usually variable</td></tr>
+      <tr><td>Supersonic inlet</td><td>Converging-diverging, variable</td><td>Slows supersonic air to subsonic through shocks</td></tr>
+      </tbody></table></div>
+    </div></details>
+
+    <details class="oral"><summary>Oral and written exam angle</summary><div>
+      <ul><li>Subsonic <b>divergent</b> duct (inlet, diffuser): velocity decreases, pressure increases.</li>
+      <li>Subsonic <b>convergent</b> duct (nozzle, NGVs): velocity increases, pressure decreases.</li>
+      <li>In a <b>C-D nozzle</b>, gases reach the speed of sound at the throat and accelerate to supersonic in the divergent section.</li>
+      <li>A <b>choked</b> convergent nozzle exits at Mach 1. Raising the pressure ratio further doesn't raise exit velocity; the extra pressure adds pressure thrust instead.</li>
+      <li>Bernoulli: total pressure is constant, so where velocity rises, static pressure falls.</li>
+      <li>The speed of sound depends on temperature (about 1,116 ft/s at 59 °F). Mach number = true speed ÷ local speed of sound.</li>
+      <li>Across a shock wave: pressure, temperature and density rise suddenly and velocity falls.</li></ul>
+    </div></details>
+
+    <h3>Key equations (air, γ = 1.4)</h3>
+    <div class="eq">M = V / a, a = √(γRT) ≈ 49.0 √T(°R) ft/s</div>
+    <div class="eq">p/p₀ = (1 + 0.2M²)<sup>−3.5</sup> · T/T₀ = 1 / (1 + 0.2M²)</div>
+    <div class="eq">At M = 1: p*/p₀ = 0.528 · T*/T₀ = 0.833 · ρ*/ρ₀ = 0.634</div>
+    <div class="eq">ṁ = ρAV (the same at every station)</div>
+    <p class="ref"><b>Read more:</b> FAA-H-8083-30B, Ch 5 Physics for Aviation › Bernoulli's Principle; Speed of Sound; Mach Number; High-Speed Aerodynamics (Compressibility Effects, Shock Waves). FAA-H-8083-32B, Ch 2 › Venturi Principles; Application of Venturi Principle to Carburetor. Ch 1 › Diffuser; Turbine Section. Ch 3 › Turbine Engine Inlet Systems; Variable-Geometry Duct; Convergent Exhaust Nozzle; Convergent-Divergent Exhaust Nozzle.</p>
+    <p class="ref">The model is one-dimensional, isentropic flow with normal shocks: the standard textbook treatment. Real nozzles add friction and boundary layers, and the jet pattern outside the nozzle is drawn qualitatively.</p>
+  </aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ---------- gas dynamics (air) ---------- */
+const G=1.4, RG=287.05, T0K=288.15, P0=30;
+const tr=M=>1/(1+(G-1)/2*M*M), prs=M=>Math.pow(tr(M),G/(G-1)), rho=M=>Math.pow(tr(M),1/(G-1));
+const AR=M=>Math.pow((2/(G+1))*(1+(G-1)/2*M*M),(G+1)/(2*(G-1)))/M;
+function bis(f,a,b){ let fa=f(a); for(let i=0;i<64;i++){ const m=(a+b)/2, fm=f(m); if((fm>0)===(fa>0)){ a=m; fa=fm; } else b=m; } return (a+b)/2; }
+const Msub=ar=>ar<=1.0000001?1:bis(M=>AR(M)-ar,1e-7,1);
+const Msup=ar=>ar<=1.0000001?1:bis(M=>AR(M)-ar,1,30);
+const MofP=p=>Math.sqrt(Math.max(0,2/(G-1)*(Math.pow(p,-(G-1)/G)-1)));
+const nsM2=M=>Math.sqrt((1+(G-1)/2*M*M)/(G*M*M-(G-1)/2));
+const nsP=M=>1+2*G/(G+1)*(M*M-1);
+const nsP0=M=>Math.pow(((G+1)*M*M/2)/(1+(G-1)*M*M/2),G/(G-1))*Math.pow(1/(2*G/(G+1)*M*M-(G-1)/(G+1)),1/(G-1));
+const A0FT=Math.sqrt(G*RG*T0K)*3.28084;
+
+/* ---------- geometry ---------- */
+const GEO={cd:{Ai:2.6,Ae:2.0,xt:0.38},cn:{Ai:2.6,Ae:1,xt:1}};
+let geo='cd';
+function area(x){ const g=GEO[geo]; if(x<=0) return g.Ai; if(x>=1) return g.Ae; if(x<=g.xt) return 1+(g.Ai-1)*.5*(1+Math.cos(Math.PI*x/g.xt)); return 1+(g.Ae-1)*.5*(1-Math.cos(Math.PI*(x-g.xt)/(1-g.xt))); }
+const crit=()=>{ const g=GEO[geo]; if(geo==='cn') return {p1:prs(1)}; const Me3=Msup(g.Ae), p3=prs(Me3); return {p1:prs(Msub(g.Ae)),p3,p2:p3*nsP(Me3),Me3}; };
+
+function solve(pb){
+  const g=GEO[geo], c=crit(), o={pb,...c,xs:null}; let Mx, p0x=()=>1;
+  if(pb>=0.9995){ o.reg='none'; o.md=0; Mx=()=>0; }
+  else if(geo==='cd'){
+    if(pb>c.p1+.0015){ const Me=MofP(pb), As=g.Ae/AR(Me); o.reg='sub'; o.md=As; Mx=x=>Msub(area(x)/As); }
+    else if(pb>=c.p1-.0015){ o.reg='sonic'; o.md=1; Mx=x=>Msub(area(x)); }
+    else if(pb>c.p2){ o.reg='shock'; o.md=1;
+      const xs=bis(s=>{ const M1=Msup(area(s)), r=nsP0(M1); return r*prs(Msub(g.Ae*r))-pb; },g.xt+1e-4,1);
+      const M1=Msup(area(xs)), r=nsP0(M1); Object.assign(o,{xs,M1,M2:nsM2(M1),r,pj:nsP(M1)});
+      Mx=x=>x<=g.xt?Msub(area(x)):x<xs?Msup(area(x)):Msub(area(x)*r); p0x=x=>x<xs?1:r; }
+    else { o.md=1; o.reg=Math.abs(pb-c.p3)<.004?'design':pb>c.p3?'over':'under'; Mx=x=>x<=g.xt?Msub(area(x)):Msup(area(x)); }
+  } else {
+    if(pb>c.p1+.0015){ const Me=MofP(pb), As=1/AR(Me); o.reg='cnsub'; o.md=As; Mx=x=>Msub(area(x)/As); }
+    else { o.reg=pb>=c.p1-.0015?'cnchoke':'cnunder'; o.md=1; Mx=x=>Msub(area(x)); }
+  }
+  const N=260, X=[...Array(N+1)].map((_,i)=>i/N);
+  X.push(g.xt); if(o.xs) X.push(o.xs-1e-7,o.xs+1e-7); X.sort((a,b)=>a-b);
+  o.pts=X.map(x=>{ const M=Mx(x), t=tr(M), q=p0x(x); return {x,A:area(x),M,p:q*prs(M),T:t,r:q*rho(M),V:M*Math.sqrt(t)*A0FT,a:Math.sqrt(t)*A0FT}; });
+  o.th=at(o,g.xt); o.ex=o.pts[o.pts.length-1]; return o;
+}
+function at(o,x){ const P=o.pts; if(x<=0) return P[0]; if(x>=1) return P[P.length-1]; let lo=0,hi=P.length-1; while(hi-lo>1){ const m=(lo+hi)>>1; if(P[m].x<=x) lo=m; else hi=m; }
+  const a=P[lo], b=P[hi], t=(x-a.x)/((b.x-a.x)||1), o2={}; for(const k in a) o2[k]=a[k]+(b[k]-a[k])*t; return o2; }
+const mdotOf=pb=>{ const c=crit(); if(pb>=1) return 0; if(pb<=c.p1) return 1; const Me=MofP(pb); return geo==='cd'?GEO.cd.Ae/AR(Me):1/AR(Me); };
+
+/* ---------- state ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pb=.094, col='p', motion=!reduce, S=null, REF=[], probeX=.38;
+const PRE={cd:[['Subsonic venturi',.97],['Sonic throat (choked)','p1'],['Shock in nozzle',.7],['Over-expanded',.3],['Supersonic (design)','p3'],['Under-expanded',.04]],cn:[['Subsonic',.8],['Just choked','p1'],['Choked, under-expanded',.3]]};
+const pv=v=>typeof v==='string'?crit()[v]:v;
+const pct=v=>`${(v*100).toFixed(v<.1?1:0)}%`, psi=v=>`${(v*P0).toFixed(1)} psia`, ft=v=>`${Math.round(v).toLocaleString()} ft/s`, fF=t=>`${Math.round((t*T0K-273.15)*9/5+32)} °F`, m2=M=>M.toFixed(2);
+
+/* ---------- canvas ---------- */
+const cv=$('#cv'), ctx=cv.getContext('2d'), XMIN=-.08, XMAX=1.36, ML=52, MR=16;
+let W=0,H=0, css={};
+const X=x=>ML+(x-XMIN)/(XMAX-XMIN)*(W-ML-MR), Xi=px=>XMIN+(px-ML)/(W-ML-MR)*(XMAX-XMIN);
+function readCss(){ const cs=getComputedStyle(document.documentElement); ['st','ink','muted','line','wall','wall2','glass','acc','cp','cv','ca','ct','cr','panel'].forEach(k=>css[k]=cs.getPropertyValue('--'+k).trim()); }
+const STOPS=[[0,[27,42,107]],[.25,[37,99,201]],[.5,[34,166,160]],[.75,[242,194,48]],[1,[224,72,0]]];
+function cmap(t){ t=Math.max(0,Math.min(1,t)); for(let i=1;i<STOPS.length;i++) if(t<=STOPS[i][0]){ const [a,ca]=STOPS[i-1],[b,cb]=STOPS[i], u=(t-a)/(b-a); return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*u)).join(',')})`; } return 'rgb(224,72,0)'; }
+const COL={p:{n:'Static pressure',v:q=>q.p,lo:'0 psia',hi:'30 psia'},v:{n:'Velocity',v:q=>q.V/1800,lo:'0 ft/s',hi:'1,800 ft/s'},T:{n:'Temperature',v:q=>(q.T-.5)/.5,lo:`${Math.round((.5*T0K-273.15)*1.8+32)} °F`,hi:'59 °F'},s:{n:'Schlieren (density change)',v:null,lo:'steady',hi:'sharp change'}};
+let geomL={};
+function layout(){ const r=cv.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2); W=r.width; H=r.height; cv.width=Math.round(W*d); cv.height=Math.round(H*d); ctx.setTransform(d,0,0,d,0,0);
+  const k=Math.min(H*.105,(W-ML-MR)*.075), hmax=k*Math.sqrt(2.6), wall=8, colL=H*.27, datum=16+colL+6, cy=datum+hmax+wall+14;
+  geomL={k,hmax,wall,colL,datum,cy}; }
+const half=x=>geomL.k*Math.sqrt(area(Math.max(0,Math.min(1,x))));
+function plumeH(u){ const he=half(1), r=S.reg, lam=.11;
+  if(['sub','sonic','shock','cnsub'].includes(r)) return he*(1+.35*u/.36);
+  if(r==='over'){ const s=Math.min(.32,(S.pb-S.ex.p)/S.pb*.45); return he*(1-s*Math.abs(Math.sin(Math.PI*u/lam))); }
+  if(r==='under'||r==='cnunder'){ const s=Math.min(.42,(S.ex.p-S.pb)/S.ex.p*.6); return he*(1+s*Math.abs(Math.sin(Math.PI*u/lam))); }
+  return he; }
+const TAPS={cd:[.04,.2,.38,.52,.66,.8,.96],cn:[.04,.2,.38,.56,.74,.9,.995]};
+let parts=[];
+function seedParts(){ parts=[...Array(240)].map(()=>({x:Math.random()*1.36,f:(Math.random()*2-1)*.86})); }
+function draw(){
+  if(!W) return; const {cy,wall,datum,colL,hmax}=geomL, g=GEO[geo];
+  ctx.clearRect(0,0,W,H);
+  const schl=col==='s';
+  const val=q=>schl?0:COL[col].v(q);
+  /* outside air */
+  if(S.reg!=='none'){ ctx.globalAlpha=.22; ctx.fillStyle=schl?'#9aa1ab':cmap(col==='p'?S.pb:col==='T'?1:0); ctx.fillRect(X(1),cy-hmax*1.5,X(XMAX)-X(1),hmax*3); ctx.globalAlpha=1; }
+  /* supply */
+  const hs=hmax*1.2; ctx.fillStyle=schl?'#d8dde2':cmap(col==='p'?1:col==='T'?1:0); ctx.fillRect(X(XMIN),cy-hs,X(0)-X(XMIN),hs*2);
+  ctx.strokeStyle=css.wall2; ctx.lineWidth=2; ctx.strokeRect(X(XMIN),cy-hs,X(0)-X(XMIN),hs*2);
+  /* duct field */
+  const x0=X(0), x1=X(1); let prevR=null;
+  for(let px=x0;px<x1;px+=2){ const x=Xi(px), q=at(S,x), h=half(x);
+    if(schl){ const q2=at(S,Math.min(1,x+.006)), d=Math.min(1,Math.abs(q2.r-q.r)/(.006)*.22); const c=Math.round(225-200*d); ctx.fillStyle=`rgb(${c},${c},${c+6})`; }
+    else ctx.fillStyle=cmap(val(q));
+    ctx.fillRect(px,cy-h,2.6,h*2); }
+  /* jet */
+  if(S.reg!=='none'){ const e=S.ex; for(let px=x1;px<X(XMAX);px+=2){ const u=Xi(px)-1, h=plumeH(u), fade=Math.max(0,1-u/.36);
+      ctx.globalAlpha=.25+.6*fade; ctx.fillStyle=schl?'#c4c9cf':cmap(val(e)); ctx.fillRect(px,cy-h,2.6,h*2); } ctx.globalAlpha=1;
+    if(['over','under','cnunder'].includes(S.reg)){ const lam=.11; ctx.strokeStyle=schl?'#1d2229':'rgba(255,255,255,.85)'; ctx.lineWidth=1.6;
+      for(let kx=0;kx<3;kx++){ const ua=kx*lam, ub=ua+lam; ctx.globalAlpha=1-kx*.28; ctx.beginPath(); ctx.moveTo(X(1+ua),cy-plumeH(ua)); ctx.lineTo(X(1+ub),cy+plumeH(ub)); ctx.moveTo(X(1+ua),cy+plumeH(ua)); ctx.lineTo(X(1+ub),cy-plumeH(ub)); ctx.stroke(); } ctx.globalAlpha=1; } }
+  /* walls */
+  const wallPath=s=>{ ctx.beginPath(); for(let i=0;i<=120;i++){ const x=i/120; ctx.lineTo(X(x),cy+s*half(x)); } for(let i=120;i>=0;i--){ const x=i/120; ctx.lineTo(X(x),cy+s*(half(x)+wall)); } ctx.closePath(); ctx.fillStyle=css.wall; ctx.fill(); ctx.strokeStyle=css.wall2; ctx.lineWidth=1; ctx.stroke(); };
+  wallPath(-1); wallPath(1);
+  /* manometer */
+  ctx.strokeStyle=css.wall2; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X(TAPS[geo][0])-14,datum); ctx.lineTo(X(TAPS[geo].at(-1))+14,datum); ctx.stroke();
+  TAPS[geo].forEach(tx=>{ const px=X(tx), q=at(S,tx), top=16, yw=cy-half(tx)-wall;
+    ctx.fillStyle=css.glass; ctx.fillRect(px-2,datum,4,yw-datum);
+    ctx.fillStyle=css.glass; ctx.fillRect(px-6,top,12,datum-top); ctx.strokeStyle=css.wall2; ctx.strokeRect(px-6,top,12,datum-top);
+    const lv=S.reg==='none'?1:q.p; ctx.fillStyle=css.cp; ctx.fillRect(px-5,datum-lv*colL,10,lv*colL); ctx.fillRect(px-1.5,datum,3,yw-datum); });
+  ctx.fillStyle=css.muted; ctx.font='600 12.5px Geist,system-ui,sans-serif'; ctx.textAlign='right'; ctx.fillText('p₀',ML-8,datum-colL+4); ctx.fillText('0',ML-8,datum+4);
+  /* markers */
+  const lab=(t,x,y,c,al='center')=>{ ctx.font='600 13px Geist,system-ui,sans-serif'; ctx.textAlign=al; ctx.lineWidth=4; ctx.strokeStyle=css.st; ctx.strokeText(t,x,y); ctx.fillStyle=c; ctx.fillText(t,x,y); };
+  const yb=cy+hmax+wall+18;
+  const wide=W>=560;
+  if(geo==='cd'){ if(wide){ lab('Converging',X(g.xt/2),yb,css.muted); lab('Diverging',X((g.xt+1)/2),yb,css.muted); } lab('Throat',X(g.xt),yb,css.muted); }
+  else { if(wide) lab('Converging',X(.5),yb,css.muted); lab('Exit = throat',X(1),yb,css.muted,'right'); }
+  lab('Supply',X(XMIN/2)+4,cy+hs+16,css.muted); if(S.reg!=='none') lab('Outside',X(1.2),cy-hmax*1.5-6>datum?cy-hmax*1.5-6:yb,css.muted);
+  if(S.reg!=='none'&&!['sub','cnsub'].includes(S.reg)){ const xt=X(g.xt), ht=half(g.xt); ctx.setLineDash([5,4]); ctx.strokeStyle=css.ink; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(xt,cy-ht); ctx.lineTo(xt,cy+ht); ctx.stroke(); ctx.setLineDash([]); lab('M = 1',xt,yb+19,css.ink); }
+  if(S.xs){ const xs=X(S.xs), h=half(S.xs); ctx.strokeStyle='#fff'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(xs,cy-h); ctx.lineTo(xs,cy+h); ctx.stroke(); ctx.strokeStyle=css.acc; ctx.lineWidth=2.5; ctx.stroke(); lab('Normal shock',xs,yb+19,css.acc); }
+  if(['over','under','cnunder'].includes(S.reg)) lab(S.reg==='over'?'Oblique shocks':'Expansion waves',X(1.18),yb+19,css.ink);
+  /* particles */
+  if(S.reg!=='none'){ ctx.fillStyle='rgba(255,255,255,.92)'; ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=1.2;
+    parts.forEach(p=>{ const x=p.x, h=x<=1?half(x):plumeH(x-1), px=X(x), py=cy+p.f*h, v=x<=1?at(S,x).V:S.ex.V, L=Math.min(16,v/90);
+      ctx.beginPath(); ctx.moveTo(px-L,py); ctx.lineTo(px,py); ctx.stroke(); ctx.beginPath(); ctx.arc(px,py,1.7,0,7); ctx.fill(); }); }
+  else { lab('No flow: back pressure equals supply pressure',X(.5),cy+5,css.ink); }
+  /* probe */
+  const pxp=X(probeX); ctx.strokeStyle=css.ink; ctx.lineWidth=1.5; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(pxp,14); ctx.lineTo(pxp,H-6); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=css.acc; ctx.beginPath(); ctx.arc(pxp,cy,5,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+}
+let last=performance.now();
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(motion&&S&&S.reg!=='none'){ parts.forEach(p=>{ const v=p.x<=1?at(S,Math.max(0,p.x)).V:S.ex.V; p.x+=v/A0FT*.3*dt; if(p.x>XMAX){ p.x=-.0; p.f=(Math.random()*2-1)*.86; } }); }
+  draw(); requestAnimationFrame(frame); }
+
+/* ---------- charts ---------- */
+const ch=$('#ch');
+function charts(){
+  const w=ch.clientWidth||W, ph=118, gap=34, top=26, h=top+3*(ph+gap)-6; ch.setAttribute('viewBox',`0 0 ${w} ${h}`); ch.setAttribute('height',h);
+  const xs=x=>ML+(x-XMIN)/(XMAX-XMIN)*(w-ML-MR), x1=xs(1);
+  const path=(P,f,y)=>P.map((q,i)=>`${i?'L':'M'}${xs(q.x).toFixed(1)} ${y(f(q)).toFixed(1)}`).join('');
+  let s='';
+  const panel=(i,title,ymax,ticks,fmt,body)=>{ const y0=top+i*(ph+gap), Y=v=>y0+ph-v/ymax*ph;
+    s+=`<text x="${ML}" y="${y0-9}" font-size="13" font-weight="650" fill="var(--head)">${title}</text>`;
+    ticks.forEach(t=>s+=`<line x1="${ML}" x2="${w-MR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${ML-6}" y="${Y(t)+4}" font-size="12" text-anchor="end" fill="var(--muted)">${fmt(t)}</text>`);
+    s+=`<line x1="${x1}" x2="${x1}" y1="${y0}" y2="${y0+ph}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+    if(geo==='cd') s+=`<line x1="${xs(GEO.cd.xt)}" x2="${xs(GEO.cd.xt)}" y1="${y0}" y2="${y0+ph}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+    body(Y,y0); };
+  panel(0,'Static pressure (fraction of supply p₀)',1,[0,.25,.5,.75,1],t=>t.toFixed(2),(Y)=>{
+    REF.forEach(r=>{ s+=`<path d="${path(r.pts,q=>q.p,Y)}" fill="none" stroke="var(--ca)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>`; });
+    s+=`<line x1="${ML}" x2="${x1}" y1="${Y(.528)}" y2="${Y(.528)}" stroke="var(--acc)" stroke-dasharray="6 4" opacity=".8"/><text x="${ML+6}" y="${Y(.528)-5}" font-size="12" fill="var(--acc)">critical 0.528</text>`;
+    if(S.reg!=='none') s+=`<line x1="${x1}" x2="${w-MR}" y1="${Y(S.pb)}" y2="${Y(S.pb)}" stroke="var(--cp)" stroke-width="2" stroke-dasharray="5 4"/><text x="${w-MR-4}" y="${Y(S.pb)-6}" font-size="12" text-anchor="end" fill="var(--cp)">outside p_b</text>`;
+    s+=`<path d="${path(S.pts,q=>q.p,Y)}" fill="none" stroke="var(--cp)" stroke-width="3"/>`; });
+  panel(1,'Velocity (ft/s) and local speed of sound',2000,[0,500,1000,1500,2000],t=>t.toLocaleString(),(Y)=>{
+    REF.forEach(r=>{ s+=`<path d="${path(r.pts,q=>q.V,Y)}" fill="none" stroke="var(--ca)" stroke-width="1.2" stroke-dasharray="4 3" opacity=".7"/>`; });
+    s+=`<path d="${path(S.pts,q=>q.a,Y)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="7 4"/><text x="${xs(.03)}" y="${Y(S.pts[0].a)-6}" font-size="12" fill="var(--ink)">speed of sound</text>`;
+    s+=`<path d="${path(S.pts,q=>q.V,Y)}" fill="none" stroke="var(--cv)" stroke-width="3"/>`;
+    const c=S.pts.find(q=>q.M>=.999); if(c&&S.reg!=='none') s+=`<circle cx="${xs(c.x)}" cy="${Y(c.V)}" r="5" fill="var(--panel)" stroke="var(--cv)" stroke-width="2.5"/><text x="${xs(c.x)+8}" y="${Y(c.V)+16}" font-size="12" font-weight="650" fill="var(--cv)">M = 1</text>`;
+    if(S.reg!=='none') s+=`<text x="${x1+6}" y="${Y(S.ex.V)+4}" font-size="12" font-weight="650" fill="var(--cv)">M ${m2(S.ex.M)}</text>`; });
+  panel(2,'Temperature and density (fraction of supply)',1,[0,.25,.5,.75,1],t=>t.toFixed(2),(Y,y0)=>{
+    s+=`<path d="${path(S.pts,q=>q.T,Y)}" fill="none" stroke="var(--ct)" stroke-width="2.5"/><path d="${path(S.pts,q=>q.r,Y)}" fill="none" stroke="var(--cr)" stroke-width="2.5"/>`;
+    s+=`<text x="${w-MR-4}" y="${y0+ph-22}" font-size="12" font-weight="650" text-anchor="end" fill="var(--ct)">Temperature T/T₀</text><text x="${w-MR-4}" y="${y0+ph-6}" font-size="12" font-weight="650" text-anchor="end" fill="var(--cr)">Density ρ/ρ₀</text>`; });
+  $('#chc').textContent=`Solid lines: the flow you've set. Dashed grey: the ${REF.map(r=>r.n).join(', ')} cases for comparison. Dotted verticals mark the ${geo==='cd'?'throat and exit':'exit'}.`;
+  s+=`<line id="chp" x1="0" x2="0" y1="${top-4}" y2="${h}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  ch.innerHTML=s; chProbe(); }
+function chProbe(){ const l=$('#chp'); if(!l) return; const w=ch.clientWidth||W, x=ML+(probeX-XMIN)/(XMAX-XMIN)*(w-ML-MR); l.setAttribute('x1',x); l.setAttribute('x2',x); }
+
+/* ---------- panel text ---------- */
+function mfChart(){ const L=34,R=350,T=24,B=118, sx=p=>L+p*(R-L), sy=m=>B-m*(B-T); let d=''; for(let i=0;i<=120;i++){ const p=i/120; d+=`${i?'L':'M'}${sx(p).toFixed(1)} ${sy(mdotOf(p)).toFixed(1)}`; }
+  const c=crit();
+  $('#mf').setAttribute('viewBox','0 0 360 152'); $('#mf').innerHTML=`<line x1="${L}" x2="${R}" y1="${B}" y2="${B}" stroke="var(--line)"/><line x1="${L}" x2="${L}" y1="${T}" y2="${B}" stroke="var(--line)"/>
+  <text x="${L-6}" y="${sy(1)+4}" font-size="12" text-anchor="end" fill="var(--muted)">max</text><text x="${L-6}" y="${B+4}" font-size="12" text-anchor="end" fill="var(--muted)">0</text>
+  <text x="${L}" y="${B+16}" font-size="12" fill="var(--muted)">0</text><text x="${R}" y="${B+16}" font-size="12" text-anchor="end" fill="var(--muted)">1 (p_b = p₀)</text><text x="${(L+R)/2}" y="${B+30}" font-size="12" text-anchor="middle" fill="var(--muted)">Back pressure p_b / p₀</text>
+  <rect x="${L}" y="${T}" width="${sx(c.p1)-L}" height="${B-T}" fill="var(--acc)" opacity=".08"/><text x="${L+6}" y="${T+14}" font-size="12" fill="var(--acc)">choked</text>
+  <path d="${d}" fill="none" stroke="var(--cp)" stroke-width="2.5"/><circle cx="${sx(S.pb)}" cy="${sy(S.md)}" r="6" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>
+  <text x="${L}" y="12" font-size="12" font-weight="600" fill="var(--muted)">Mass flow through the nozzle</text>`; }
+function nowText(){ const t=S.th, e=S.ex, c=S;
+  const T=({none:()=>['No flow',`Back pressure equals supply pressure, so nothing pushes the air through. Lower the back pressure to start the flow.`],
+  sub:()=>['Subsonic venturi',`The air speeds up toward the throat, peaking at <b>${ft(t.V)}</b> (Mach ${m2(t.M)}), while pressure dips to <b>${pct(t.p)}</b> of supply. In the diverging section it slows down again and recovers almost all its pressure. Nothing reaches Mach 1, so lowering the back pressure still increases the flow. This is the carburetor venturi: Bernoulli's principle at work.`],
+  sonic:()=>['Sonic throat: choked',`The throat has just reached <b>Mach 1</b> (${ft(t.V)}, where velocity equals the local speed of sound) at ${pct(t.p)} of supply pressure. That's the most air this nozzle can pass, so mass flow is now fixed. The diverging section slows the flow back to subsonic and recovers pressure, which is why it chokes with the outlet still at ${pct(e.p)}. A venturi run like this, a critical-flow venturi, meters flow precisely.`],
+  shock:()=>['Normal shock inside the nozzle',`Choked at the throat. Past it the flow goes supersonic and keeps accelerating, up to <b>Mach ${m2(c.M1)}</b> just ahead of the shock. Across the normal shock it drops to <b>Mach ${m2(c.M2)}</b> and static pressure jumps ${c.pj.toFixed(1)}×. Behind the shock it's subsonic again, so the rest of the diverging section slows it and raises pressure to meet the outside. The shock wastes <b>${pct(1-c.r)}</b> of the total pressure. Lower the back pressure to push the shock out.`],
+  over:()=>['Supersonic, over-expanded',`Fully supersonic inside: Mach 1 at the throat and <b>Mach ${m2(e.M)}</b> (${ft(e.V)}) at the exit. But the exit pressure (${pct(e.p)}) is below the outside pressure (${pct(c.pb)}), so oblique shocks form at the lip and squeeze the jet into a chain of shock diamonds. Lower the back pressure to reach the design point.`],
+  design:()=>['Supersonic at the design point',`Mach 1 at the throat, <b>Mach ${m2(e.M)}</b> (${ft(e.V)}) at the exit, and exit pressure equal to outside pressure (${pct(e.p)}). All the available pressure has been turned into velocity: a clean, parallel jet. This is the condition a convergent-divergent exhaust nozzle is built for.`],
+  under:()=>['Supersonic, under-expanded',`The flow inside is identical to the design case (Mach ${m2(e.M)} at the exit), because nothing downstream can reach upstream through supersonic flow. The exit pressure (${pct(e.p)}) is above outside pressure (${pct(c.pb)}), so the jet keeps expanding after it leaves, ballooning outward through expansion waves.`],
+  cnsub:()=>['Convergent nozzle, subsonic',`The air accelerates all the way to the exit, reaching <b>Mach ${m2(e.M)}</b> (${ft(e.V)}), and leaves at the outside pressure (${pct(e.p)}). Lowering the back pressure still speeds it up.`],
+  cnchoke:()=>['Convergent nozzle, choked',`The exit has reached <b>Mach 1</b> (${ft(e.V)}) with pressure at <b>52.8%</b> of supply, the critical pressure ratio for air. A convergent nozzle can't make the flow faster than Mach 1, however low the outside pressure goes.`],
+  cnunder:()=>['Choked convergent nozzle, under-expanded',`Still Mach 1 at the exit, with exit pressure stuck at <b>52.8%</b> of supply even though outside is only ${pct(c.pb)}. The extra pressure expands outside the nozzle in shock diamonds. On a turbine engine with a choked convergent nozzle, that pressure difference acting on the exit area adds <b>pressure thrust</b>.`]}[S.reg])();
+  $('#nowT').textContent=T[0]; $('#nowP').innerHTML=T[1];
+  const st=geo==='cd'?[['Throat Mach',m2(t.M)],['Throat pressure',pct(t.p)],['Exit Mach',m2(e.M)],['Exit velocity',ft(e.V)],['Exit pressure',pct(e.p)],['Mass flow',pct(S.md)+' of max']]:[['Exit Mach',m2(e.M)],['Exit velocity',ft(e.V)],['Exit pressure',pct(e.p)],['Exit temperature',fF(e.T)],['Outside',pct(S.pb)],['Mass flow',pct(S.md)+' of max']];
+  $('#stats').innerHTML=st.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join(''); }
+function probeText(){ const g=GEO[geo], x=probeX;
+  if(x>1){ $('#prT').textContent='Probe: outside the nozzle'; $('#prG').innerHTML=''; $('#prR').innerHTML=S.reg==='none'?'No flow.':`Outside, the jet's pressure settles to the back pressure: <b>${psi(S.pb)}</b> (${pct(S.pb)} of supply).`; return; }
+  if(x<0){ $('#prT').textContent='Probe: supply'; $('#prG').innerHTML=''; $('#prR').textContent='The supply (stagnation) conditions: 30 psia, 59 °F, essentially at rest.'; return; }
+  const q=at(S,x), sec=Math.abs(x-g.xt)<.012?'throat':x<g.xt?'conv':'div', sup=q.M>1.0005, secN={conv:'converging section',div:'diverging section',throat:geo==='cd'?'throat':'exit (throat)'}[sec];
+  $('#prT').textContent=`Probe: ${secN}, area ${q.A.toFixed(2)}× throat`;
+  $('#prG').innerHTML=[['Mach',m2(q.M)],['Velocity',ft(q.V)],['Static pressure',`${psi(q.p)}`],['Temperature',fF(q.T)],['Density',`${(q.r*100).toFixed(0)}% of supply`],['Speed of sound',ft(q.a)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  let r=''; if(S.reg==='none') r='No flow.'; else if(sec==='throat') r=q.M>.995?'Mach 1 at the minimum area: the flow is choked here.':'At the throat the subsonic flow is at its fastest and its pressure at its lowest.';
+  else r=`${sup?'Supersonic':'Subsonic'} flow in a ${sec==='conv'?'converging':'diverging'} duct: velocity <b>${(sup?sec==='div':sec==='conv')?'rising':'falling'}</b>, pressure <b>${(sup?sec==='div':sec==='conv')?'falling':'rising'}</b>.`;
+  if(S.xs&&Math.abs(x-S.xs)<.02) r+=' You\'re right at the normal shock.';
+  $('#prR').innerHTML=r;
+  document.querySelectorAll('.rule td').forEach(td=>td.classList.toggle('on',S.reg!=='none'&&sec!=='throat'&&td.dataset.c===`${sup?'sup':'sub'}-${sec}`)); }
+function legend(){ const c=COL[col]; $('#lgT').textContent=`Color: ${c.n}`; $('#lgB').style.background=col==='s'?'linear-gradient(90deg,#e1e1e7,#191920)':`linear-gradient(90deg,${[0,.25,.5,.75,1].map(cmap).join(',')})`; $('#lgL').textContent=c.lo; $('#lgH').textContent=c.hi; }
+
+/* ---------- update ---------- */
+function refs(){ const save=pb; REF=geo==='cd'?[['subsonic',.97],['sonic','p1'],['supersonic design','p3']].map(([n,v])=>({n,pts:solve(pv(v)).pts})):[['subsonic',.8],['choked','p1']].map(([n,v])=>({n,pts:solve(pv(v)).pts})); pb=save; }
+function update(){ S=solve(pb); $('#pbo').textContent=`${pb.toFixed(3)} (${psi(pb)})`; $('#pbr').value=pb; nowText(); probeText(); mfChart(); charts();
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(pv(PRE[geo][+b.dataset.i][1])-pb)<.0006))); }
+function presets(){ $('#presets').innerHTML='<span>Presets</span>'+PRE[geo].map(([n],i)=>`<button data-i="${i}">${n}</button>`).join(''); }
+$('#presets').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b) return; pb=pv(PRE[geo][+b.dataset.i][1]); update(); });
+$('#pbr').addEventListener('input',e=>{ pb=+e.target.value; update(); });
+document.querySelectorAll('[data-geo]').forEach(b=>b.addEventListener('click',()=>{ geo=b.dataset.geo; document.querySelectorAll('[data-geo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); probeX=geo==='cd'?.38:.995; pb=geo==='cd'?pv('p3'):.3; presets(); refs(); update(); }));
+document.querySelectorAll('[data-col]').forEach(b=>b.addEventListener('click',()=>{ col=b.dataset.col; document.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); legend(); }));
+const mb=$('#motion'); mb.setAttribute('aria-pressed',String(motion)); mb.onclick=()=>{ motion=!motion; mb.setAttribute('aria-pressed',String(motion)); };
+/* probe dragging on duct and charts */
+function probeFrom(el,e){ const r=el.getBoundingClientRect(); probeX=Math.max(XMIN+.01,Math.min(XMAX-.01,XMIN+(e.clientX-r.left-ML)/(r.width-ML-MR)*(XMAX-XMIN))); probeText(); chProbe(); }
+[cv,ch].forEach(el=>{ let dn=false; el.addEventListener('pointerdown',e=>{ dn=true; el.setPointerCapture(e.pointerId); probeFrom(el,e); }); el.addEventListener('pointermove',e=>{ if(dn) probeFrom(el,e); }); el.addEventListener('pointerup',()=>dn=false); el.addEventListener('pointercancel',()=>dn=false); });
+cv.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); probeX=Math.max(XMIN+.01,Math.min(XMAX-.01,probeX+(e.key==='ArrowRight'?.01:-.01))); probeText(); chProbe(); } });
+new ResizeObserver(()=>{ layout(); charts(); }).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ readCss(); });
+new MutationObserver(readCss).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+readCss(); presets(); legend(); seedParts(); pb=pv('p3'); refs(); layout(); update(); requestAnimationFrame(frame);
+const HS={subsonic:['cd',0],sonic:['cd',1],shock:['cd',2],supersonic:['cd',4],convergent:['cn',2]};
+function fromHash(){ const h=HS[location.hash.slice(1)]; if(!h) return; if(h[0]!==geo) document.querySelector(`[data-geo=${h[0]}]`).click(); pb=pv(PRE[geo][h[1]][1]); update(); }
+fromHash(); window.addEventListener('hashchange',fromHash);
+}
+</script>
+</body>
+</html>
