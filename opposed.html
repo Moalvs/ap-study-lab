@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Running 3D horizontally opposed four-cylinder engine with clickable parts, four-stroke timing and study notes keyed to FAA-H-8083-32B.">
+<meta property="og:title" content="Opposed Engine Explorer">
+<meta property="og:description" content="Running 3D horizontally opposed four-cylinder engine with clickable parts, four-stroke timing and study notes keyed to FAA-H-8083-32B.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Opposed Engine Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for an A&P student heading into the Powerplant oral
+   IDEA a sectioned training engine on a stand: case split open, pistons and valves moving on the bench
+   PICTURE the 3D flat-four, cut through the crankshaft centerline, turning slowly with each cylinder's stroke shown
+   COLOUR aluminium ground, near-black ink, navy headings, safety-orange selection, one hue per stroke
+   TYPE Geist 650 for headings + Geist for text
+   LAYOUT laptop: slim header, 3D stage left, notes panel right; phone: stage on top, notes below */
+:root{color-scheme:light;--bg:#e4e7ea;--st1:#f3f4f6;--st2:#d9dde2;--panel:#fff;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#e04800;--amb:#fff3cf;--ambl:#dca100;--chip:#f1f3f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--st1:#23272c;--st2:#141619;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--st1:#23272c;--st2:#141619;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.ttl{flex:1 1 300px}
+.home{display:inline-block;font-size:14px;font-weight:550;color:var(--muted);text-decoration:none;margin-bottom:2px}
+.home:hover{color:var(--acc)}
+h1{margin:0;font-size:clamp(26px,2.4vw,32px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:550;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.rng{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--chip);font-weight:550}
+.rng input{width:110px;accent-color:var(--acc)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 45% 42%,var(--st1),var(--st2))}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#hint{position:absolute;right:14px;top:12px;font-size:13px;color:var(--muted);pointer-events:none;text-align:right}
+#labels{position:absolute;inset:0;pointer-events:none}
+.cyl{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:700;color:var(--panel);background:var(--ink);border-radius:999px;width:24px;height:24px;display:grid;place-items:center}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;font-weight:550;padding:5px 9px;border-radius:6px;white-space:nowrap;transform:translate(14px,14px)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;padding:24px;text-align:center}
+.strokes{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 24px)}
+.crank{font-size:13px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:6px;padding:4px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:6px;padding:3px 8px 3px 6px;white-space:nowrap}
+.sk b{font-variant-numeric:tabular-nums}
+.groups{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.groups::-webkit-scrollbar{display:none}
+.groups button{flex:none;height:38px;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.groups button[aria-pressed=true]{background:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 28px}
+.panel h2{margin:4px 0 10px;font-size:28px;line-height:1.08;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.panel h3{margin:20px 0 8px;font-size:15px;color:var(--head);display:flex;align-items:center;gap:8px}
+.panel p{margin:0 0 12px}
+.nav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.nav button{height:36px;padding:0 12px;font-size:14px}
+.nav .sq{width:36px;padding:0;font-size:18px;line-height:1}
+.count{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:550;padding:3px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.tag.ph{background:color-mix(in srgb,var(--c) 15%,transparent);border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sum{font-size:16px;line-height:1.55}
+figure.tm{margin:0 0 6px;padding:10px 12px 8px;border:1px solid var(--line);border-radius:10px;background:var(--chip)}
+figure.tm svg{display:block;width:100%;height:auto;max-width:480px}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.xbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px}
+.xbar b{color:var(--head)}
+.xbar button{height:34px;font-size:14px}
+details{border-top:1px solid var(--line)}
+details.last{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:600;color:var(--head);display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+details[open]>summary::after{content:"\2212"}
+details>div{padding:0 2px 12px}
+details ul{margin:0;padding-left:18px}
+details li{margin:0 0 7px}
+details.oral{margin-top:14px;border:1px solid var(--ambl);border-radius:10px;background:var(--amb);padding:0 12px}
+details.oral summary{color:var(--ink)}
+.ref{font-size:13px;color:var(--muted);margin-top:16px}
+.ref b{color:var(--ink)}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist button{height:36px;font-size:14px;font-weight:500}
+.note{font-size:13px;color:var(--muted);margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:860px){
+body{display:block;height:auto}
+.app{display:block}
+.stage{height:60svh;min-height:360px}
+.panel{border-left:0;border-top:1px solid var(--line);overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.rng input{width:84px}
+.ctl button{padding:0 11px}
+#hint{display:none}
+.sk{font-size:13px;padding:2px 6px 2px 5px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="ttl">
+    <a class="home" href="index.html">← A&amp;P Study Lab</a>
+    <h1>Opposed Engine Explorer</h1>
+    <p>A four-cylinder, air-cooled, horizontally opposed engine, cut through the crankshaft centerline. Click any part. Notes follow FAA-H-8083-32B, <i>Powerplant</i>.</p>
+  </div>
+  <div class="ctl">
+    <button id="run" aria-pressed="true">Run engine</button>
+    <button id="cut" aria-pressed="true">Cutaway</button>
+    <label class="rng" for="spd">Speed <input id="spd" type="range" min="0.05" max="1" step="0.01" value="0.3"></label>
+    <button id="reset">Reset view</button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="stage" id="stage" aria-label="3D horizontally opposed engine">
+    <canvas id="cv" tabindex="-1"></canvas>
+    <div id="labels"></div>
+    <div class="strokes" id="strokes" aria-label="Current stroke of each cylinder"></div>
+    <div id="hint">Drag to rotate. Scroll or pinch to zoom. Click a part.</div>
+    <div id="tip" hidden></div>
+    <div id="msg">Loading the 3D engine…</div>
+    <nav class="groups" id="groups" aria-label="Part groups"></nav>
+  </section>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const GR = {
+  power:{n:'Power section',c:'#c2412d',d:`The parts that turn burning fuel into rotation: crankcase, crankshaft, connecting rods, pistons and cylinders.`},
+  valve:{n:'Valve train',c:'#2f6fd0',d:`Everything that opens and closes the valves on time: the camshaft and lifters, the pushrods and rocker arms, and the valves and springs.`},
+  ign:{n:'Ignition',c:'#b07d10',d:`Two independent magneto systems, each firing one of the two spark plugs in every cylinder.`},
+  ind:{n:'Induction & exhaust',c:'#13998a',d:`The path in and out: the carburetor and intake pipes bring the fuel-air mixture to the cylinders, and the exhaust system carries the burned gas away.`},
+  acc:{n:'Lube & accessories',c:'#6b7280',d:`The wet-sump oil system and the accessories the engine drives: starter, alternator, and the pumps and drives on the accessory case.`}
+};
+const GK = Object.keys(GR);
+const STK = [['Power','#e8590c'],['Exhaust','#7b818c'],['Intake','#2f6fd0'],['Compression','#13998a']];
+
+const PARTS = [
+{id:'crankcase',name:'Crankcase',g:'power',move:'Static',f:[-0.25,-0.2,0,10],tm:false,
+ ref:'Ch 1 Aircraft Engines › Opposed or O-Type Engines; Crankcase Section',
+ sum:`The engine's foundation. Two aluminum-alloy halves bolt together along the vertical centerline. Together they support the crankshaft and camshaft in their bearings, carry the cylinders and form an oil-tight housing. Propeller thrust and the engine mounts both load through it.`,
+ how:`<ul><li>It has to be stiff enough to keep the crankshaft aligned under the bending loads from the propeller (thrust, gyroscopic and centrifugal) and the power pulses of each cylinder.</li><li>The halves are held together by studs and through-bolts, which also clamp the cylinders to the case.</li><li>Oil galleries drilled in the case carry pressure oil to the main bearings, camshaft and lifters. The sump bolts to the bottom.</li><li>Opposed engines are compact, flat and smooth-running because each piston's motion is balanced by the one opposite it.</li></ul>`,
+ types:`<ul><li><b>Opposed (O-type)</b>: two halves split vertically, as here. The most common light-aircraft layout.</li><li><b>Radial</b>: a multi-piece case with nose, power, supercharger and accessory sections.</li><li><b>Inline and V-type</b>: one-piece or upper/lower cases, now rare in aviation.</li></ul>`,
+ insp:`<ul><li>Cracks, especially around cylinder mounting pads, engine mount bosses and the nose.</li><li>Oil leaks along the parting line and at through-bolts.</li><li>Fretting at the parting surfaces and cylinder pads, found at overhaul.</li><li>Dimensional inspection of the bearing bores at overhaul.</li></ul>`,
+ oral:`<ul><li>The functions of the crankcase.</li><li>The loads it has to carry.</li><li>Why the opposed layout is so common in light aircraft.</li></ul>`},
+
+{id:'crank',name:'Crankshaft and Propeller Flange',g:'power',move:'Rotates',f:[-0.8,0,0,9],tm:false,
+ ref:'Ch 1 Aircraft Engines › Crankshafts; Crankshaft Balance; Dynamic Dampers',
+ sum:`Turns the pistons' back-and-forth motion into rotation. Each crankpin (throw) carries one connecting rod, the main journals ride in the main bearings, and counterweights balance the rotating mass. At the front it ends in the propeller flange.`,
+ how:`<ul><li>Parts: <b>main journals</b>, <b>crankpins</b>, <b>crank cheeks</b> (arms) and <b>counterweights</b>.</li><li>Crankpins are often hollow. That saves weight and gives a passage for oil to reach the rod bearings.</li><li>Counterweights give <b>static</b> balance. <b>Dynamic dampers</b> (pendulum-type counterweights) on many larger engines absorb the torsional vibration from the power impulses.</li><li>On a flat-four, opposite pistons move in and out at the same time, cancelling each other's shaking forces.</li><li>Usually forged from a high-strength alloy steel and surface-hardened (nitrided).</li></ul>`,
+ types:`<ul><li>The handbook classifies crankshafts by number of throws: <b>single-throw</b> (single-row radial), <b>double-throw</b> (double-row radial), <b>four-throw</b> (four-cylinder opposed and inline, as here) and <b>six-throw</b> (six-cylinder opposed and inline).</li></ul>`,
+ insp:`<ul><li>After a propeller strike, follow the engine manufacturer's guidance. It often calls for a teardown inspection, including crankshaft runout and cracks.</li><li>Propeller flange runout with a dial indicator.</li><li>At overhaul: journal wear, cracks (magnetic particle inspection) and damper wear.</li></ul>`,
+ oral:`<ul><li>Counterweights versus dynamic dampers.</li><li>The parts of a crankshaft.</li><li>What's required after a propeller strike.</li></ul>`},
+
+{id:'rods',name:'Connecting Rods',g:'power',move:'Swing with crank',f:[-0.25,0,0,8],tm:false,
+ ref:'Ch 1 Aircraft Engines › Connecting Rods; Plain-Type Connecting Rods',
+ sum:`Link each piston to its crankpin and carry the force of combustion to the crankshaft. The small end holds the piston pin in a bushing. The big end has a bolted cap with split bearing inserts.`,
+ how:`<ul><li>They must be strong yet light, to keep the inertia of the reciprocating parts low at high RPM. Most are an H- or I-beam section of forged steel.</li><li>The cap is held by rod bolts and nuts torqued to specification, and is matched to its own rod.</li><li>Oil from the hollow crankpin lubricates the big-end bearing.</li></ul>`,
+ types:`<ul><li><b>Plain-type</b>: opposed and inline engines, as here.</li><li><b>Fork-and-blade</b>: V-type engines, with two rods sharing one crankpin.</li><li><b>Master-and-articulated</b>: radial engines. One master rod rides the crankpin and the articulated rods attach to it with knuckle pins.</li></ul>`,
+ insp:`<ul><li>At overhaul: bend and twist checks, bushing and bearing wear, and rod bolt condition.</li><li>Rods are weighed so the reciprocating mass stays balanced.</li></ul>`,
+ oral:`<ul><li>The three types of connecting rod and where each is used.</li></ul>`},
+
+{id:'pistons',name:'Pistons and Rings',g:'power',move:'Reciprocate',f:[-0.25,0,0,8.5],tm:true,
+ ref:'Ch 1 Aircraft Engines › Pistons; Piston Construction; Piston Pin; Piston Rings',
+ sum:`The moving wall of the combustion chamber. It draws the mixture in, compresses it, takes the push of combustion and sweeps the exhaust out. Rings seal the gap between the piston and the cylinder wall.`,
+ how:`<ul><li>Forged or cast aluminum alloy: crown (head), ring grooves, and skirt.</li><li>The <b>piston pin</b> (wrist pin) is usually full-floating. It's held in by soft aluminum or brass plugs or by circlips, so it can't score the cylinder wall.</li><li><b>Compression rings</b> at the top seal combustion pressure.</li><li><b>Oil control rings</b> regulate the oil film on the cylinder wall.</li><li><b>Oil scraper</b> (wiper) rings near the skirt return excess oil to the crankcase.</li><li>Ring gaps are staggered on installation so they don't line up and leak.</li></ul>`,
+ types:`<ul><li>Crown shapes vary (flat, recessed, domed) to suit compression ratio and valve clearance.</li><li>Ring sections and materials vary by position: compression, oil control and scraper rings.</li></ul>`,
+ insp:`<ul><li>Scuffing and scoring, cracked ring lands, and detonation damage (eroded crown edges).</li><li>Ring end gap and side clearance, measured at overhaul.</li><li>On the line: a differential compression test and the borescope reveal ring and piston problems.</li></ul>`,
+ oral:`<ul><li>What each ring does.</li><li>Why the piston pin is retained with soft plugs.</li><li>What detonation does to a piston.</li></ul>`},
+
+{id:'cyls',name:'Cylinders',g:'power',move:'Static',f:[-0.25,0,0,10],tm:true,
+ ref:'Ch 1 Aircraft Engines › Cylinders; Cylinder Heads; Cylinder Barrels; Cylinder Numbering; Firing Order. Ch 6 › Engine Cylinder Cooling Fin Inspection',
+ sum:`Where the work is done. A steel barrel, which the piston runs in, is screwed and shrunk into an aluminum-alloy head that holds the valves, spark plugs and combustion chamber. Fins on both carry heat to the cooling air that the baffles force across them.`,
+ how:`<ul><li><b>Barrel</b>: alloy steel, often nitrided or chrome-plated for wear. Many are choke-bored (narrower near the head) so the bore becomes straight when hot.</li><li><b>Head</b>: cast aluminum with fins. Valve seats, valve guides and spark plug inserts are installed in it.</li><li><b>Cooling</b>: baffles and the cowling force air through the fins. Cowl flaps vary the airflow, and a CHT gauge watches the result.</li><li><b>Numbering</b>, as labeled here: Lycoming numbers from the front, odd numbers on the right. Continental numbers from the rear. Always confirm with the engine manual.</li><li><b>Firing order</b> for this four-cylinder: <b>1-3-2-4</b>. A cylinder fires every 180° of crank rotation.</li></ul>`,
+ types:`<ul><li>Barrel surfaces: plain steel, nitrided or chrome-plated. Color bands or markings identify the finish and any oversize; check the manufacturer's code.</li><li>Air-cooled finned heads are standard. A few engines use liquid-cooled heads.</li></ul>`,
+ insp:`<ul><li><b>Differential compression test</b>: pressurize the cylinder at TDC on the compression stroke and compare leakage against a calibrated orifice. Listen for where it escapes: at the exhaust (exhaust valve), at the induction (intake valve), or at the breather or oil filler (rings).</li><li>Borescope the walls and valves.</li><li>Cracked heads (often between the valve seats and spark plug holes) and broken fins, within the manual's limits.</li><li>Baffle and seal condition.</li></ul>`,
+ oral:`<ul><li>Cylinder numbering and firing order.</li><li>How a differential compression test works and how to find the leak.</li><li>How the cylinders are cooled.</li></ul>`},
+
+{id:'valves',name:'Valves and Springs',g:'valve',move:'Open and close',f:[-0.25,0,0,10],tm:true,
+ ref:'Ch 1 Aircraft Engines › Valves; Valve Construction; Valve Springs. Ch 10 › Operational Effect of Valve Clearance',
+ sum:`Poppet valves open and close the intake and exhaust ports at exactly the right crank angles. Springs snap them shut, and the valve face seals against a hardened seat in the head. Watch them open on the timing strip below.`,
+ how:`<ul><li>Intake valves run cooler. Exhaust valves run much hotter and are often hollow-stemmed and partly filled with metallic sodium, which melts and carries heat from the head to the stem and guide.</li><li>Faces may be hard-faced (for example, Stellite) for wear resistance.</li><li>Two or more springs of different pitch per valve prevent valve float and surge, and give a backup if one breaks. Split keepers hold the spring retainer.</li><li><b>Valve timing</b>: the intake opens before TDC (lead) and the exhaust closes after TDC (lag). The period when both are open is <b>valve overlap</b>, which improves scavenging and volumetric efficiency.</li><li><b>Valve clearance</b>: too little and the valve may not seat (it burns). Too much and it opens late and closes early. Hydraulic lifters keep zero lash in operation.</li></ul>`,
+ types:`<ul><li>Head shapes: flat, semi-tulip, tulip and mushroom.</li><li>Solid or hollow (sodium-filled) stems.</li></ul>`,
+ insp:`<ul><li>Stretched, necked, burned or cracked valves; face and seat condition (refaced and lapped at overhaul).</li><li>Spring tension test; valve guide wear.</li><li>Dry tappet clearance, checked at assembly.</li><li>The borescope and a differential compression test find a leaking valve on the line.</li></ul>`,
+ oral:`<ul><li>What valve overlap is and why engines use it.</li><li>Why exhaust valves are sodium-filled.</li><li>Why valves use more than one spring.</li><li>The effects of too much and too little valve clearance.</li></ul>`},
+
+{id:'rockers',name:'Pushrods and Rocker Arms',g:'valve',move:'Move with cam',f:[-0.25,-0.4,0,10],tm:false,
+ ref:'Ch 1 Aircraft Engines › Push Rod; Rocker Arms',
+ sum:`Carry the cam's motion out to the cylinder head. Each pushrod runs from a lifter to a rocker arm, which pivots and pushes the valve stem in to open the valve.`,
+ how:`<ul><li>Pushrods are hollow tubes with hardened ends. On many engines oil flows through them to lubricate the rockers.</li><li>On the real engine each pushrod runs inside a sealed <b>shroud tube</b>. They're left off here so you can see the pushrods move.</li><li>The rocker arm pivots on a shaft in the rocker box. One end takes the pushrod and the other presses the valve stem tip.</li><li>Sequence: crankshaft gear → camshaft lobe → lifter → pushrod → rocker arm → valve stem → valve opens against the spring.</li></ul>`,
+ types:`<p>Overhead-valve engines like this one use pushrods and rockers. The handbook also covers radial engines, where a cam ring drives the pushrods.</p>`,
+ insp:`<ul><li>Pushrod straightness and end wear.</li><li>Shroud tube seal leaks, a common oil leak source.</li><li>Rocker bushing and shaft wear; rocker cover gaskets.</li></ul>`,
+ oral:`<ul><li>The chain of parts from the crankshaft to the valve.</li></ul>`},
+
+{id:'cam',name:'Camshaft and Lifters',g:'valve',move:'Half crank speed',f:[-0.25,-0.85,0,7.5],tm:true,
+ ref:'Ch 1 Aircraft Engines › Valve Operating Mechanism; Camshaft; Tappet Assembly; Hydraulic Valve Tappets/Lifters',
+ sum:`The camshaft is geared to the crankshaft and turns at half crank speed, because each valve opens once every two revolutions in a four-stroke engine. Its lobes push the lifters (tappets), which drive the pushrods.`,
+ how:`<ul><li><b>2:1 gearing</b>: the crank gear has half as many teeth as the cam gear.</li><li>Lobe shape sets how far, how long and when each valve opens. Opposing cylinders can share a lobe.</li><li><b>Hydraulic lifters</b> (on most opposed engines): oil pressure fills a plunger chamber and takes up all clearance. That means zero lash, quieter running and no routine adjustment.</li><li>The camshaft here sits below the crankshaft. Some engine families put it above.</li></ul>`,
+ types:`<ul><li><b>Camshaft</b>: opposed and inline engines.</li><li><b>Cam ring</b> (cam plate): radial engines. It turns at a fraction of crank speed that depends on the number of lobes and cylinders.</li><li><b>Solid</b> versus <b>hydraulic</b> lifters.</li></ul>`,
+ insp:`<ul><li>Lobe and lifter face spalling. It often shows up as metal in the oil filter or oil analysis, and is linked to engines that sit unused for long periods.</li><li>Dry tappet clearance (lifter bled down), checked at assembly.</li></ul>`,
+ oral:`<ul><li>Why the camshaft turns at half crank speed.</li><li>How a hydraulic lifter works.</li></ul>`},
+
+{id:'mags',name:'Magnetos',g:'ign',move:'Driven by engine',f:[2.2,0.45,0,5.5],tm:false,
+ ref:'Ch 4 Engine Ignition & Electrical Systems › Magneto-Ignition System Operating Principles; High-Tension Magneto System Theory of Operation; Ignition Switches; Impulse Coupling; Magneto-Ignition Timing Devices',
+ sum:`Self-contained generators that make the spark without help from the aircraft's electrical system. Two independent magnetos each fire one of the two plugs in every cylinder, so the engine keeps running if one fails.`,
+ how:`<ul><li>A rotating permanent magnet sends changing flux through a coil with a <b>primary</b> and a <b>secondary</b> winding.</li><li>The breaker points open at the <b>E-gap</b>, just past neutral, when primary current is highest. The field collapses, the secondary induces a very high voltage, and the distributor sends it to the right spark plug.</li><li>The capacitor (condenser) stops arcing at the points and speeds the collapse.</li><li>The magneto is switched <b>off by grounding</b> its primary through the P-lead and ignition switch. A broken or disconnected P-lead means a <b>hot mag</b>: the engine can fire if the prop is moved.</li><li>The <b>impulse coupling</b> winds a spring and snaps the magneto through at cranking speed, giving a hot, retarded spark for starting.</li></ul>`,
+ types:`<ul><li>High-tension (as on most piston aircraft) and low-tension systems.</li><li>Single and dual magnetos; base-mounted and flange-mounted.</li></ul>`,
+ insp:`<ul><li>Timing to the engine (TDC finder, timing light) and internal timing (E-gap).</li><li>Points, distributor block, venting and impulse coupling wear.</li><li>Run-up mag check: a small RPM drop on each magneto. No drop at all can mean a hot (ungrounded) magneto.</li><li>P-lead continuity. Try it in the Multimeter Lab.</li></ul>`,
+ oral:`<ul><li>How a magneto makes a spark.</li><li>What E-gap means.</li><li>Why "off" means grounded, and what a hot mag is.</li><li>What the impulse coupling does.</li></ul>`},
+
+{id:'plugs',name:'Spark Plugs and Ignition Harness',g:'ign',move:'Static',f:[-0.25,-0.5,0,10],tm:true,
+ ref:'Ch 4 Engine Ignition & Electrical Systems › Ignition Harness; Spark Plugs; Spark Plug Inspection & Maintenance; Maintenance & Inspection of Ignition Leads',
+ sum:`Two shielded spark plugs per cylinder, top and bottom, fired by the two magnetos. Dual ignition gives redundancy and burns the charge faster, for more power. The shielded harness carries the high voltage and keeps radio noise in. With the cutaway on, the top plugs are hidden.`,
+ how:`<ul><li>Plug parts: terminal (barrel), insulator, center electrode, ground electrode(s) and shell.</li><li><b>Heat range</b>: a "hot" plug holds heat (for engines that run cool); a "cold" plug sheds it (for high-output engines).</li><li><b>Reach</b> is the length of the threaded portion and must match the cylinder.</li><li>Each magneto feeds one plug in each cylinder, usually crossing between top and bottom positions on the two banks.</li></ul>`,
+ types:`<ul><li><b>Massive-electrode</b> and <b>fine-wire</b> (platinum or iridium) plugs.</li><li>Shielded, all-weather and standard terminal styles.</li></ul>`,
+ insp:`<ul><li>Read the firing end: light tan or gray is normal. Black and sooty is carbon fouling (rich or long idling). Hard deposits are lead fouling. Wet oil is oil fouling (worn rings or guides).</li><li>Gap with a round wire gauge; inspect the electrodes for wear.</li><li><b>Rotate</b> plugs top-to-bottom and between banks at cleaning to even out wear and lead fouling.</li><li>Install with a new gasket at the specified torque. A dropped plug is discarded.</li><li>Harness: chafing, and breakdown tested with a high-tension lead tester.</li></ul>`,
+ oral:`<ul><li>Why there are two plugs per cylinder.</li><li>Reading a fouled plug.</li><li>Why plugs are rotated.</li><li>What heat range means.</li></ul>`},
+
+{id:'carb',name:'Carburetor and Intake',g:'ind',move:'Static',f:[0.2,-1.6,0,8.5],tm:false,
+ ref:'Ch 2 Engine Fuel & Fuel Metering Systems › Carburetion Principles; Float-Type Carburetors; Carburetor Icing. Ch 3 › Reciprocating Engine Induction Systems; Induction System Icing',
+ sum:`The carburetor meters fuel into the incoming air in proportion to airflow, using the pressure drop in its venturi. The intake pipes carry the fuel-air mixture to each cylinder's intake port.`,
+ how:`<ul><li>Air speeds up through the <b>venturi</b>, its pressure drops, and fuel flows out of the discharge nozzle.</li><li>The <b>float chamber</b> holds a constant fuel level.</li><li>The idle system feeds fuel when the throttle is nearly closed. The <b>mixture control</b> leans the mixture at altitude. The <b>accelerating pump</b> adds a squirt of fuel when the throttle opens quickly. The <b>economizer</b> adds fuel at high power for cooling.</li><li><b>Carburetor ice</b>: fuel vaporization and the venturi pressure drop chill the air, so ice can form in humid air well above freezing. Carb heat draws heated, unfiltered air from around the exhaust.</li><li>This updraft carburetor mounts under the oil sump, which warms the intake and helps vaporize the fuel.</li></ul>`,
+ types:`<ul><li><b>Float-type</b> carburetor, as here.</li><li><b>Pressure-injection</b> carburetor.</li><li><b>Fuel injection</b>: Bendix/Precision and Continental continuous-flow systems.</li></ul>`,
+ insp:`<ul><li>Idle mixture check: pull the mixture slowly to idle cutoff and watch for a small RPM rise before the engine quits. A large rise is too rich; none is too lean.</li><li>Idle speed adjustment.</li><li>Rigging: full travel with a little cushion (springback) at both stops.</li><li>Induction leaks (hoses, clamps, gaskets) lean the mixture. Check the air filter and carb heat box.</li></ul>`,
+ oral:`<ul><li>How a float carburetor meters fuel.</li><li>How carburetor ice forms and what carb heat does.</li><li>The idle mixture check.</li></ul>`},
+
+{id:'exhaust',name:'Exhaust System',g:'ind',move:'Static',f:[0,-1.7,0,9.5],tm:false,
+ ref:'Ch 3 Induction & Exhaust Systems › Reciprocating Engine Exhaust Systems; Exhaust System Inspection; Muffler & Heat Exchanger Failures',
+ sum:`Carries the hot, toxic exhaust from each cylinder away from the airplane. On many airplanes a shroud around the muffler supplies cabin heat and carb heat, so a crack can leak carbon monoxide into the cabin.`,
+ how:`<ul><li>Stacks (risers) from each exhaust port, a collector and a muffler with a heat-exchanger shroud.</li><li>Slip joints and ball joints let the system grow with heat without cracking.</li></ul>`,
+ types:`<ul><li>Short stacks, collector systems, radial collector rings, augmentor systems and turbocharged systems.</li></ul>`,
+ insp:`<ul><li>Cracks, burned or thin spots, bulges and loose clamps.</li><li>Gray or sooty streaks at joints mark leaks.</li><li>Remove the shroud to inspect the muffler, or pressure-test it as the manufacturer allows.</li><li>A collapsed internal muffler baffle can block the exhaust and cost power.</li><li>Don't mark exhaust parts with a graphite (lead) pencil.</li></ul>`,
+ oral:`<ul><li>Why exhaust leaks are dangerous (carbon monoxide, fire).</li><li>What an exhaust leak looks like.</li></ul>`},
+
+{id:'lube',name:'Lubrication System',g:'acc',move:'Static',f:[0.9,-1.0,0.6,8.5],tm:false,
+ ref:'Ch 6 Lubrication & Cooling Systems › Wet-Sump Lubrication System Operation; Oil Pump; Oil Filters; Oil Cooler; Oil Filter/Screen Content Inspection',
+ sum:`A wet-sump system. The oil lives in the sump on the bottom of the crankcase. An engine-driven pump sends it through the filter and, when it's hot, the oil cooler, then on to the bearings, lifters and rockers. It drains back to the sump.`,
+ how:`<ul><li>Oil lubricates, cools, seals (helping the rings), cleans and protects against corrosion.</li><li>A gear-type pump in the accessory case, with a <b>pressure relief valve</b> that sets oil pressure.</li><li>A <b>thermostatic bypass valve</b> sends cold oil around the cooler until it warms up.</li><li>The filter has a bypass valve, so a clogged filter doesn't starve the engine.</li></ul>`,
+ types:`<ul><li><b>Wet sump</b>: oil in the crankcase sump, as here; most opposed engines.</li><li><b>Dry sump</b>: a separate oil tank and scavenge pumps; radial and aerobatic engines.</li><li>Combination splash and pressure lubrication.</li></ul>`,
+ insp:`<ul><li>Cut open the filter element and inspect it for metal: ferrous (a magnet picks it up) or non-ferrous.</li><li>Oil analysis trends wear metals.</li><li>Oil and filter change intervals; cooler fins and lines; leaks.</li><li>Adjust oil pressure at the relief valve.</li></ul>`,
+ oral:`<ul><li>The functions of engine oil.</li><li>Wet sump versus dry sump.</li><li>What the oil cooler bypass valve does.</li><li>What you look for when you cut open a filter.</li></ul>`},
+
+{id:'starter',name:'Starter and Ring Gear',g:'acc',move:'Ring gear rotates',f:[-2.4,-0.5,0.7,5.5],tm:false,
+ ref:'Ch 5 Engine Starting Systems › Direct Cranking Electric Starter; Direct Cranking Electric Starting System for Small Aircraft; Troubleshooting Small Aircraft Starting Systems',
+ sum:`A direct-cranking electric motor engages the ring gear at the front of the crankshaft to crank the engine. A starter solenoid (contactor) switches its very high current.`,
+ how:`<ul><li>Circuit: battery → master contactor → starter contactor (energized by the ignition switch in START) → starter motor.</li><li>The pinion engages the ring gear for cranking and disengages or overruns once the engine fires.</li><li>Starters have duty-cycle limits: crank for the allowed time, then let it cool.</li><li>Some airplanes have a starter-engaged light that warns of a stuck contactor.</li></ul>`,
+ types:`<ul><li><b>Direct-cranking electric</b>, as here.</li><li><b>Inertia</b> starters (historical).</li></ul>`,
+ insp:`<ul><li>Cable and terminal security, brush wear, and ring gear teeth.</li><li>Contactor operation.</li><li>Troubleshooting: a click with no cranking points to a low battery, a bad cable or a bad contactor. Slow cranking points to battery or cable resistance.</li></ul>`,
+ oral:`<ul><li>The path of starter current.</li><li>What a starter-engaged light means.</li></ul>`},
+
+{id:'alt',name:'Alternator',g:'acc',move:'Belt-driven',f:[-2.4,-0.6,-0.7,5.5],tm:false,
+ ref:'Ch 4 Engine Ignition & Electrical Systems',
+ sum:`Belt-driven from a pulley on the front of the crankshaft. It makes AC inside and rectifies it to DC with diodes. It keeps the battery charged and powers the electrical bus (about 28 volts on a 24-volt system).`,
+ how:`<ul><li>The voltage regulator controls output by controlling field current. The ALT field switch turns it on.</li><li>Overvoltage protection removes the field if the regulator fails high.</li><li>Unlike older generators, alternators give useful output at idle.</li></ul>`,
+ types:`<ul><li>DC generators (older aircraft) and alternators.</li></ul>`,
+ insp:`<ul><li>Belt tension and condition, and pulley alignment.</li><li>Mounting bracket cracks and wiring condition.</li><li>Ammeter and bus voltage. You can measure bus voltage in the Multimeter Lab.</li></ul>`,
+ oral:`<ul><li>Alternator versus generator.</li><li>How output voltage is regulated.</li></ul>`},
+
+{id:'acc',name:'Accessory Case',g:'acc',move:'Static',f:[2.0,-0.2,0,6],tm:false,
+ ref:'Ch 1 Aircraft Engines › Accessory Section; Accessory Gear Trains',
+ sum:`The rear housing that holds and drives the engine's accessories: both magnetos, the oil pump and filter, the engine-driven fuel pump, the tachometer drive, and pads for a vacuum pump or propeller governor.`,
+ how:`<ul><li>A gear train from the crankshaft drives each accessory at its own ratio.</li><li>Some drives use shear sections or couplings (for example, on vacuum pumps) that break under overload to protect the engine.</li><li>The oil pump lives here, with the oil filter and the pressure relief valve.</li></ul>`,
+ types:`<p>Radial engines have a separate accessory section at the rear. Turbines use an accessory gearbox driven by a tower shaft.</p>`,
+ insp:`<ul><li>Leaks at pad gaskets.</li><li>Accessory mounting security.</li><li>Drive spline and coupling condition.</li></ul>`,
+ oral:`<ul><li>What mounts on the accessory case.</li><li>Why some accessory drives have shear sections.</li></ul>`}
+];
+const byId = Object.fromEntries(PARTS.map(p => [p.id, p]));
+const SECS = [['how','How it works'],['types','Types the handbook covers'],['insp','What you inspect']];
+
+/* timing: psi = degrees after this cylinder's firing TDC (0..720) */
+const EXH=[135,375], INT=[345,600], SPARK=695;
+const CYL=[{n:1,x:-1.45,d:-1,phi:Math.PI,fire:0},{n:2,x:-0.95,d:1,phi:0,fire:360},{n:3,x:0.45,d:-1,phi:0,fire:180},{n:4,x:0.95,d:1,phi:Math.PI,fire:540}];
+const psiOf = (deg,c) => (((deg-c.fire)%720)+720)%720;
+const strokeOf = psi => STK[Math.floor(psi/180)];
+let crankDeg = 30;
+
+function timingFig(){
+  const sx=a=>8+a/720*344;
+  const bands=STK.map(([n,c],i)=>`<rect x="${sx(i*180)}" y="8" width="${sx(180)-8}" height="26" fill="${c}" fill-opacity=".85"/><text x="${sx(i*180+90)}" y="26" text-anchor="middle" fill="#fff" font-size="12" font-weight="600">${n}</text>`).join('');
+  const bar=(a,b,y,c,t)=>`<rect x="${sx(a)}" y="${y}" width="${sx(b)-sx(a)}" height="16" rx="3" fill="${c}"/><text x="${sx(a)+6}" y="${y+12.5}" fill="#fff" font-size="12" font-weight="600">${t}</text>`;
+  const ticks=['TDC','BDC','TDC','BDC','TDC'].map((t,i)=>`<line x1="${sx(i*180)}" x2="${sx(i*180)}" y1="8" y2="86" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${sx(i*180)}" y="100" font-size="12" fill="var(--muted)" text-anchor="${i===0?'start':i===4?'end':'middle'}">${t}</text>`).join('');
+  return `<figure class="tm"><svg viewBox="0 0 360 106" role="img" aria-label="Four-stroke valve timing over 720 degrees for cylinder 1">${bands}${ticks}
+  ${bar(EXH[0],EXH[1],42,'#59606b','Exhaust open')}${bar(INT[0],INT[1],64,'#2f6fd0','Intake open')}
+  <rect x="${sx(INT[0])}" y="40" width="${sx(EXH[1])-sx(INT[0])}" height="42" fill="none" stroke="var(--acc)" stroke-width="2" rx="3"/>
+  <path d="M${sx(SPARK)} 36 l-5 -9 h10z" fill="var(--acc)"/>
+  <line id="tmk" x1="0" x2="0" y1="4" y2="88" stroke="var(--ink)" stroke-width="2.5"/></svg>
+  <figcaption>One full cycle is 720° (two crank turns). The bar is cylinder 1 right now. The orange box is valve overlap, and the triangle is the spark, about 25° before TDC. Timing is typical, for illustration.</figcaption></figure>`;
+}
+
+/* ---------- panel ---------- */
+const panel=$('#panel');
+let sel=null, selG=null, openSet=new Set();
+const tagG = k => `<span class="tag ph" style="--c:${GR[k].c}"><i></i>${GR[k].n}</span>`;
+const partBtns = L => `<div class="plist">${L.map(p=>`<button data-part="${p.id}">${p.name}</button>`).join('')}</div>`;
+function overviewHTML(){
+  return `<h2>How a four-stroke engine runs</h2>
+  <p>A horizontally opposed, air-cooled, four-cylinder engine: the classic light-aircraft powerplant. Each cylinder runs the <b>four-stroke (Otto) cycle</b>: intake, compression, power and exhaust. Ignition makes it the cycle's five events. One cycle takes two turns of the crankshaft.</p>
+  <p>The firing order is <b>1-3-2-4</b>, so a power stroke starts every 180°. The chips at the top of the 3D view show what each cylinder is doing right now. Slow the speed down to follow one cylinder around.</p>
+  ${timingFig()}
+  ${GK.map(k=>`<h3><span class="dot" style="--c:${GR[k].c}"></span>${GR[k].n}</h3>${partBtns(PARTS.filter(p=>p.g===k))}`).join('')}
+  <p class="note">This is a generic engine. Cam location, cylinder numbering and accessory layout differ between Lycoming and Continental, so always work from the engine manual. Notes are paraphrased from FAA-H-8083-32B and point to its chapter and section headings. The valve shroud tubes and the baffles are left off so the moving parts stay visible.</p>`;
+}
+function groupHTML(k){
+  return `<div class="nav"><button data-act="all">← All parts</button></div><h2>${GR[k].n}</h2><div class="tags">${tagG(k)}</div><p class="sum">${GR[k].d}</p><h3>Parts in this group</h3>${partBtns(PARTS.filter(p=>p.g===k))}`;
+}
+function partHTML(p){
+  const i=PARTS.indexOf(p), all=[...SECS.map(s=>s[0]),'oral'].every(k=>openSet.has(k));
+  return `<div class="nav"><button data-act="all">← All parts</button><span class="count">${i+1} of ${PARTS.length}</span>
+  <button class="sq" data-act="prev" aria-label="Previous part">‹</button><button class="sq" data-act="next" aria-label="Next part">›</button></div>
+  <h2>${p.name}</h2><div class="tags">${tagG(p.g)}<span class="tag">${p.move}</span></div>
+  <p class="sum">${p.sum}</p>${p.tm?timingFig():''}
+  <div class="xbar"><b>Expand</b><button data-act="expall">${all?'Collapse all':'Expand all'}</button></div>
+  ${SECS.map(([k,t])=>`<details data-k="${k}"${openSet.has(k)?' open':''}${k==='insp'?' class="last"':''}><summary>${t}</summary><div>${p[k]}</div></details>`).join('')}
+  <details class="oral" data-k="oral"${openSet.has('oral')?' open':''}><summary>Oral exam angle</summary><div><p>Be ready to explain:</p>${p.oral}</div></details>
+  <p class="ref"><b>Read more:</b> FAA-H-8083-32B, ${p.ref}</p>`;
+}
+function renderPanel(){ panel.innerHTML = sel?partHTML(byId[sel]):selG?groupHTML(selG):overviewHTML(); panel.scrollTop=0; tmk=$('#tmk'); }
+let tmk=null;
+panel.addEventListener('toggle',e=>{ const d=e.target; if(!d.dataset||!d.dataset.k) return; d.open?openSet.add(d.dataset.k):openSet.delete(d.dataset.k);
+  const b=panel.querySelector('[data-act=expall]'); if(b) b.textContent=[...SECS.map(s=>s[0]),'oral'].every(k=>openSet.has(k))?'Collapse all':'Expand all'; },true);
+panel.addEventListener('click',e=>{ const b=e.target.closest('[data-part],[data-act]'); if(!b) return;
+  if(b.dataset.part) return select(b.dataset.part);
+  const a=b.dataset.act, i=sel?PARTS.indexOf(byId[sel]):-1;
+  if(a==='all') return clearSel();
+  if(a==='prev') return select(PARTS[(i-1+PARTS.length)%PARTS.length].id);
+  if(a==='next') return select(PARTS[(i+1)%PARTS.length].id);
+  if(a==='expall'){ const open=![...SECS.map(s=>s[0]),'oral'].every(k=>openSet.has(k)); panel.querySelectorAll('details[data-k]').forEach(d=>d.open=open); } });
+const gNav=$('#groups');
+gNav.innerHTML=GK.map(k=>`<button data-g="${k}" aria-pressed="false"><span class="dot" style="--c:${GR[k].c}"></span>${GR[k].n}</button>`).join('');
+gNav.addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) selectGroup(b.dataset.g); });
+const syncG=()=>gNav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===selG)));
+function setHash(id){ try{ history.replaceState(null,'',id?'#'+id:location.pathname+location.search); }catch(e){} }
+let view=null;
+function select(id,o={}){ sel=id; selG=null; renderPanel(); syncG(); if(o.hash!==false) setHash(id); view&&view.focus(); }
+function selectGroup(k){ sel=null; selG=selG===k?null:k; renderPanel(); syncG(); setHash(null); view&&view.focus(); }
+function clearSel(){ sel=null; selG=null; renderPanel(); syncG(); setHash(null); view&&view.focus(); }
+window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id]&&id!==sel) select(id,{hash:false}); });
+document.addEventListener('keydown',e=>{ if(e.target.closest&&e.target.closest('input,textarea')) return;
+  if(e.key==='Escape'&&(sel||selG)) clearSel();
+  if(sel&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){ const i=PARTS.indexOf(byId[sel]); select(PARTS[(i+(e.key==='ArrowRight'?1:PARTS.length-1))%PARTS.length].id); } });
+const h0=location.hash.slice(1); if(byId[h0]) sel=h0;
+renderPanel();
+
+/* stroke chips */
+const sBox=$('#strokes');
+sBox.innerHTML=`<span class="crank" id="cdeg">Crank 0°</span>`+CYL.map(c=>`<span class="sk" id="sk${c.n}"><b>${c.n}</b><span></span></span>`).join('');
+const cdeg=$('#cdeg'), skEls=CYL.map(c=>$('#sk'+c.n));
+let lastStk='';
+function updStrokes(){
+  const deg=((crankDeg%720)+720)%720; cdeg.textContent=`Crank ${Math.floor(deg)}°`;
+  const key=CYL.map(c=>strokeOf(psiOf(deg,c))[0]).join();
+  if(key!==lastStk){ lastStk=key; CYL.forEach((c,i)=>{ const s=strokeOf(psiOf(deg,c)); skEls[i].style.setProperty('--c',s[1]); skEls[i].lastChild.textContent=s[0]; }); }
+  if(tmk){ const x=8+psiOf(deg,CYL[0])/720*344; tmk.setAttribute('x1',x); tmk.setAttribute('x2',x); }
+}
+updStrokes();
+
+/* ---------- 3D ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running=!reduce, cut=true, speed=.3;
+const runBtn=$('#run'), cutBtn=$('#cut');
+runBtn.setAttribute('aria-pressed',String(running));
+runBtn.onclick=()=>{ running=!running; runBtn.setAttribute('aria-pressed',String(running)); };
+cutBtn.onclick=()=>{ cut=!cut; cutBtn.setAttribute('aria-pressed',String(cut)); };
+$('#spd').oninput=e=>{ speed=+e.target.value; };
+$('#reset').onclick=()=>view&&view.reset();
+try{ if(typeof THREE==='undefined'||!THREE.OrbitControls) throw new Error('lib'); view=build3D(); $('#msg').hidden=true; if(sel) view.focus(); }
+catch(err){ $('#msg').textContent="The 3D view couldn't load here. The part notes still work."; console.error(err); }
+
+function build3D(){
+  const stage=$('#stage'), cv=$('#cv');
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true}); R.setPixelRatio(Math.min(devicePixelRatio,2)); R.localClippingEnabled=true;
+  const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,300);
+  const ctr=new THREE.OrbitControls(cam,cv); ctr.enableDamping=true; ctr.dampingFactor=.08; ctr.minDistance=2.5; ctr.maxDistance=50; ctr.screenSpacePanning=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x3b4048,.95));
+  const d1=new THREE.DirectionalLight(0xffffff,.85); d1.position.set(-5,9,6); scene.add(d1);
+  const d2=new THREE.DirectionalLight(0xcfe0ff,.4); d2.position.set(6,-4,-5); scene.add(d2);
+  const CLIP=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+  const engine=new THREE.Group(); scene.add(engine);
+  const P={}; PARTS.forEach(p=>{ const g=new THREE.Group(); engine.add(g); P[p.id]={g,mats:[]}; });
+  const M4=new THREE.Matrix4(), V3=new THREE.Vector3(), UP=new THREE.Vector3(0,1,0);
+  function mat(id,color,o={}){ const m=new THREE.MeshStandardMaterial({color,metalness:o.m??.35,roughness:o.r??.5,side:THREE.DoubleSide,clippingPlanes:o.clip?[CLIP]:null}); P[id].mats.push(m); return m; }
+  function add(id,geo,m,par){ const me=new THREE.Mesh(geo,m); me.userData.part=id; me.userData.clip=!!m.clippingPlanes; (par||P[id].g).add(me); return me; }
+  const alongX=g=>{ g.rotateZ(Math.PI/2); return g; }, alongZ=g=>{ g.rotateX(Math.PI/2); return g; };
+  function tube(id,pts,rad,m,closed=false){ const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),closed); return add(id,new THREE.TubeGeometry(c,Math.max(24,pts.length*14),rad,8,closed),m); }
+  const r=.5, Lr=1.65;
+
+  /* crankcase */
+  { const id='crankcase', m=mat(id,0xb9c0c8,{clip:true,m:.25,r:.55});
+    [-1,1].forEach(d=>{ const s=new THREE.Shape([[-2.05,-1.15],[1.55,-1.15],[1.55,.95],[-2.05,.95]].map(([a,b])=>new THREE.Vector2(a,b)));
+      CYL.filter(c=>c.d===d).forEach(c=>{ const h=new THREE.Path(); h.absarc(c.x,0,.72,0,Math.PI*2,true); s.holes.push(h); });
+      add(id,new THREE.ShapeGeometry(s,24),m).position.z=d*1.0; });
+    const bot=add(id,new THREE.PlaneGeometry(3.6,2.0),m); bot.rotation.x=Math.PI/2; bot.position.set(-.25,-1.15,0);
+    const top=add(id,new THREE.PlaneGeometry(3.6,2.0),m); top.rotation.x=Math.PI/2; top.position.set(-.25,.95,0);
+    [-2.05,1.55].forEach(x=>{ const e=add(id,new THREE.PlaneGeometry(2.0,2.1),m); e.rotation.y=Math.PI/2; e.position.set(x,-.1,0); });
+    add(id,alongX(new THREE.CylinderGeometry(.55,.62,.55,32,1,true)),m).position.x=-2.32; }
+
+  /* crankshaft, prop flange */
+  const crankG=new THREE.Group(); P.crank.g.add(crankG);
+  { const id='crank', m=mat(id,0x8f99a6,{m:.6,r:.3}), mw=mat(id,0x7a838f,{m:.55,r:.35});
+    [[-2.85,-1.62],[-1.28,-1.12],[-.78,.28],[.62,.78],[1.12,1.6]].forEach(([a,b])=>add(id,alongX(new THREE.CylinderGeometry(.3,.3,b-a,24)),m,crankG).position.x=(a+b)/2);
+    CYL.forEach(c=>{ const g=new THREE.Group(); g.rotation.x=-c.phi; g.position.x=c.x; crankG.add(g);
+      const pin=add(id,alongX(new THREE.CylinderGeometry(.26,.26,.36,20)),m,g); pin.position.z=r;
+      [-.2,.2].forEach(o=>{ const web=add(id,new THREE.BoxGeometry(.09,.62,r+.5),mw,g); web.position.set(o,0,(r-.1)/2);
+        const cw=new THREE.CylinderGeometry(.6,.6,.09,28,1,false,Math.PI/2,Math.PI); cw.rotateZ(Math.PI/2); add(id,cw,mw,g).position.x=o; }); });
+    add(id,alongX(new THREE.CylinderGeometry(.9,.9,.12,40)),mat(id,0x9aa3ae,{m:.6,r:.3}),crankG).position.x=-2.86;
+    add(id,alongX(new THREE.CylinderGeometry(.45,.5,.25,28)),m,crankG).position.x=-2.7;
+    const bolt=alongX(new THREE.CylinderGeometry(.06,.06,.2,10));
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(id,bolt,m,crankG).position.set(-2.98,.65*Math.sin(a),.65*Math.cos(a)); } }
+
+  /* rods and pistons (moved each frame) */
+  const rods=[], pistons=[];
+  { const mr=mat('rods',0x5d8fbe,{m:.55,r:.35}), mp=mat('pistons',0xc7ccd2,{m:.5,r:.35}), mg=mat('pistons',0x4a5058,{m:.5,r:.5}), mpin=mat('pistons',0x9aa3ae,{m:.6,r:.3});
+    const beam=new THREE.BoxGeometry(.12,Lr,.16); beam.translate(0,Lr/2,0);
+    const big=new THREE.TorusGeometry(.28,.06,10,24); big.rotateY(Math.PI/2);
+    const small=new THREE.TorusGeometry(.13,.05,10,20); small.rotateY(Math.PI/2); small.translate(0,Lr,0);
+    CYL.forEach(c=>{ const g=new THREE.Group(); P.rods.g.add(g); [beam,big,small].forEach(G=>add('rods',G,mr,g)); g.position.x=c.x; rods.push(g);
+      const pg=new THREE.Group(); P.pistons.g.add(pg); pg.position.x=c.x; pistons.push(pg);
+      const body=add('pistons',alongZ(new THREE.CylinderGeometry(.58,.58,.7,32)),mp,pg); body.position.z=c.d*.05;
+      [.28,.18,-.12].forEach(o=>{ const t=new THREE.TorusGeometry(.585,.018,6,32); add('pistons',t,mg,pg).position.z=c.d*o; });
+      add('pistons',alongX(new THREE.CylinderGeometry(.11,.11,.9,14)),mpin,pg); }); }
+
+  /* cylinders */
+  { const id='cyls', mb=mat(id,0x7f8892,{clip:true,m:.45,r:.45}), mf=mat(id,0x99a2ac,{clip:true,m:.4,r:.5}), mh=mat(id,0xc3c9cf,{clip:true,m:.25,r:.55}), mk=mat(id,0x2f3640,{clip:true,m:.3,r:.5});
+    const barrel=new THREE.LatheGeometry([[.62,1.02],[.62,2.6],[.7,2.6],[.7,1.02],[.62,1.02]].map(([a,b])=>new THREE.Vector2(a,b)),40); barrel.rotateX(Math.PI/2);
+    const fin=new THREE.LatheGeometry([[.7,-.018],[.92,-.018],[.92,.018],[.7,.018],[.7,-.018]].map(([a,b])=>new THREE.Vector2(a,b)),40); fin.rotateX(Math.PI/2);
+    const flange=new THREE.LatheGeometry([[.7,1.02],[.95,1.02],[.95,1.1],[.7,1.1],[.7,1.02]].map(([a,b])=>new THREE.Vector2(a,b)),40); flange.rotateX(Math.PI/2);
+    const hfin=new THREE.BoxGeometry(1.7,1.75,.035);
+    CYL.forEach(c=>{ const g=new THREE.Group(); g.position.x=c.x; g.scale.z=c.d; P.cyls.g.add(g);
+      add(id,barrel,mb,g); add(id,flange,mb,g);
+      const fi=new THREE.InstancedMesh(fin,mf,11); for(let k=0;k<11;k++){ M4.makeTranslation(0,0,1.3+k*.115); fi.setMatrixAt(k,M4);} fi.userData={part:id,clip:true}; g.add(fi);
+      const head=add(id,new THREE.BoxGeometry(1.5,1.5,.9),mh,g); head.position.z=3.05;
+      const hf=new THREE.InstancedMesh(hfin,mf,6); for(let k=0;k<6;k++){ M4.makeTranslation(0,0,2.68+k*.14); hf.setMatrixAt(k,M4);} hf.userData={part:id,clip:true}; g.add(hf);
+      const rb=add(id,new THREE.BoxGeometry(1.45,1.25,.32),mk,g); rb.position.set(0,-.35,3.66); }); }
+
+  /* valve train */
+  const vt=[];
+  { const mv=mat('valves',0xd9a441,{m:.6,r:.35}), ms=mat('valves',0x4f8a5b,{m:.5,r:.4}), mpr=mat('rockers',0x6f9fcf,{m:.55,r:.35}), mrk=mat('rockers',0x3f6fa8,{m:.5,r:.4}), ml=mat('cam',0x9b6fc7,{m:.5,r:.4}), mc=mat('cam',0x7d5aa8,{m:.55,r:.35});
+    const vhead=new THREE.CylinderGeometry(.06,.2,.1,24); vhead.rotateX(Math.PI/2); vhead.translate(0,0,2.66);
+    const vstem=new THREE.CylinderGeometry(.035,.035,.92,10); vstem.rotateX(Math.PI/2); vstem.translate(0,0,3.12);
+    const coil=[]; for(let i=0;i<=120;i++){ const a=i/120*Math.PI*2*6; coil.push(new THREE.Vector3(.11*Math.cos(a),.11*Math.sin(a),i/120*.38)); }
+    const spring=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil),240,.016,6);
+    const prod=new THREE.CylinderGeometry(.035,.035,2.55,10); prod.rotateX(Math.PI/2); prod.translate(0,0,2.33);
+    const lift=new THREE.CylinderGeometry(.08,.08,.7,14); lift.rotateX(Math.PI/2); lift.translate(0,0,.68);
+    const rock=new THREE.BoxGeometry(.08,1,.1);
+    const camG=new THREE.Group(); camG.position.set(0,-.85,0); P.cam.g.add(camG);
+    add('cam',alongX(new THREE.CylinderGeometry(.1,.1,3.6,14)),mc,camG).position.x=-.25;
+    CYL.forEach(c=>[['exh',.24,EXH],['int',-.24,INT]].forEach(([kind,ox,win])=>{
+      const xv=c.x+ox, xp=c.x+ox*2.15;
+      const vg=new THREE.Group(); vg.position.x=xv; vg.scale.z=c.d; P.valves.g.add(vg); add('valves',vhead,mv,vg); add('valves',vstem,mv,vg);
+      const sp=add('valves',spring,ms); sp.position.set(xv,0,c.d*3.12); sp.scale.z=c.d;
+      const pr=new THREE.Group(); pr.position.set(xp,-.85,0); pr.scale.z=c.d; P.rockers.g.add(pr); add('rockers',prod,mpr,pr);
+      const rk=add('rockers',rock,mrk);
+      const lf=new THREE.Group(); lf.position.set(xp,-.85,0); lf.scale.z=c.d; P.cam.g.add(lf); add('cam',lift,ml,lf);
+      const peak=(c.fire+(win[0]+win[1])/2)*Math.PI/180, dirA=c.d>0?0:Math.PI, beta=dirA-peak/2;
+      const lobe=new THREE.Group(); lobe.position.x=xp; lobe.rotation.x=-beta; camG.add(lobe);
+      add('cam',alongX(new THREE.CylinderGeometry(.15,.15,.12,20)),mc,lobe);
+      add('cam',alongX(new THREE.CylinderGeometry(.08,.08,.12,16)),mc,lobe).position.z=.13;
+      vt.push({c,win,vg,sp,pr,rk,lf,xv,xp}); }));
+    vt.camG=camG; }
+
+  /* ignition */
+  { const mm=mat('mags',0x2c3540,{m:.4,r:.45}), mcap=mat('mags',0x8a2b2b,{m:.2,r:.6}), mh=mat('plugs',0xb8bcc2,{m:.6,r:.35}), mi=mat('plugs',0xe9e4d6,{m:.1,r:.6}), mhT=mat('plugs',0xb8bcc2,{m:.6,r:.35,clip:true}), miT=mat('plugs',0xe9e4d6,{m:.1,r:.6,clip:true}), ml=mat('plugs',0xa9b2bd,{m:.5,r:.45}), mlT=mat('plugs',0xa9b2bd,{m:.5,r:.45,clip:true});
+    const mags=[.48,-.48].map(z=>{ add('mags',alongX(new THREE.CylinderGeometry(.22,.22,.5,24)),mm).position.set(2.2,.5,z); add('mags',alongX(new THREE.CylinderGeometry(.18,.2,.1,24)),mcap).position.set(2.5,.5,z); return [2.55,.5,z]; });
+    const hex=new THREE.CylinderGeometry(.09,.09,.12,6), ins=new THREE.CylinderGeometry(.06,.06,.25,12);
+    CYL.forEach((c,i)=>[1,-1].forEach(s=>{ const top=s>0, y0=s*.75;
+      const h=add('plugs',hex,top?mhT:mh); h.position.set(c.x,y0+s*.06,c.d*2.75);
+      const b=add('plugs',ins,top?miT:mi); b.position.set(c.x,y0+s*.24,c.d*2.75);
+      const m=mags[(top?c.d<0:c.d>0)?0:1], tipY=y0+s*.38;
+      const path=top?[m,[1.8,1.0,m[2]],[c.x,1.12,c.d*1.5],[c.x,tipY,c.d*2.75]]:[m,[2.05,-.3,m[2]*1.3],[1.7,-1.25,c.d*.95],[c.x,-1.3,c.d*1.8],[c.x,tipY,c.d*2.75]];
+      tube('plugs',path,.028,top?mlT:ml); })); }
+
+  /* induction */
+  { const id='carb', mc=mat(id,0x8c939b,{m:.4,r:.45}), mf=mat(id,0x30353c,{m:.2,r:.7}), mp=mat(id,0xa4aab2,{m:.45,r:.45});
+    add(id,new THREE.BoxGeometry(.5,.42,.55),mc).position.set(.35,-1.98,0);
+    add(id,new THREE.BoxGeometry(.85,.28,.85),mf).position.set(.35,-2.34,0);
+    add(id,new THREE.BoxGeometry(.25,.06,.06),mc).position.set(.7,-1.9,.3);
+    CYL.forEach(c=>{ const xi=c.x-.24; tube(id,[[Math.max(-.35,Math.min(1.25,xi)),-1.45,c.d*.78],[xi,-1.32,c.d*1.7],[xi,-1.12,c.d*2.45],[xi,-.78,c.d*2.85]],.07,mp); }); }
+
+  /* exhaust */
+  { const id='exhaust', me=mat(id,0x9a8a7c,{m:.5,r:.45}), mm=mat(id,0x8c7e72,{m:.5,r:.4});
+    [-1,1].forEach(d=>{ add(id,alongX(new THREE.CylinderGeometry(.24,.24,2.1,24)),mm).position.set(-.25,-1.98,d*2.2);
+      tube(id,[[.8,-1.98,d*2.2],[1.3,-2.1,d*2.2],[1.65,-2.45,d*2.1]],.08,me); });
+    CYL.forEach(c=>{ const xe=c.x+.24; tube(id,[[xe,-.78,c.d*2.95],[xe,-1.3,c.d*3.0],[xe*.8,-1.75,c.d*2.55],[xe*.6,-1.95,c.d*2.2]],.075,me); }); }
+
+  /* lubrication */
+  { const id='lube', ms=mat(id,0xa9b0b8,{m:.3,r:.55}), mf=mat(id,0xd26b1f,{m:.3,r:.5}), mc=mat(id,0x5e6670,{m:.4,r:.5}), ml=mat(id,0x3d4652,{m:.3,r:.6});
+    add(id,new THREE.BoxGeometry(1.95,.58,1.6),ms).position.set(.48,-1.45,0);
+    add(id,alongX(new THREE.CylinderGeometry(.22,.22,.55,24)),mf).position.set(2.25,-.35,0);
+    add(id,new THREE.BoxGeometry(.16,.85,.9),mc).position.set(1.98,.05,2.55);
+    const cf=new THREE.InstancedMesh(new THREE.BoxGeometry(.2,.85,.012),mc,14); for(let k=0;k<14;k++){ M4.makeTranslation(1.98,.05,2.14+k*.063); cf.setMatrixAt(k,M4);} cf.userData={part:id,clip:false}; P.lube.g.add(cf);
+    tube(id,[[1.95,-.15,.92],[2.25,-.1,1.6],[2.05,-.2,2.3]],.035,ml); tube(id,[[1.95,.25,.92],[2.2,.35,1.6],[2.05,.3,2.3]],.035,ml); }
+
+  /* starter, ring gear */
+  const ringG=new THREE.Group(); P.starter.g.add(ringG);
+  { const id='starter', ms=mat(id,0x2f3a48,{m:.45,r:.4}), mg=mat(id,0xc9a54a,{m:.6,r:.3});
+    const t=new THREE.TorusGeometry(1.05,.06,10,64); t.rotateY(Math.PI/2); add(id,t,mg,ringG).position.x=-2.55;
+    const tooth=new THREE.BoxGeometry(.08,.07,.05), ti=new THREE.InstancedMesh(tooth,mg,72);
+    for(let k=0;k<72;k++){ const a=k/72*Math.PI*2; M4.makeRotationX(a); V3.set(0,1.12,0).applyMatrix4(M4); M4.setPosition(-2.55,V3.y,V3.z); ti.setMatrixAt(k,M4); } ti.userData={part:id,clip:false}; ringG.add(ti);
+    add(id,alongX(new THREE.CylinderGeometry(.26,.26,.55,24)),ms).position.set(-2.32,-.85,.9);
+    add(id,alongX(new THREE.CylinderGeometry(.1,.1,.14,14)),mg).position.set(-2.62,-.85,.9); }
+
+  /* alternator, belt */
+  { const id='alt', ma=mat(id,0x3e5c7a,{m:.45,r:.4}), mp=mat(id,0x9aa3ae,{m:.6,r:.3}), mb=mat(id,0x1f2329,{m:.1,r:.8});
+    add(id,alongX(new THREE.CylinderGeometry(.3,.3,.5,24)),ma).position.set(-2.35,-.85,-.95);
+    add(id,alongX(new THREE.CylinderGeometry(.18,.18,.08,20)),mp).position.set(-2.66,-.85,-.95);
+    add(id,alongX(new THREE.CylinderGeometry(.42,.42,.08,28)),mp,crankG).position.x=-2.66;
+    const pts=[]; [[0,0,.45],[-.85,-.95,.21]].forEach(([y,z,rr])=>{ for(let k=0;k<24;k++){ const a=k/24*Math.PI*2; pts.push([y+rr*Math.sin(a),z+rr*Math.cos(a)]); } });
+    pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]); const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); const lo=[],up=[];
+    pts.forEach(p=>{ while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop(); lo.push(p); });
+    [...pts].reverse().forEach(p=>{ while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0) up.pop(); up.push(p); });
+    const hull=lo.slice(0,-1).concat(up.slice(0,-1)); tube(id,hull.map(([y,z])=>[-2.66,y,z]),.035,mb,true); }
+
+  /* accessory case */
+  { const id='acc', m=mat(id,0xaeb5bd,{clip:true,m:.25,r:.55}), mp=mat(id,0x4b5563,{m:.4,r:.45}), mv=mat(id,0x6b7280,{m:.4,r:.45});
+    add(id,new THREE.BoxGeometry(.4,1.95,1.8),m).position.set(1.75,-.18,0);
+    add(id,alongX(new THREE.CylinderGeometry(.14,.14,.32,18)),mp).position.set(2.1,-.85,-.52);
+    add(id,alongX(new THREE.CylinderGeometry(.17,.17,.34,18)),mv).position.set(2.12,-.82,.55);
+    add(id,alongX(new THREE.CylinderGeometry(.06,.06,.2,10)),mp).position.set(2.05,.05,0); }
+
+  /* combustion flashes */
+  const flashM=CYL.map(()=>new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const flashes=CYL.map((c,i)=>{ const f=new THREE.Mesh(new THREE.SphereGeometry(.42,20,14),flashM[i]); f.scale.set(1.4,.9,.5); f.raycast=()=>{}; scene.add(f); return f; });
+
+  /* cylinder labels */
+  const lab=$('#labels'); lab.innerHTML=CYL.map(c=>`<span class="cyl" title="Cylinder ${c.n}">${c.n}</span>`).join(''); const labEls=[...lab.children];
+
+  /* kinematics */
+  const lift=(psi,[a,b])=>psi>a&&psi<b?Math.sin(Math.PI*(psi-a)/(b-a)):0;
+  function pose(deg){
+    const th=deg*Math.PI/180;
+    crankG.rotation.x=-th; ringG.rotation.x=-th; vt.camG.rotation.x=-th/2;
+    CYL.forEach((c,i)=>{ const al=th+c.phi, py=r*Math.sin(al), pz=r*Math.cos(al), a=c.d*pz, b=py, s=a+Math.sqrt(Lr*Lr-b*b);
+      pistons[i].position.z=c.d*s; const rg=rods[i]; rg.position.set(c.x,py,pz); rg.rotation.x=Math.atan2(c.d*s-pz,-py);
+      const psi=psiOf(deg,c); let f=0; if(psi>=SPARK) f=(psi-SPARK)/(720-SPARK)*.5; else if(psi<50) f=1-psi/50;
+      flashM[i].opacity=f*.85; flashes[i].position.set(c.x,0,c.d*2.55); });
+    vt.forEach(v=>{ const L=lift(psiOf(deg,v.c),v.win), d=v.c.d;
+      v.vg.position.z=-d*L*.16; v.sp.scale.z=d*(1-L*.16/.38);
+      v.pr.position.z=d*L*.12; v.lf.position.z=d*L*.12;
+      const A=new THREE.Vector3(v.xp,-.85,d*(3.62+L*.12)), B=new THREE.Vector3(v.xv,0,d*(3.58-L*.16)), D=B.clone().sub(A), len=D.length();
+      v.rk.position.copy(A).add(B).multiplyScalar(.5); v.rk.quaternion.setFromUnitVectors(UP,D.normalize()); v.rk.scale.y=len; });
+  }
+
+  /* ghosting */
+  let hov=null, key='';
+  const focusOf=id=>sel?id===sel:selG?byId[id].g===selG:true;
+  function applyState(){ const k=sel+'|'+selG+'|'+hov; if(k===key) return; key=k;
+    PARTS.forEach(p=>{ const f=focusOf(p.id), hl=sel===p.id, hv=hov===p.id&&!hl;
+      P[p.id].mats.forEach(m=>{ const tr=!f; if(m.transparent!==tr){ m.transparent=tr; m.depthWrite=!tr; m.needsUpdate=true; } m.opacity=tr?.06:1; m.emissive.setHex(hl?0xff4f00:hv?0x2b5fb8:0); m.emissiveIntensity=hl?.22:.3; }); }); }
+
+  /* camera */
+  const DIR=new THREE.Vector3(-.55,.66,.52).normalize(), CEN=new THREE.Vector3(-.25,-.45,0), goalT=new THREE.Vector3(), goalP=new THREE.Vector3();
+  let fly=false, userMoved=false;
+  const fitDist=()=>{ const vf=cam.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*cam.aspect); return Math.max(5.6/Math.tan(hf/2),4.1/Math.tan(vf/2)); };
+  function flyTo(t,dir,d){ goalT.copy(t); goalP.copy(t).add(dir.clone().normalize().multiplyScalar(d)); fly=true; }
+  function reset(){ userMoved=false; if(sel||selG) clearSel(); flyTo(CEN,DIR,fitDist()); }
+  function focus(){ if(!sel){ if(!userMoved) flyTo(CEN,DIR,fitDist()); return; }
+    const f=byId[sel].f, dir=cam.position.clone().sub(ctr.target); if(dir.length()<.1) dir.copy(DIR);
+    flyTo(new THREE.Vector3(f[0],f[1],f[2]),dir,Math.min(fitDist()*1.05,f[3])); }
+  const moved=()=>{ fly=false; userMoved=true; $('#hint').hidden=true; };
+  cv.addEventListener('wheel',moved,{passive:true});
+
+  /* picking */
+  const rc=new THREE.Raycaster(), mv=new THREE.Vector2();
+  function pick(cx,cy){ const b=cv.getBoundingClientRect(); mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1); rc.setFromCamera(mv,cam); let gh=null;
+    for(const h of rc.intersectObject(engine,true)){ const o=h.object, id=o.userData.part; if(!id) continue; if(cut&&o.userData.clip&&h.point.y>.004) continue; if(focusOf(id)) return id; if(!gh) gh=id; } return gh; }
+  const tipEl=$('#tip'); let down=null, mvq=null;
+  cv.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY,t:performance.now()}; $('#hint').hidden=true; });
+  cv.addEventListener('pointerup',e=>{ if(!down) return; const dx=e.clientX-down.x, dy=e.clientY-down.y, q=down; down=null; if(dx*dx+dy*dy>36||performance.now()-q.t>600) return; const id=pick(e.clientX,e.clientY); id?select(id):(sel||selG)&&clearSel(); });
+  cv.addEventListener('pointermove',e=>{ if(down){ const dx=e.clientX-down.x, dy=e.clientY-down.y; if(dx*dx+dy*dy>36) moved(); } if(e.pointerType==='mouse') mvq=e; });
+  cv.addEventListener('pointerleave',()=>{ mvq=null; hov=null; tipEl.hidden=true; cv.style.cursor=''; });
+  function hover(){ if(!mvq) return; const e=mvq; mvq=null; const id=e.buttons?null:pick(e.clientX,e.clientY); hov=id; cv.style.cursor=id?'pointer':'';
+    if(id){ const b=stage.getBoundingClientRect(); tipEl.textContent=byId[id].name; tipEl.style.left=(e.clientX-b.left)+'px'; tipEl.style.top=(e.clientY-b.top)+'px'; tipEl.hidden=false; } else tipEl.hidden=true; }
+
+  function size(){ const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); if(sel) focus(); else if(!userMoved) flyTo(CEN,DIR,fitDist()); }
+  new ResizeObserver(size).observe(stage); size(); cam.position.copy(goalP); ctr.target.copy(goalT); fly=false;
+
+  let last=performance.now(), w=0;
+  pose(crankDeg);
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    hover(); applyState();
+    w+=((running?speed*360:0)-w)*Math.min(1,dt*2.5); crankDeg=(crankDeg+w*dt)%720; pose(crankDeg); updStrokes();
+    CLIP.constant=cut?0:1e4;
+    if(fly){ const a=Math.min(1,dt*4.5); ctr.target.lerp(goalT,a); cam.position.lerp(goalP,a); if(cam.position.distanceTo(goalP)<.005) fly=false; }
+    ctr.update(); R.render(scene,cam);
+    const W=stage.clientWidth, H=stage.clientHeight;
+    CYL.forEach((c,i)=>{ V3.set(c.x,.95,c.d*3.95).project(cam); const ok=V3.z<1&&Math.abs(V3.x)<1&&Math.abs(V3.y)<1; labEls[i].hidden=!ok; if(ok){ labEls[i].style.left=((V3.x+1)/2*W)+'px'; labEls[i].style.top=((1-V3.y)/2*H)+'px'; } });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return {focus,reset};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Clickable 3D cutaway of a dual-spool high-bypass turbofan, with study notes keyed to FAA-H-8083-32B.">
+<meta property="og:title" content="Turbofan Explorer">
+<meta property="og:description" content="Clickable 3D cutaway of a dual-spool high-bypass turbofan, with study notes keyed to FAA-H-8083-32B.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Turbofan Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for an A&P student heading into the Powerplant oral
+   IDEA the cutaway training engine in a Part 147 shop: real parts, cut faces exposed, rotors you can turn
+   PICTURE the 3D cutaway turbofan filling the stage, spools turning, gas path glowing from blue to orange
+   COLOUR aluminium ground, near-black ink, navy headings, safety-orange selection, one hue per Brayton phase
+   TYPE Geist 650 for headings + Geist for text
+   LAYOUT laptop: slim header, 3D stage left, notes panel right; phone: stage on top, notes below */
+:root{color-scheme:light;--bg:#e4e7ea;--st1:#f3f4f6;--st2:#d9dde2;--panel:#fff;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#e04800;--amb:#fff3cf;--ambl:#dca100;--chip:#f1f3f5;--cp:#2563c9;--ct:#d9480f;--cv:#0f8a7e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--st1:#23272c;--st2:#141619;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;--cp:#6ea0ff;--ct:#ff8a4c;--cv:#3fc7b6}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--st1:#23272c;--st2:#141619;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;--cp:#6ea0ff;--ct:#ff8a4c;--cv:#3fc7b6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.ttl{flex:1 1 300px}
+.home{display:inline-block;font-size:14px;font-weight:550;color:var(--muted);text-decoration:none;margin-bottom:2px}
+.home:hover{color:var(--acc)}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1{margin:0;font-size:clamp(26px,2.4vw,32px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:550;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.rng{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--chip);font-weight:550}
+.rng input{width:110px;accent-color:var(--acc)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 45% 42%,var(--st1),var(--st2))}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#hint{position:absolute;left:14px;top:12px;font-size:13px;color:var(--muted);pointer-events:none}
+#stations{position:absolute;inset:0;pointer-events:none}
+.st{position:absolute;transform:translate(-50%,-50%);font-size:13px;font-weight:550;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;pointer-events:auto;cursor:help}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;font-weight:550;padding:5px 9px;border-radius:6px;white-space:nowrap;transform:translate(14px,14px)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;padding:24px;text-align:center}
+.phases{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.phases::-webkit-scrollbar{display:none}
+.phases button{flex:none;height:38px;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.phases button[aria-pressed=true]{background:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 28px}
+.panel h2{margin:4px 0 10px;font-size:28px;line-height:1.08;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.panel h3{margin:20px 0 8px;font-size:15px;color:var(--head);display:flex;align-items:center;gap:8px}
+.panel p{margin:0 0 12px}
+.nav{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.nav button{height:36px;padding:0 12px;font-size:14px}
+.nav .sq{width:36px;padding:0;font-size:18px;line-height:1}
+.count{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:550;padding:3px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.tag.ph{background:color-mix(in srgb,var(--c) 15%,transparent);border-color:color-mix(in srgb,var(--c) 50%,transparent)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.sum{font-size:16px;line-height:1.55}
+.act{background:var(--acc);color:#fff;border-color:var(--acc);margin:0 0 14px}
+.act:hover{border-color:var(--acc);filter:brightness(1.08)}
+figure.gas{margin:0 0 6px;padding:10px 12px 8px;border:1px solid var(--line);border-radius:10px;background:var(--chip)}
+figure.gas svg{display:block;width:100%;height:auto;max-width:480px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:600;margin-bottom:4px}
+figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.xbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px}
+.xbar b{color:var(--head)}
+.xbar button{height:34px;font-size:14px}
+details{border-top:1px solid var(--line)}
+details.last{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:600;color:var(--head);display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+details[open]>summary::after{content:"\2212"}
+details>div{padding:0 2px 12px}
+details ul{margin:0;padding-left:18px}
+details li{margin:0 0 7px}
+details.oral{margin-top:14px;border:1px solid var(--ambl);border-radius:10px;background:var(--amb);padding:0 12px}
+details.oral summary{color:var(--ink)}
+.ref{font-size:13px;color:var(--muted);margin-top:16px}
+.ref b{color:var(--ink)}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist button{height:36px;font-size:14px;font-weight:500}
+.note{font-size:13px;color:var(--muted);margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:860px){
+body{display:block;height:auto}
+.app{display:block}
+.stage{height:58svh;min-height:340px}
+.panel{border-left:0;border-top:1px solid var(--line);overflow:visible;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.rng input{width:84px}
+.ctl button{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="ttl">
+    <a class="home" href="index.html">← A&amp;P Study Lab</a>
+    <h1>Turbofan Explorer</h1>
+    <p>A dual-spool high-bypass turbofan, cut away. Click any part. Notes follow FAA-H-8083-32B, <i>Powerplant</i>.</p>
+  </div>
+  <div class="ctl">
+    <button id="run" aria-pressed="true">Run engine</button>
+    <button id="cut" aria-pressed="true">Cutaway</button>
+    <label class="rng" for="exp">Explode <input id="exp" type="range" min="0" max="1" step="0.01" value="0"></label>
+    <button id="reset">Reset view</button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="stage" id="stage" aria-label="3D turbofan model">
+    <canvas id="cv" tabindex="-1"></canvas>
+    <div id="stations"></div>
+    <div id="hint">Drag to rotate. Scroll or pinch to zoom. Click a part.</div>
+    <div id="tip" hidden></div>
+    <div id="msg">Loading the 3D engine…</div>
+    <nav class="phases" id="phases" aria-label="Brayton cycle phases"></nav>
+  </section>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const PH = {
+  intake:{n:'Intake',c:'#3a7bd5',r:[-5.3,-3.55],d:`Air is drawn in and delivered smoothly to the fan face. The divergent inlet slows it slightly and raises its pressure (ram recovery).`},
+  compression:{n:'Compression',c:'#13998a',r:[-3.55,0.66],d:`The fan, booster and high-pressure compressor raise pressure stage by stage. The diffuser then trades velocity for pressure, so pressure peaks at the diffuser outlet.`},
+  combustion:{n:'Combustion',c:'#e8590c',r:[0.66,1.95],d:`Fuel is added and burned at essentially constant pressure. Temperature jumps and the gas expands and speeds up.`},
+  turbine:{n:'Turbine',c:'#c2412d',r:[1.95,3.45],d:`The turbines take energy out of the gas to drive the compressors, the fan and the accessories. Pressure and temperature fall through each stage.`},
+  exhaust:{n:'Exhaust',c:'#6b7280',r:[3.45,5.4],d:`What energy is left leaves as a high-velocity jet. On a turbofan the fan air leaves through its own nozzle and makes most of the thrust.`},
+  support:{n:'Support',c:'#b07d10',r:null,d:`The parts that connect, carry and drive everything else: the spools and shafts, the main bearings and seals, and the accessory gearbox.`}
+};
+const PHK = Object.keys(PH);
+
+const PARTS = [
+{id:'inlet',name:'Air Inlet',ph:'intake',spool:'Static',core:true,r:[-5.21,-3.75],ex:-2.2,ey:4.2,ez:-2.5,
+ ref:'Ch 1 Aircraft Engines › Air Entrance; Ch 3 Induction & Exhaust Systems › Turbofan Engine Inlet Sections',
+ sum:`Brings air to the fan face with as little pressure loss and turbulence as possible. On a subsonic turbofan the duct is divergent: it widens toward the fan, so the air slows down and its static pressure rises before it reaches the blades.`,
+ how:`<ul><li>It's Bernoulli in a widening duct: velocity drops, static pressure rises. The pressure the inlet recovers from forward speed is called <b>ram recovery</b>.</li><li>The airflow it delivers must be smooth and evenly spread across the fan face. Distorted or turbulent inlet flow is a classic cause of compressor stall.</li><li>On most installations the inlet belongs to the nacelle or airframe maker, not the engine maker, but the engine depends on it completely.</li><li>The lip is usually anti-iced with hot compressor bleed air. Ice that forms and breaks loose goes straight into the fan.</li><li>Acoustic liners inside the duct absorb fan noise.</li></ul>`,
+ types:`<ul><li><b>Divergent (subsonic) inlet</b>: what you see here. Used on airliners and business jets.</li><li><b>Convergent-divergent / variable-geometry</b>: on supersonic aircraft, to slow the air below Mach 1 before the compressor.</li><li><b>Bellmouth</b>: nearly loss-free. Used on helicopters and engine test cells, where forward speed is low.</li><li><b>Divided-entrance duct</b>: two intakes (for example, one each side of a fuselage) feeding one engine.</li><li><b>Inlet screens</b>: used on some turboprops and turboshafts to keep debris out, at the cost of some airflow and an icing risk.</li></ul>`,
+ insp:`<ul><li>Dents, cracks, loose or missing fasteners: anything that could break free and be ingested.</li><li>Lip and anti-ice ducting for damage and leaks.</li><li>Acoustic panels for delamination.</li><li>A FOD walk and a look into the inlet before every engine run.</li></ul>`,
+ oral:`<ul><li>Why a subsonic inlet is divergent, and what happens to velocity and pressure inside it.</li><li>How a damaged or iced inlet can lead to compressor stall.</li><li>Where a bellmouth inlet is used, and why.</li></ul>`},
+
+{id:'fan',name:'Fan and Spinner',ph:'compression',spool:'N1 spool',core:true,r:[-4.25,-2.95],ex:-2.3,
+ ref:'Ch 1 Aircraft Engines › Turbofan Engines',
+ sum:`A single, very large axial compressor stage driven by the low-pressure turbine. On a high-bypass engine most of the air it moves never enters the core. It goes around through the bypass duct and produces most of the engine's thrust.`,
+ how:`<p>A turbojet makes thrust by accelerating a small mass of air to a very high velocity. A turbofan accelerates a much larger mass of air to a lower velocity, which is far more efficient at airliner speeds.</p><ul><li><b>Bypass ratio</b> = mass of air through the fan duct ÷ mass of air through the core. The handbook groups turbofans as low, medium and high bypass. Current airliner engines run roughly 5:1 to over 10:1.</li><li>The inner part of the fan also feeds the core, acting as its first compression stage.</li><li>Fan speed is <b>N1</b>. On many turbofans N1 is the main thrust-setting indication; others use EPR.</li><li>The spinner smooths airflow into the hub. The spiral painted on it shows ground crew at a glance that the fan is turning.</li></ul>`,
+ types:`<ul><li><b>Forward fan</b>: fan ahead of the compressor, as here. Almost every modern turbofan.</li><li><b>Aft fan</b>: fan blades on an extension of a rear turbine, found on some early engines.</li><li><b>Blade styles</b>: older fans use narrow blades with midspan shrouds (snubbers) to control vibration. Modern wide-chord and composite blades do without them.</li><li><b>Geared fan</b>: some newer engines put a reduction gearbox between the LP turbine and the fan, so each turns at its best speed.</li></ul>`,
+ insp:`<ul><li>Leading-edge nicks, dents and erosion from FOD. Small damage can be blended within the engine manual's limits.</li><li>Midspan shrouds (if fitted): check for shingling (overlapping shrouds) and wear.</li><li>Turn the fan by hand. It should rotate freely, with no rubbing or unusual noise.</li><li>Fan blades are weighed and matched (moment weight). They're replaced as the manual directs, often as a matched pair 180° apart, and a fan trim balance may follow.</li></ul>`,
+ oral:`<ul><li>Define bypass ratio.</li><li>Why a high-bypass turbofan is more efficient than a turbojet at subsonic speed.</li><li>Which turbine drives the fan (the LP turbine, through the N1 shaft).</li></ul>`},
+
+{id:'lpc',name:'Low-Pressure Compressor (Booster)',ph:'compression',spool:'N1 spool',core:true,r:[-2.95,-1.98],ex:-1.25,
+ ref:'Ch 1 Aircraft Engines › Compressor Section; Axial-Flow Compressor',
+ sum:`A few axial stages attached to the fan and turning at fan speed on the N1 spool. They boost the pressure of the core air before it reaches the high-pressure compressor.`,
+ how:`<ul><li>Each stage is a row of rotating blades followed by a row of stationary stator vanes.</li><li>Because it turns at the slower N1 speed, the booster can deliver more air than the HPC can take at low power. <b>Bleed valves</b> between the two open at low power and dump the extra air into the bypass duct, keeping the compressor out of stall.</li><li>In a <b>dual-spool</b> engine the LP compressor (with the fan) is driven by the LP turbine, and the HP compressor by the HP turbine. The two spools aren't mechanically connected, so each runs at the speed that suits it best.</li></ul>`,
+ types:`<ul><li><b>Single spool</b>: one compressor, one shaft, one turbine group.</li><li><b>Dual (twin) spool</b>: LP and HP spools on concentric shafts, as here.</li><li><b>Triple spool</b>: fan, intermediate and HP spools (N1, N2, N3), used on some large engines.</li></ul>`,
+ insp:`<ul><li>Borescope for FOD damage, erosion and cracks.</li><li>Bleed valve operation and rigging.</li><li>Ice or debris damage after an ingestion event.</li></ul>`,
+ oral:`<ul><li>The advantages of a split (dual-spool) compressor: more stall margin, more flexible operation, and the starter only has to turn the HP spool.</li><li>Why bleed valves open at low RPM.</li></ul>`},
+
+{id:'hpc',name:'High-Pressure Compressor',ph:'compression',spool:'N2 spool',core:true,r:[-1.98,0.2],ex:-0.45,
+ ref:'Ch 1 Aircraft Engines › Compressor Section; Compressor Types; Axial-Flow Compressor',
+ sum:`The main multi-stage axial compressor. Rotor blades add energy to the air and stator vanes turn that velocity into pressure, stage after stage. The flow path narrows toward the back because the air gets denser as it's squeezed.`,
+ how:`<ul><li><b>Rotor blades</b> accelerate the air. <b>Stator vanes</b> act as diffusers: they slow the air, raising its pressure, and turn it to the right angle for the next rotor row. One rotor row plus one stator row is a <b>stage</b>.</li><li>Each stage adds only a little pressure, so many stages are used. <b>Compressor pressure ratio</b> = discharge pressure ÷ inlet pressure.</li><li><b>Primary job:</b> supply enough air for combustion. <b>Secondary jobs:</b> bleed air for cabin pressurization, anti-icing and starting other engines, plus cooling air for the hot section.</li><li><b>Inlet guide vanes</b> and <b>variable stator vanes</b> change angle with speed to keep air meeting the blades at the right angle of attack.</li><li><b>Compressor stall</b>: the blades meet the air at too high an angle of attack and the flow breaks down. Signs include a rumble or loud bang (surge), rising EGT and fluctuating RPM. Causes include FOD or dirty blades, turbulent inlet flow, abrupt throttle movement and mis-rigged variable vanes.</li></ul>`,
+ types:`<ul><li><b>Centrifugal-flow</b>: an impeller flings air outward into a diffuser and manifold. High pressure rise per stage, rugged, simple, light and easy to start. But it has a large frontal area, and more than two stages is impractical. Found on APUs and small turboprops and turboshafts.</li><li><b>Axial-flow</b>: as here. High peak efficiency, small frontal area and straight-through flow, and adding stages adds pressure. But it's harder and costlier to build, relatively heavy, needs more starting power, and is efficient over a narrower speed range.</li><li><b>Axial-centrifugal combination</b>: axial stages feeding a centrifugal stage. Common on small turboprops and helicopter engines.</li></ul>`,
+ insp:`<ul><li>Borescope for nicks, dents, cracks, erosion and missing material.</li><li>Small blade damage can be <b>blended</b> (dressed) by hand with stones and files, within the manual's limits and to a smooth contour, to remove stress risers.</li><li>Dirt buildup cuts efficiency and raises EGT. A compressor field wash (and a desalination wash in salty environments) restores performance.</li><li>Variable stator vane rigging.</li></ul>`,
+ oral:`<ul><li>What rotor blades do versus what stator vanes do.</li><li>Causes, symptoms and prevention of compressor stall.</li><li>Secondary uses for compressor air.</li><li>Centrifugal versus axial compressors: advantages and disadvantages.</li></ul>`},
+
+{id:'diffuser',name:'Diffuser',ph:'compression',spool:'Static',core:true,r:[0.2,0.66],ex:0.25,
+ ref:'Ch 1 Aircraft Engines › Diffuser',
+ sum:`A divergent duct between the compressor exit and the combustor. It slows the fast compressor discharge air and turns that velocity into pressure, so the flame can burn steadily instead of being blown out.`,
+ how:`<ul><li>Increasing area: velocity goes down and static pressure goes up.</li><li>The diffuser outlet is the <b>highest-pressure point in the engine</b>, around station 3 (compressor discharge).</li><li>Slower air lets the combustor hold a stable, continuous flame.</li><li>Compressor discharge air is often bled from this area for aircraft systems and for turbine cooling.</li></ul>`,
+ types:`<p>The handbook treats the diffuser as one section, not a family of types. On a centrifugal compressor the diffuser is part of the compressor itself: a vaned ring around the impeller.</p>`,
+ insp:`<ul><li>Usually inspected with the combustion section. Check the case for cracks, and the bleed ports and flanges for leaks.</li></ul>`,
+ oral:`<ul><li>"Where is the highest pressure in a turbine engine?" At the diffuser.</li><li>Why the air has to slow down before it enters the combustor.</li></ul>`},
+
+{id:'combustor',name:'Combustion Chamber',ph:'combustion',spool:'Static',core:true,r:[0.66,1.95],ex:0.75,
+ ref:'Ch 1 Aircraft Engines › Combustion Section',
+ sum:`Fuel burns here and adds heat. An annular liner sits inside the combustion case. Only part of the air enters the flame zone. The rest flows around and through the liner wall to cool it and to bring the gas down to a temperature the turbine can survive.`,
+ how:`<ul><li>Parts: outer <b>case</b>, perforated inner <b>liner</b>, <b>fuel nozzles</b>, <b>igniters</b> for starting, and a <b>drain valve</b> that clears unburned fuel after shutdown.</li><li><b>Primary air</b> (often quoted as about a quarter of the flow) mixes with fuel and burns. <b>Secondary air</b> cools the liner and dilutes the gas. Flame temperature is far higher than any turbine could take.</li><li>Swirl vanes create turbulence so fuel and air mix and the flame stays anchored. Once lit, the flame keeps itself going.</li><li>Heat is added at nearly constant pressure, which is the Brayton cycle. Pressure actually drops a little here while temperature and volume rise sharply.</li></ul>`,
+ types:`<ul><li><b>Multiple-can</b>: separate cans, each with its own case and liner, linked by flame propagation (crossover) tubes. Igniters sit in only two cans. Individual cans are easy to remove.</li><li><b>Can-annular</b>: individual liners inside one common annular case, with crossover tubes.</li><li><b>Annular</b>: one continuous liner, as here. Shortest, lightest and most efficient, with an even temperature spread, which is why modern engines use it. Through-flow and reverse-flow designs both exist.</li></ul>`,
+ insp:`<ul><li>Hot-section inspection: cracks, burning, warping, buckling, hot spots and erosion, compared against the manual's limits. On wing, the borescope does most of this.</li><li>Carbon buildup around fuel nozzles and swirlers.</li><li><b>Never mark hot-section parts with a graphite (lead) pencil.</b> The carbon can cause cracking at high temperature. Use chalk, layout dye or an approved marker.</li><li>Combustor drain valve operation.</li></ul>`,
+ oral:`<ul><li>The three types of combustion chamber.</li><li>Primary versus secondary air.</li><li>The parts of the combustion section.</li><li>Why you never use a graphite pencil on hot-section parts.</li></ul>`},
+
+{id:'nozzles',name:'Fuel Nozzles',ph:'combustion',spool:'Static',core:true,r:[0.55,0.85],ex:0.75,
+ ref:'Ch 2 Engine Fuel & Fuel Metering Systems › Fuel Spray Nozzles & Fuel Manifolds',
+ sum:`A ring of nozzles fed by a fuel manifold. They spray fuel into the front (dome) of the combustor as a fine, evenly spread mist so it vaporizes and burns completely.`,
+ how:`<ul><li>The fuel control meters the fuel (hydromechanical, or a fuel metering unit under FADEC command), and the manifold delivers it to every nozzle.</li><li>A <b>flow divider</b> routes fuel to the primary and secondary passages as fuel pressure rises.</li><li>A <b>pressurizing and dump valve</b> holds fuel back until there's enough pressure for good atomization. At shutdown it drains the manifold so fuel doesn't cook (coke) inside the nozzles.</li></ul>`,
+ types:`<ul><li><b>Simplex</b>: one orifice. Poor atomization at low flow; found on older engines.</li><li><b>Duplex</b>: a small primary orifice gives a wide spray for starting and idle, and a secondary orifice adds flow at higher power. Good atomization over the whole range.</li><li><b>Airblast</b>: uses compressor air to break the fuel into droplets. Good atomization at low fuel pressure and less carbon buildup.</li></ul>`,
+ insp:`<ul><li>Bench check of spray pattern and flow.</li><li>A clogged or carboned nozzle gives a distorted spray. That makes hot streaks: burnt liner sections or burnt turbine vanes lined up with one nozzle, and a wide EGT spread.</li><li>Manifold connections for leaks.</li></ul>`,
+ oral:`<ul><li>How a duplex nozzle works and why it's used.</li><li>Symptoms of a partly clogged nozzle.</li><li>The job of the pressurizing and dump valve.</li></ul>`},
+
+{id:'igniters',name:'Igniter Plugs',ph:'combustion',spool:'Static',core:true,r:[0.9,1.2],ex:0.75,
+ ref:'Ch 4 Engine Ignition & Electrical Systems › Turbine Engine Ignition Systems; Igniter Plugs',
+ sum:`High-energy spark plugs that light the fuel during a start. Once the flame is burning it keeps itself going, so ignition is normally off after the start. Continuous ignition is selected when a flameout is a risk: takeoff, landing, heavy rain, icing and turbulence.`,
+ how:`<ul><li>A <b>capacitor-discharge exciter</b> stores energy and releases it as a very hot, high-energy spark. That's needed to light fuel in a large, fast and sometimes very cold airflow.</li><li>Systems are normally dual: two exciters and two igniters in different positions.</li><li>Because they fire only part of the time, igniters wear far less than piston-engine spark plugs.</li></ul>`,
+ types:`<ul><li>The handbook describes high-energy capacitor-discharge exciters and igniter plugs of the <b>annular-gap</b> and <b>constrained-gap</b> types. Lower-energy settings are used for continuous ignition.</li></ul>`,
+ insp:`<ul><li>Electrode erosion, carbon and cracked ceramic insulators.</li><li>Ignition leads: chafing, damaged shielding and loose connections.</li><li>Operational check: listen for each igniter snapping.</li><li><b>Safety:</b> exciter output can be lethal. Turn the system off, disconnect it, and wait the time the manufacturer specifies before you touch the leads or plugs.</li></ul>`,
+ oral:`<ul><li>Why turbine ignition is high-energy.</li><li>When continuous ignition is used.</li><li>Safety precautions when working on turbine ignition.</li></ul>`},
+
+{id:'ngv',name:'Turbine Nozzle Guide Vanes',ph:'turbine',spool:'Static',core:true,r:[1.95,2.1],ex:1.3,
+ ref:'Ch 1 Aircraft Engines › Turbine Section',
+ sum:`A ring of stationary airfoils directly behind the combustor. They form convergent passages that speed up the hot gas and aim it at the right angle into the turbine blades. They're the first metal the hottest gas hits.`,
+ how:`<ul><li>Convergent passages: pressure and temperature fall while velocity rises. Heat and pressure energy become velocity the turbine blades can use.</li><li>Also called the turbine nozzle, the nozzle diaphragm or the first-stage stator.</li><li>They see turbine inlet temperature (around station 4), the highest in the engine. So they're usually hollow and cooled by compressor air flowing out through small holes (film cooling), and often protected by thermal-barrier coatings.</li><li>The nozzle's flow area matters: it helps set how the compressor and turbine are matched.</li></ul>`,
+ types:`<p>Every turbine stage has its own vane ring in front of its rotor. The first-stage ring behind the combustor works hardest.</p>`,
+ insp:`<ul><li>Cracks, burning, bowing, warping and trailing-edge erosion.</li><li>Heat damage lined up with one fuel nozzle points to a nozzle problem upstream.</li><li>Plugged cooling holes.</li><li>Borescope on wing, with limits from the manual.</li></ul>`,
+ oral:`<ul><li>The function of the turbine nozzle: direct and accelerate the gas.</li><li>Why NGVs are often the first parts to show heat damage.</li></ul>`},
+
+{id:'hpt',name:'High-Pressure Turbine',ph:'turbine',spool:'N2 spool',core:true,r:[2.1,2.45],ex:1.75,
+ ref:'Ch 1 Aircraft Engines › Turbine Section',
+ sum:`Takes energy from the hot, fast gas and turns it into shaft power. Through the N2 shaft it drives the high-pressure compressor and the accessory gearbox. Its blades run hotter and under more stress than any other rotating part.`,
+ how:`<ul><li>Turbine section parts: case, stator (nozzle guide vanes), shroud and rotor (disk plus blades).</li><li>Most of the gas's energy goes into driving the compressors. What's left over makes thrust.</li><li>Blades are commonly attached with a <b>fir-tree</b> root that slides into matching slots in the disk. They're held in by peening, welding, lock tabs, rivets or retaining plates.</li><li><b>Shrouded</b> blades have tip platforms that join into a ring. This cuts vibration and tip leakage and allows thinner blades.</li><li>High-pressure blades are hollow and cooled with compressor air.</li></ul>`,
+ types:`<ul><li><b>Impulse</b>: the NGV does the accelerating. The blades are turned by the gas changing direction against them.</li><li><b>Reaction</b>: the passages between blades are convergent, so the gas speeds up as it leaves the blade and pushes it like a reaction force.</li><li><b>Impulse-reaction</b>: impulse at the root, reaction toward the tip, on a twisted blade so the work is even along its length. This is the most common design.</li></ul>`,
+ insp:`<ul><li><b>Creep</b>: blades slowly stretch under heat and centrifugal force. Check blade length or tip clearance against limits.</li><li><b>Stress-rupture cracks</b> running across the blade at the leading or trailing edge, plus burning, nicks, tip curl and coating loss.</li><li>The disk, for cracks, especially around the fir-tree slots.</li><li>Blades are replaced as the manual directs, usually by moment weight and often in pairs 180° apart, to keep the rotor balanced.</li></ul>`,
+ oral:`<ul><li>Impulse, reaction and impulse-reaction blades compared.</li><li>What creep is and what causes it.</li><li>How turbine blades are attached and retained.</li><li>Why blades are replaced in matched pairs.</li></ul>`},
+
+{id:'lpt',name:'Low-Pressure Turbine',ph:'turbine',spool:'N1 spool',core:true,r:[2.45,3.45],ex:2.35,
+ ref:'Ch 1 Aircraft Engines › Turbine Section; Turbofan Engines; Turboshaft Engines',
+ sum:`Several larger turbine stages behind the HP turbine. They take most of the energy left in the gas and use it to turn the fan and booster through the long inner N1 shaft.`,
+ how:`<ul><li>As pressure drops the gas expands, so the flow path and the blades get bigger stage by stage.</li><li>It turns slower than the HP turbine and runs cooler, so its blades usually aren't internally cooled.</li><li>On a high-bypass turbofan the fan needs a lot of power, which is why the LPT has so many stages.</li></ul>`,
+ types:`<ul><li><b>Free (power) turbine</b>: on many turboprops and turboshafts, a turbine on its own shaft drives the propeller or rotor through a reduction gearbox. It has no mechanical link to the gas generator.</li><li><b>Fixed-shaft</b>: some turboprops drive the propeller from the same shaft as the compressor.</li></ul>`,
+ insp:`<ul><li>Borescope for cracks, burning and damage from material that broke loose upstream.</li><li>Blade-tip and shroud clearance and condition.</li><li>EGT thermocouple probes. On many engines they sit near the LPT, and EGT is the engine's main temperature limit.</li></ul>`,
+ oral:`<ul><li>"What drives the fan?"</li><li>What a free turbine is, and why turboshaft engines use one.</li></ul>`},
+
+{id:'exhaust',name:'Exhaust Section',ph:'exhaust',spool:'Static',core:true,r:[3.45,5.32],ex:3.1,
+ ref:'Ch 1 Aircraft Engines › Exhaust Section; Ch 3 Induction & Exhaust Systems › Turbine Engine Exhaust Nozzles',
+ sum:`Collects the gas leaving the turbine, straightens it and sends it aft at high velocity for thrust. The tail cone (plug) and outer duct form a smooth annular passage, and struts take out the leftover swirl.`,
+ how:`<ul><li><b>Exhaust cone</b>: outer duct, inner cone and radial struts. The inner cone prevents turbulence behind the turbine disk, and the struts straighten the flow.</li><li><b>Tailpipe</b>: an extension used on some installations.</li><li><b>Exhaust nozzle</b>: <b>convergent</b> on subsonic engines, to accelerate the gas. At high power the flow at the throat can reach the speed of sound (a choked nozzle).</li><li>Nozzle area is critical. Too small raises EGT and stall risk; too large loses thrust.</li></ul>`,
+ types:`<ul><li><b>Convergent nozzle</b>: subsonic aircraft, as here.</li><li><b>Convergent-divergent nozzle</b>: supersonic aircraft. It accelerates the gas past Mach 1 in the divergent section and is usually variable.</li><li><b>Mixed or separate flow</b>: some turbofans mix fan and core air in a long duct before one common nozzle. Others, like this model, have separate fan and core nozzles.</li></ul>`,
+ insp:`<ul><li>Cracks, warping, buckling, hot spots and burned areas.</li><li>Strut and plug attachment.</li><li>Again, no graphite pencil on hot parts.</li></ul>`,
+ oral:`<ul><li>Why a subsonic engine uses a convergent nozzle.</li><li>The job of the exhaust cone and its struts.</li></ul>`},
+
+{id:'bypass',name:'Fan Case and Bypass Duct',ph:'exhaust',spool:'Static',core:false,r:[-3.75,-0.2],ex:-0.6,ey:4.2,ez:-2.5,
+ ref:'Ch 1 Aircraft Engines › Turbofan Engines',
+ sum:`Surrounds the fan and carries the fan (secondary) airflow around the core to its own nozzle. The ring of outlet guide vanes behind the fan takes the swirl out of the air so it flows straight aft.`,
+ how:`<ul><li>The splitter at the front of the core divides the fan's air into the <b>primary</b> (core) stream and the <b>secondary</b> (fan or bypass) stream.</li><li>The fan case is a containment structure, built to hold a fan blade that breaks off.</li><li>An abradable rub strip in the fan case lets the blade tips wear in their own tight seal.</li><li>Fan air leaving the duct makes most of a high-bypass engine's thrust. It also cools and quiets the hot core exhaust.</li></ul>`,
+ types:`<ul><li><b>Short-duct (separate flow)</b>: fan air exits ahead of the core nozzle, as here.</li><li><b>Long-duct (mixed flow)</b>: the duct runs the full length of the engine and fan air mixes with core exhaust before one nozzle.</li></ul>`,
+ insp:`<ul><li>Rub strip condition (fan tip rubs).</li><li>Acoustic panel delamination.</li><li>Outlet guide vane erosion and cracks.</li><li>Cowl latches and doors.</li></ul>`,
+ oral:`<ul><li>The two airflows in a turbofan and where each makes thrust.</li></ul>`},
+
+{id:'reverser',name:'Thrust Reverser',ph:'exhaust',spool:'Static',core:false,r:[-0.2,1.6],ex:1.2,ey:4.2,ez:-2.5,act:'deploy',
+ ref:'Ch 3 Induction & Exhaust Systems › Thrust Reversers',
+ sum:`After touchdown it turns the airflow forward to help slow the airplane, saving brakes and shortening the landing roll. On high-bypass engines it usually works on the fan stream only.`,
+ how:`<ul><li>On this model the <b>translating sleeve</b> slides aft, <b>blocker doors</b> close off the bypass duct, and fan air leaves through <b>cascade vanes</b> angled forward.</li><li>It's actuated hydraulically or pneumatically, with interlocks so it can deploy only on the ground and only with the thrust levers at idle.</li><li>Reverse thrust is reduced as the airplane slows. At low speed the redirected air can throw up debris and the engine can re-ingest hot exhaust, causing FOD or compressor stall.</li></ul>`,
+ types:`<ul><li><b>Mechanical blockage</b>: clamshell or bucket (target) doors close behind the exhaust nozzle. Common on turbojets and low-bypass engines.</li><li><b>Aerodynamic blockage</b>: cascade vanes in the duct turn the flow, as on this model.</li></ul>`,
+ insp:`<ul><li>Cascade vanes for cracks; blocker door seals and links.</li><li>Actuators, locks and position indication.</li><li>Rigging, plus a stow/deploy operational check.</li></ul>`,
+ oral:`<ul><li>Mechanical versus aerodynamic blockage.</li><li>Why reverse thrust is cancelled at low ground speed.</li></ul>`},
+
+{id:'shafts',name:'Spools and Shafts (N1 / N2)',ph:'support',spool:'N1 + N2',core:false,r:[-3.45,3.55],ex:0,
+ ref:'Ch 1 Aircraft Engines › Compressor Section; Turbofan Engines',
+ sum:`Two concentric shafts tie each turbine to the compressor it drives. The long inner shaft (gold, N1) links the LP turbine to the fan and booster. The short outer shaft (blue, N2) links the HP turbine to the HP compressor.`,
+ how:`<ul><li>The two spools are linked only by the airflow, not by gears, so each settles at its own best speed.</li><li><b>N1</b> and <b>N2</b> are shown in the cockpit as percent RPM.</li><li>The starter turns only the N2 spool, through the accessory gearbox. That's a lighter load, and N1 starts turning once air flows through the engine.</li><li>The accessory gearbox is driven from N2.</li></ul>`,
+ types:`<ul><li><b>Single spool</b>: one shaft.</li><li><b>Dual spool</b>: as here.</li><li><b>Triple spool</b>: adds an intermediate spool (N3).</li><li><b>Free turbine</b> (turboprops and turboshafts): a separate power-turbine shaft.</li></ul>`,
+ insp:`<ul><li>Shafts themselves are inspected at overhaul, not on the line. On the line, check that the rotors turn freely by hand, listen for rubbing, and watch the run-down (coast-down) time after shutdown.</li></ul>`,
+ oral:`<ul><li>Which spool the starter turns, and why.</li><li>What N1 and N2 indicate.</li></ul>`},
+
+{id:'bearings',name:'Main Bearings and Seals',ph:'support',spool:'Static frames',core:false,r:[-3.2,3.45],ex:0,
+ ref:'Ch 1 Aircraft Engines › Gas Turbine Engine Bearings & Seals; Ch 6 Lubrication & Cooling Systems › Turbine Engine Lubrication Systems',
+ sum:`Support the spinning spools in the engine frames. Ball bearings (drawn as balls) carry thrust and radial loads. Roller bearings (drawn as rollers) carry radial loads and let the shaft grow in length as it heats up. Seals keep the oil inside the bearing sumps.`,
+ how:`<ul><li>Each spool usually has one ball (thrust) bearing that fixes its axial position, plus roller bearings.</li><li>Ball and roller (anti-friction) bearings are used because they have little rolling friction, are compact and precise, handle high speed and are easy to replace.</li><li><b>Oil-damped (squeeze-film)</b> bearings use a thin oil film around the outer race to absorb vibration.</li><li>In a dry-sump system, oil jets spray the bearings and scavenge pumps return the oil to the tank.</li></ul>`,
+ types:`<ul><li><b>Labyrinth seals</b>: rotating knife edges run close to a stationary land. The sumps are pressurized with air, so air leaks inward and keeps the oil from leaking out.</li><li><b>Carbon seals</b>: spring-loaded carbon rings rub against a smooth rotating face. A positive seal, used where oil must not escape.</li></ul>`,
+ insp:`<ul><li><b>Magnetic chip detectors</b> and oil filters catch metal, the early warning of bearing distress.</li><li><b>Spectrometric oil analysis (SOAP)</b> tracks wear metals over time.</li><li>Trends in oil consumption, oil pressure and vibration.</li></ul>`,
+ oral:`<ul><li>Ball versus roller bearings: which loads each carries.</li><li>How a labyrinth seal works.</li><li>What chip detectors and SOAP tell you.</li></ul>`},
+
+{id:'agb',name:'Accessory Gearbox',ph:'support',spool:'Driven by N2',core:false,r:[-2.1,-0.3],ex:0,ey:-1.4,cy:-2.66,
+ ref:'Ch 1 Aircraft Engines › Accessory Section; Ch 5 Engine Starting Systems › Air Turbine Starters',
+ sum:`Mounts and drives the accessories that run the engine and the airplane. A radial (tower) shaft geared to the N2 spool turns the gearbox. During a start, the starter drives the other way, through the gearbox, to crank N2.`,
+ how:`<ul><li>Primary job: provide space and drives for engine accessories (fuel pump and fuel control, oil pumps) and aircraft accessories (generators, hydraulic pumps).</li><li>Secondary jobs: it can serve as an oil sump, and it houses the accessory drive and reduction gears.</li><li>On most turbofans an <b>air turbine starter</b> mounts here. Its air comes from the APU, a ground cart or another running engine.</li><li>A hand-crank pad lets you turn N2 slowly for borescope inspections.</li></ul>`,
+ types:`<p>Gearboxes are mounted on the fan case (cooler and easier to reach, as modeled here) or on the core. On turboprops and turboshafts the accessory section is often at the rear of the gas generator.</p>`,
+ insp:`<ul><li>Oil leaks at accessory pads and seals.</li><li>The gearbox chip detector.</li><li>Drive spline wear, and starter shear sections or clutches.</li><li>Mounting security.</li></ul>`,
+ oral:`<ul><li>What drives the accessory gearbox.</li><li>The purposes of the accessory section.</li><li>Air sources for an air turbine starter.</li></ul>`}
+];
+const byId = Object.fromEntries(PARTS.map(p => [p.id, p]));
+const SECS = [['how','How it works'],['types','Types the handbook covers'],['insp','What you inspect']];
+
+/* ---------- panel ---------- */
+const panel = $('#panel');
+let sel = null, selPhase = null, openSet = new Set(), deployed = false;
+
+const GX=[-5.3,-3.55,-2.95,-1.98,0.2,0.66,1.95,2.45,3.45,4.55,5.32];
+const GP={p:[.06,.1,.16,.25,.9,1,.94,.46,.14,.07,.06],t:[.06,.07,.09,.13,.38,.4,1,.75,.52,.47,.45],v:[.36,.46,.42,.42,.36,.2,.44,.6,.5,.95,.88]};
+function curve(a,sx,sy){const P=GX.map((x,i)=>[sx(x),sy(a[i])]);let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;}return d;}
+function gasFig(range,label){
+  const L=4,R=356,T=10,B=98,sx=x=>L+(x-GX[0])/(GX[GX.length-1]-GX[0])*(R-L),sy=v=>B-v*(B-T);
+  const strip=[[-5.3,-3.55,'intake'],[-3.55,0.66,'compression'],[0.66,1.95,'combustion'],[1.95,3.45,'turbine'],[3.45,5.32,'exhaust']]
+    .map(([a,b,k])=>`<rect x="${sx(a)+1}" y="106" width="${sx(b)-sx(a)-2}" height="8" rx="2" fill="${PH[k].c}"/>`).join('');
+  const band=range?`<rect x="${sx(Math.max(range[0],GX[0]))}" y="4" width="${Math.max(4,sx(Math.min(range[1],5.32))-sx(Math.max(range[0],GX[0])))}" height="98" rx="3" fill="var(--acc)" fill-opacity=".14" stroke="var(--acc)" stroke-width="1.5"/>`:'';
+  const ln=(a,c)=>`<path d="${curve(a,sx,sy)}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<figure class="gas"><div class="lg"><span style="color:var(--cp)">Pressure</span><span style="color:var(--ct)">Temperature</span><span style="color:var(--cv)">Velocity</span></div>
+  <svg viewBox="0 0 360 118" role="img" aria-label="Pressure, temperature and velocity through the engine core${label?', '+label+' highlighted':''}">${band}<line x1="4" x2="356" y1="98" y2="98" stroke="var(--line)"/>${ln(GP.p,'var(--cp)')}${ln(GP.t,'var(--ct)')}${ln(GP.v,'var(--cv)')}${strip}</svg>
+  <figcaption>Gas-path trend through the core, front to back (qualitative).${label?' Shaded: '+label+'.':''}</figcaption></figure>`;
+}
+const tagPh = k => `<span class="tag ph" style="--c:${PH[k].c}"><i></i>${PH[k].n}</span>`;
+const partBtns = list => `<div class="plist">${list.map(p=>`<button data-part="${p.id}">${p.name}</button>`).join('')}</div>`;
+
+function overviewHTML(){
+  return `<h2>How a turbofan makes thrust</h2>
+  <p>This is a dual-spool, high-bypass turbofan, the layout on most airliners. The fan pushes most of its air around the core through the bypass duct. The rest goes through the core, where it's compressed, burned and expanded through the turbines.</p>
+  <p>It runs on the <b>Brayton cycle</b>. Intake, compression, combustion and exhaust all happen at the same time, each in its own section. In a piston engine (Otto cycle) they happen one after another in the same cylinder.</p>
+  ${gasFig(null)}
+  <h3>Parts, front to back</h3>
+  ${PHK.map(k=>{const L=PARTS.filter(p=>p.ph===k);return `<h3><span class="dot" style="--c:${PH[k].c}"></span>${PH[k].n}</h3>${partBtns(L)}`;}).join('')}
+  <p class="note">The handbook covers four turbine types: turbojet, turbofan, turboprop and turboshaft. The core (compressor, combustor, turbine) works the same way in all four. Notes here are paraphrased from FAA-H-8083-32B and point to its chapter and section headings. Inspection limits and procedures always come from the manufacturer's manual. Station numbers on the model are typical and vary by manufacturer.</p>`;
+}
+function phaseHTML(k){
+  const L=PARTS.filter(p=>p.ph===k);
+  return `<div class="nav"><button data-act="all">← All parts</button></div>
+  <h2>${PH[k].n}</h2><div class="tags">${tagPh(k)}</div>
+  <p class="sum">${PH[k].d}</p>
+  ${PH[k].r?gasFig(PH[k].r,PH[k].n.toLowerCase()):''}
+  <h3>Parts in this phase</h3>${partBtns(L)}`;
+}
+function partHTML(p){
+  const i=PARTS.indexOf(p);
+  const sec=SECS.map(([k,t])=>`<details data-k="${k}"${openSet.has(k)?' open':''}${k==='insp'?' class="last"':''}><summary>${t}</summary><div>${p[k]}</div></details>`).join('');
+  return `<div class="nav"><button data-act="all">← All parts</button><span class="count">${i+1} of ${PARTS.length}</span>
+  <button class="sq" data-act="prev" aria-label="Previous part">‹</button><button class="sq" data-act="next" aria-label="Next part">›</button></div>
+  <h2>${p.name}</h2>
+  <div class="tags">${tagPh(p.ph)}<span class="tag">${p.spool}</span></div>
+  <p class="sum">${p.sum}</p>
+  ${p.act==='deploy'?`<button class="act" data-act="deploy">${deployed?'Stow reverser':'Deploy reverser'}</button>`:''}
+  ${p.core?gasFig(p.r,p.name.toLowerCase()):''}
+  <div class="xbar"><b>Expand</b><button data-act="expall">${SECS.every(([k])=>openSet.has(k))&&openSet.has('oral')?'Collapse all':'Expand all'}</button></div>
+  ${sec}
+  <details class="oral" data-k="oral"${openSet.has('oral')?' open':''}><summary>Oral exam angle</summary><div><p>Be ready to explain:</p>${p.oral}</div></details>
+  <p class="ref"><b>Read more:</b> FAA-H-8083-32B, ${p.ref}</p>`;
+}
+function renderPanel(){
+  panel.innerHTML = sel ? partHTML(byId[sel]) : selPhase ? phaseHTML(selPhase) : overviewHTML();
+  panel.scrollTop = 0;
+}
+panel.addEventListener('toggle', e => {
+  const d=e.target; if(!d.dataset||!d.dataset.k) return;
+  d.open ? openSet.add(d.dataset.k) : openSet.delete(d.dataset.k);
+  const b=panel.querySelector('[data-act=expall]');
+  if(b) b.textContent = [...SECS.map(s=>s[0]),'oral'].every(k=>openSet.has(k)) ? 'Collapse all' : 'Expand all';
+}, true);
+panel.addEventListener('click', e => {
+  const b=e.target.closest('[data-part],[data-act]'); if(!b) return;
+  if(b.dataset.part) return select(b.dataset.part);
+  const a=b.dataset.act, i=sel?PARTS.indexOf(byId[sel]):-1;
+  if(a==='all') return clearSel();
+  if(a==='prev') return select(PARTS[(i-1+PARTS.length)%PARTS.length].id);
+  if(a==='next') return select(PARTS[(i+1)%PARTS.length].id);
+  if(a==='deploy'){ deployed=!deployed; b.textContent=deployed?'Stow reverser':'Deploy reverser'; return; }
+  if(a==='expall'){ const all=[...SECS.map(s=>s[0]),'oral']; const open=!all.every(k=>openSet.has(k)); panel.querySelectorAll('details[data-k]').forEach(d=>d.open=open); }
+});
+
+const phNav = $('#phases');
+phNav.innerHTML = PHK.map(k=>`<button data-phase="${k}" aria-pressed="false"><span class="dot" style="--c:${PH[k].c}"></span>${PH[k].n}</button>`).join('');
+phNav.addEventListener('click', e => { const b=e.target.closest('[data-phase]'); if(b) selectPhase(b.dataset.phase); });
+function syncPhaseBtns(){ phNav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.phase===selPhase))); }
+
+function setHash(id){ try{ history.replaceState(null,'', id ? '#'+id : location.pathname+location.search); }catch(e){} }
+let view = null;
+function select(id,opt={}){ sel=id; selPhase=null; renderPanel(); syncPhaseBtns(); if(opt.hash!==false) setHash(id); view&&view.focus(); }
+function selectPhase(k){ sel=null; selPhase = selPhase===k ? null : k; renderPanel(); syncPhaseBtns(); setHash(null); view&&view.focus(); }
+function clearSel(){ sel=null; selPhase=null; renderPanel(); syncPhaseBtns(); setHash(null); view&&view.focus(); }
+window.addEventListener('hashchange', () => { const id=location.hash.slice(1); if(byId[id] && id!==sel) select(id,{hash:false}); });
+document.addEventListener('keydown', e => {
+  if(e.target.closest && e.target.closest('input,textarea')) return;
+  if(e.key==='Escape' && (sel||selPhase)) clearSel();
+  if(sel && (e.key==='ArrowRight'||e.key==='ArrowLeft')){ const i=PARTS.indexOf(byId[sel]); select(PARTS[(i+(e.key==='ArrowRight'?1:PARTS.length-1))%PARTS.length].id); }
+});
+
+const h0 = location.hash.slice(1);
+if(byId[h0]) sel = h0;
+renderPanel();
+
+/* ---------- 3D ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running = !reduce, cut = true, expT = 0;
+const runBtn=$('#run'), cutBtn=$('#cut');
+runBtn.setAttribute('aria-pressed', String(running));
+runBtn.onclick = () => { running=!running; runBtn.setAttribute('aria-pressed', String(running)); };
+cutBtn.onclick = () => { cut=!cut; cutBtn.setAttribute('aria-pressed', String(cut)); };
+$('#exp').oninput = e => { expT = +e.target.value; view&&view.refit(); };
+$('#reset').onclick = () => { $('#exp').value=0; expT=0; view&&view.reset(); };
+
+try { if(typeof THREE==='undefined' || !THREE.OrbitControls) throw new Error('lib'); view = build3D(); $('#msg').hidden = true; if(sel) view.focus(); }
+catch(err){ $('#msg').textContent = "The 3D view couldn't load here. The part notes on the right still work."; console.error(err); }
+
+function build3D(){
+  const stage=$('#stage'), cv=$('#cv');
+  const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2)); R.localClippingEnabled=true;
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(30,1,0.1,300);
+  const ctr=new THREE.OrbitControls(cam,cv); ctr.enableDamping=true; ctr.dampingFactor=.08; ctr.minDistance=3; ctr.maxDistance=60; ctr.screenSpacePanning=true;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x3b4048,.95));
+  const d1=new THREE.DirectionalLight(0xffffff,.85); d1.position.set(-4,8,9); scene.add(d1);
+  const d2=new THREE.DirectionalLight(0xcfe0ff,.4); d2.position.set(7,-3,-6); scene.add(d2);
+  const CLIP=new THREE.Plane(new THREE.Vector3(0,0,-1),0);
+  const engine=new THREE.Group(); scene.add(engine);
+  const N1=[], N2=[], M4=new THREE.Matrix4(), V3=new THREE.Vector3();
+  const P={}; PARTS.forEach(p=>{ const g=new THREE.Group(); engine.add(g); P[p.id]={p,g,mats:[],caps:[]}; });
+
+  function mat(id,color,o={}){
+    const m=new THREE.MeshStandardMaterial({color,metalness:o.m??.3,roughness:o.r??.5,side:THREE.DoubleSide,clippingPlanes:o.noclip?null:[CLIP],map:o.map||null});
+    m.userData.op=1; P[id].mats.push(m); return m;
+  }
+  function add(id,geo,m,par){ const me=new THREE.Mesh(geo,m); me.userData.part=id; me.userData.clip=!!m.clippingPlanes; (par||P[id].g).add(me); return me; }
+  function lathe(pts,seg=120){ const g=new THREE.LatheGeometry(pts.map(([x,r])=>new THREE.Vector2(Math.max(r,.0005),x)),seg); g.rotateZ(-Math.PI/2); return g; }
+  function cap(id,loop,color,par){
+    const g=new THREE.ShapeGeometry(new THREE.Shape(loop.map(([x,r])=>new THREE.Vector2(x,r))));
+    const m=mat(id,new THREE.Color(color).multiplyScalar(.7),{noclip:true,m:.1,r:.8});
+    [1,-1].forEach(s=>{ const me=add(id,g,m,par); me.scale.y=s; me.position.z=-.004; P[id].caps.push(me); });
+  }
+  function shell(id,inner,outer,color,o={}){
+    const loop=[...inner,...outer]; const me=add(id,lathe([...loop,loop[0]],o.seg||120),mat(id,color,o),o.par);
+    if(!o.nocap) cap(id,loop,color,o.capPar||o.par); return me;
+  }
+  function surf(id,pts,color,o={}){ return add(id,lathe(pts,o.seg||120),mat(id,color,o),o.par); }
+  function blades(id,{x,n,hub,tip,ch,th=.02,st=35,tw=15,color,par,noclip,m=.45,r=.42}){
+    const span=tip-hub, g=new THREE.BoxGeometry(ch,span,th,1,5,1); g.translate(0,hub+span/2,0);
+    const A=g.attributes.position;
+    for(let i=0;i<A.count;i++){ const y=A.getY(i),a=(st+tw*(y-hub)/span)*Math.PI/180,X=A.getX(i),Z=A.getZ(i); A.setXYZ(i,X*Math.cos(a)-Z*Math.sin(a),y,X*Math.sin(a)+Z*Math.cos(a)); }
+    g.computeVertexNormals();
+    const im=new THREE.InstancedMesh(g,mat(id,color,{noclip,m,r}),n);
+    for(let i=0;i<n;i++){ M4.makeRotationX(i/n*Math.PI*2); M4.setPosition(x,0,0); im.setMatrixAt(i,M4); }
+    im.userData.part=id; im.userData.clip=!noclip; (par||P[id].g).add(im); return im;
+  }
+  function ring(id,{x,r,n,geo,m,par}){ const im=new THREE.InstancedMesh(geo,m,n); for(let i=0;i<n;i++){ M4.makeRotationX(i/n*Math.PI*2); V3.set(0,r,0).applyMatrix4(M4); M4.setPosition(x,V3.y,V3.z); im.setMatrixAt(i,M4);} im.userData.part=id; im.userData.clip=!!m.clippingPlanes; (par||P[id].g).add(im); return im; }
+  function rotor(id,list){ const g=new THREE.Group(); P[id].g.add(g); list.push(g); return g; }
+  function tex(draw,s=256){ const c=document.createElement('canvas'); c.width=c.height=s; draw(c.getContext('2d'),s); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t; }
+  const lerp=(a,b,t)=>a+(b-a)*t;
+
+  /* nacelle */
+  shell('inlet',[[-5.12,1.95],[-4.9,1.91],[-4.4,1.94],[-3.75,2.03]],[[-3.75,2.39],[-4.4,2.35],[-4.9,2.25],[-5.12,2.14],[-5.21,2.04]],0xdfe3e8,{m:.1,r:.45});
+  shell('bypass',[[-3.75,2.03],[-3.0,2.04],[-2.4,2.02],[-1.5,1.98],[-0.2,1.9]],[[-0.2,2.33],[-1.5,2.41],[-3.0,2.41],[-3.75,2.39]],0xcfd5db,{m:.15,r:.45});
+  blades('bypass',{x:-2.2,n:36,hub:1.32,tip:2.0,ch:.26,th:.025,st:8,tw:0,color:0x98a3ae,m:.4,r:.45});
+  const sleeve=new THREE.Group(); P.reverser.g.add(sleeve);
+  shell('reverser',[[-0.2,1.9],[0.5,1.83],[1.1,1.73],[1.6,1.65]],[[1.6,1.7],[1.1,1.98],[0.5,2.2],[-0.2,2.33]],0xc4cad1,{m:.15,r:.45,par:sleeve});
+  for(let k=0;k<6;k++){ const x=-0.14+k*.1; surf('reverser',[[x,1.93],[x-.06,2.2]],0x4b5562,{m:.4,r:.5}); }
+  blades('reverser',{x:.1,n:30,hub:1.93,tip:2.2,ch:.56,th:.016,st:0,tw:0,color:0x56606c});
+
+  /* fan + spinner (left whole so the fan reads as a fan) */
+  const fanRot=rotor('fan',N1);
+  const spiral=tex((c,s)=>{c.fillStyle='#ffffff';c.fillRect(0,0,s,s);c.fillStyle='#1d232b';c.fillRect(0,0,s,s);c.strokeStyle='#f6f5f0';c.lineWidth=30;[-s,0,s].forEach(o=>{c.beginPath();c.moveTo(o-10,-10);c.lineTo(o+s+10,s+10);c.stroke();});});
+  surf('fan',[[-4.25,0],[-4.18,.16],[-4.0,.36],[-3.75,.52],[-3.45,.62],[-3.05,.66]],0xffffff,{noclip:true,map:spiral,m:.25,r:.4,par:fanRot});
+  surf('fan',[[-3.55,.63],[-3.0,.66],[-2.92,.66]],0x5d6774,{noclip:true,par:fanRot});
+  blades('fan',{x:-3.28,n:22,hub:.64,tip:1.99,ch:.58,th:.04,st:22,tw:38,color:0x8d9db0,par:fanRot,noclip:true,m:.55,r:.35});
+
+  /* booster */
+  shell('lpc',[[-2.95,1.06],[-2.75,1.04],[-1.98,1.0]],[[-1.98,1.37],[-2.5,1.3],[-2.85,1.16]],0xa9b4bf);
+  const lpcRot=rotor('lpc',N1);
+  surf('lpc',[[-2.92,.66],[-2.0,.66]],0x7b8794,{par:lpcRot});
+  [-2.7,-2.44,-2.18].forEach(x=>blades('lpc',{x,n:44,hub:.66,tip:lerp(1.02,.99,(x+2.7)/.52),ch:.1,th:.016,st:35,tw:15,color:0x5b8fbf,par:lpcRot}));
+  [-2.57,-2.31,-2.05].forEach(x=>blades('lpc',{x,n:52,hub:.66,tip:1.0,ch:.08,th:.014,st:-30,tw:-8,color:0x8aa8c4}));
+
+  /* HPC */
+  shell('hpc',[[-1.98,1.0],[0.2,.81]],[[0.2,1.4],[-1.0,1.39],[-1.98,1.37]],0x9fabb7);
+  const hpcRot=rotor('hpc',N2);
+  surf('hpc',[[-1.95,.56],[0.18,.66]],0x7b8794,{par:hpcRot});
+  const hT=x=>lerp(.97,.79,(x+1.95)/2.15), hH=x=>lerp(.56,.66,(x+1.95)/2.15);
+  blades('hpc',{x:-1.92,n:40,hub:.56,tip:.98,ch:.08,th:.014,st:-12,tw:-4,color:0x5d7f9d});
+  for(let i=0;i<9;i++){ const x=-1.82+i*.215, xs=x+.105;
+    blades('hpc',{x,n:38,hub:hH(x),tip:hT(x),ch:.09,th:.014,st:42,tw:12,color:0x3f88b5,par:hpcRot});
+    blades('hpc',{x:xs,n:46,hub:hH(xs),tip:hT(xs),ch:.07,th:.012,st:-32,tw:-6,color:0x7ea8c6}); }
+
+  /* diffuser */
+  shell('diffuser',[[0.2,.81],[0.66,.99]],[[0.66,1.04],[0.2,.86]],0x4fa399);
+  shell('diffuser',[[0.2,.66],[0.66,.6]],[[0.66,.55],[0.2,.61]],0x4fa399);
+  shell('diffuser',[[0.2,1.12],[0.66,1.12]],[[0.66,1.41],[0.2,1.4]],0x93b5b0);
+  blades('diffuser',{x:.43,n:26,hub:.63,tip:.92,ch:.34,th:.016,st:0,tw:0,color:0x3e8f86});
+
+  /* combustor */
+  shell('combustor',[[0.66,1.12],[1.95,1.12]],[[1.95,1.43],[0.66,1.41]],0xb3aba1);
+  const holes=tex((c,s)=>{c.fillStyle='#ffffff';c.fillRect(0,0,s,s);c.fillStyle='#4a2c1a';c.beginPath();c.arc(s/2,s/2,s*.16,0,7);c.fill();},64); holes.repeat.set(56,6);
+  surf('combustor',[[1.95,.66],[1.6,.6],[0.95,.6],[0.82,.63],[0.74,.7],[0.71,.8],[0.74,.9],[0.82,.97],[0.95,1.0],[1.55,1.0],[1.8,.94],[1.95,.9]],0xd88a52,{map:holes,m:.35,r:.5});
+  const flameM=new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:[CLIP]});
+  const flame=new THREE.Mesh(lathe([[0.8,.8],[0.92,.69],[1.3,.66],[1.9,.71],[1.9,.85],[1.3,.94],[0.92,.92],[0.8,.8]]),flameM); flame.raycast=()=>{}; P.combustor.g.add(flame);
+
+  /* fuel nozzles */
+  { const m=mat('nozzles',0xc99a2e,{m:.6,r:.35}), n=18;
+    const stem=new THREE.CylinderGeometry(.024,.024,.64,10); stem.translate(0,1.17,0);
+    const tip=new THREE.SphereGeometry(.05,14,10); tip.translate(0,.84,0);
+    const flg=new THREE.BoxGeometry(.12,.05,.12); flg.translate(0,1.48,0);
+    [stem,tip,flg].forEach(g=>{ const im=new THREE.InstancedMesh(g,m,n); for(let i=0;i<n;i++){ M4.makeRotationX(i/n*Math.PI*2+.09); M4.setPosition(.7,0,0); im.setMatrixAt(i,M4);} im.userData.part='nozzles'; im.userData.clip=true; P.nozzles.g.add(im); });
+    const man=new THREE.TorusGeometry(1.5,.028,8,120); man.rotateY(Math.PI/2); add('nozzles',man,mat('nozzles',0xb8892a,{m:.6,r:.35})).position.x=.6; }
+
+  /* igniters */
+  [2*Math.PI-.5, Math.PI+.5].forEach(th=>{ const g=new THREE.Group(); g.rotation.x=th; P.igniters.g.add(g);
+    add('igniters',new THREE.CylinderGeometry(.042,.042,.52,14),mat('igniters',0xd9dce0,{m:.7,r:.3}),g).position.set(1.08,1.26,0);
+    add('igniters',new THREE.CylinderGeometry(.03,.03,.1,12),mat('igniters',0xf4efe2,{m:0,r:.6}),g).position.set(1.08,.97,0);
+    const lead=add('igniters',new THREE.CylinderGeometry(.02,.02,.66,8),mat('igniters',0x5b6573,{m:.3,r:.6}),g); lead.rotation.z=Math.PI/2; lead.position.set(.76,1.52,0);
+    add('igniters',new THREE.BoxGeometry(.28,.13,.22),mat('igniters',0x3d4654,{m:.3,r:.5}),g).position.set(.36,1.56,0); });
+
+  /* turbines */
+  blades('ngv',{x:2.02,n:34,hub:.64,tip:.9,ch:.13,th:.03,st:50,tw:5,color:0xc0603f,m:.5,r:.45});
+  shell('ngv',[[1.96,.61],[2.09,.61]],[[2.09,.64],[1.96,.64]],0xa45a40); shell('ngv',[[1.96,.9],[2.09,.9]],[[2.09,.93],[1.96,.93]],0xa45a40);
+  shell('hpt',[[1.95,.93],[2.45,.97]],[[2.45,1.45],[1.95,1.43]],0x9a8073);
+  const hptRot=rotor('hpt',N2);
+  shell('hpt',[[2.15,.24],[2.15,.5],[2.18,.6],[2.18,.64]],[[2.31,.64],[2.31,.6],[2.33,.5],[2.33,.24]],0x8c9198,{par:hptRot,capPar:P.hpt.g});
+  blades('hpt',{x:2.245,n:48,hub:.64,tip:.91,ch:.11,th:.03,st:-42,tw:-12,color:0xa4573a,par:hptRot});
+  shell('lpt',[[2.45,1.0],[3.45,1.25]],[[3.45,1.37],[2.45,1.45]],0x8f879c);
+  const lptRot=rotor('lpt',N1);
+  surf('lpt',[[2.45,.66],[3.45,.74]],0x7f7a88,{par:lptRot});
+  const lT=x=>lerp(.97,1.22,(x-2.45)), lH=x=>lerp(.66,.74,(x-2.45));
+  for(let k=0;k<4;k++){ const xv=2.52+k*.24, xr=xv+.11;
+    blades('lpt',{x:xv,n:40,hub:lH(xv),tip:lT(xv),ch:.09,th:.022,st:45,tw:4,color:0xa293b8});
+    blades('lpt',{x:xr,n:56,hub:lH(xr),tip:lT(xr),ch:.09,th:.02,st:-40,tw:-12,color:0x8b6aa0,par:lptRot}); }
+
+  /* exhaust */
+  shell('exhaust',[[3.45,1.25],[4.0,1.17],[4.55,1.02]],[[4.55,1.06],[4.0,1.24],[3.45,1.37]],0x737a83);
+  shell('exhaust',[[3.45,.74],[3.9,.71],[4.4,.57],[4.9,.34],[5.22,.12],[5.32,0]],[[3.45,0]],0x5d636b);
+  blades('exhaust',{x:3.62,n:10,hub:.74,tip:1.24,ch:.26,th:.05,st:0,tw:0,color:0x6c727a});
+
+  /* shafts */
+  const s1=rotor('shafts',N1), s2=rotor('shafts',N2);
+  const n1g=new THREE.CylinderGeometry(.1,.1,7.0,24); n1g.rotateZ(Math.PI/2);
+  add('shafts',n1g,mat('shafts',0xcfa94a,{noclip:true,m:.6,r:.3}),s1).position.x=.05;
+  surf('shafts',[[-3.42,.1],[-3.22,.32],[-3.05,.62]],0xcfa94a,{par:s1,m:.6,r:.3});
+  surf('shafts',[[3.5,.1],[3.32,.42],[3.18,.7]],0xcfa94a,{par:s1,m:.6,r:.3});
+  shell('shafts',[[-1.9,.19],[2.32,.19]],[[2.32,.23],[-1.9,.23]],0x6f9fcf,{par:s2,capPar:P.shafts.g,noclip:true,nocap:true,m:.6,r:.3});
+  surf('shafts',[[-1.9,.23],[-1.8,.4],[-1.72,.56]],0x6f9fcf,{par:s2,m:.6,r:.3});
+
+  /* bearings: ball = balls, roller = rollers */
+  { const race=mat('bearings',0xf0a91e,{noclip:true,m:.6,r:.3}), el=mat('bearings',0xffd166,{noclip:true,m:.7,r:.25});
+    const ball=new THREE.SphereGeometry(.036,12,8), roll=new THREE.CylinderGeometry(.03,.03,.08,12); roll.rotateZ(Math.PI/2);
+    [[-3.15,.17,1],[-2.78,.17,0],[-1.86,.31,1],[2.4,.31,0],[3.38,.17,0]].forEach(([x,r,b])=>{
+      [r+.045,r-.045].forEach(rr=>{ const t=new THREE.TorusGeometry(rr,.014,8,48); t.rotateY(Math.PI/2); add('bearings',t,race).position.x=x; });
+      ring('bearings',{x,r,n:b?14:16,geo:b?ball:roll,m:el}); }); }
+
+  /* accessory gearbox */
+  { const id='agb', y=-2.66, m=mat(id,0x56626f,{noclip:true,m:.35,r:.5});
+    add(id,new THREE.BoxGeometry(1.8,.34,.62),m).position.set(-1.2,y,0);
+    [[-1.85,1,.17,.42,0x3c4756],[-1.35,-1,.13,.3,0x6d7a8a],[-0.95,1,.11,.28,0x8a95a3],[-0.5,-1,.19,.4,0x48586b],[-0.65,0,.1,.22,0x7d8894]].forEach(([x,d,r,l,c])=>{
+      const me=add(id,new THREE.CylinderGeometry(r,r,l,24),mat(id,c,{noclip:true,m:.4,r:.45}));
+      if(d){ me.rotation.x=Math.PI/2; me.position.set(x,y,d*(.31+l/2)); } else me.position.set(x,y-.17-l/2,0); });
+    add(id,new THREE.CylinderGeometry(.045,.045,2.2,12),mat(id,0x6f9fcf,{noclip:true,m:.5,r:.35})).position.set(-1.92,-1.4,0);
+    add(id,new THREE.BoxGeometry(.16,.16,.16),m).position.set(-1.92,-.32,0); }
+
+  /* airflow particles, kept near the cut plane */
+  const NC=520, NB=420, NP=NC+NB, pos=new Float32Array(NP*3), col=new Float32Array(NP*3), PT=[];
+  const spawn=(q,anyX)=>{ q.x=anyX?-5.25+Math.random()*11:-5.25-Math.random()*.2; q.f=Math.random()*2-1; q.a=Math.random()*.45; q.s=Math.random()<.5?1:-1; q.sp=.85+Math.random()*.3; return q; };
+  for(let i=0;i<NP;i++) PT.push(spawn({core:i<NC},true));
+  const ip=(X,Y,x)=>{ if(x<=X[0]) return Y[0]; for(let i=1;i<X.length;i++) if(x<=X[i]) return Y[i-1]+(Y[i]-Y[i-1])*(x-X[i-1])/(X[i]-X[i-1]); return Y[Y.length-1]; };
+  const CX=[-5.6,-3.6,-2.95,-2.0,-1.9,0.2,0.66,1.0,1.8,1.95,2.45,3.45,4.55,5.8], CR=[.86,.86,.85,.83,.77,.73,.79,.8,.8,.77,.8,.98,.8,.72], CH=[.13,.14,.15,.15,.18,.06,.12,.13,.12,.11,.12,.2,.17,.16], CS=[1.3,1.6,1.4,1.4,1.2,1.0,.6,.9,1.4,1.8,2.1,1.9,3.0,3.0];
+  const BX=[-5.6,-3.6,-2.9,-1.5,-0.2,1.0,1.6,3.0,4.6], BR=[1.5,1.6,1.68,1.68,1.65,1.57,1.53,1.47,1.42], BH=[.3,.3,.28,.26,.21,.13,.09,.11,.13];
+  const CC=[[-5.6,'#7fb2ff'],[-3.6,'#7fb2ff'],[-1.9,'#4fd0d6'],[0.6,'#86e3b5'],[0.85,'#ffd166'],[1.5,'#ff8c2a'],[2.2,'#ff5a2a'],[3.5,'#e0705a'],[5.8,'#a7959a']].map(([x,c])=>[x,new THREE.Color(c)]);
+  const BC=new THREE.Color('#9cc8ff'), tc=new THREE.Color();
+  const colAt=x=>{ for(let i=1;i<CC.length;i++) if(x<=CC[i][0]){ const t=(x-CC[i-1][0])/(CC[i][0]-CC[i-1][0]); return tc.copy(CC[i-1][1]).lerp(CC[i][1],Math.max(0,t)); } return tc.copy(CC[CC.length-1][1]); };
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pos,3)); pg.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const dotT=tex((c,s)=>{const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.5,'rgba(255,255,255,.8)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s);},64);
+  const pm=new THREE.PointsMaterial({size:.07,map:dotT,vertexColors:true,transparent:true,opacity:.9,depthWrite:false});
+  const pts=new THREE.Points(pg,pm); pts.raycast=()=>{}; pts.frustumCulled=false; scene.add(pts);
+  function flow(dt,k){
+    for(let i=0;i<NP;i++){ const q=PT[i];
+      if(q.core){ q.x+=ip(CX,CS,q.x)*q.sp*k*dt; if(q.x>5.8) spawn(q); }
+      else { q.x+=(q.x>1.6?2.2:1.6)*q.sp*k*dt; if(q.x>4.6||(deployed&&q.x>0.2)) spawn(q); }
+      const r=q.core?ip(CX,CR,q.x)+q.f*ip(CX,CH,q.x):ip(BX,BR,q.x)+q.f*ip(BX,BH,q.x);
+      pos[i*3]=q.x; pos[i*3+1]=q.s*r*Math.cos(q.a); pos[i*3+2]=-r*Math.sin(q.a);
+      const c=q.core?colAt(q.x):BC; col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+    pg.attributes.position.needsUpdate=true; pg.attributes.color.needsUpdate=true;
+  }
+  flow(0,0);
+
+  /* stations */
+  const STN=[['2',-3.55,'Fan face'],['2.5',-1.95,'HPC inlet'],['3',0.2,'HPC discharge: highest pressure'],['4',1.95,'HPT inlet: highest temperature'],['5',3.45,'LPT exit']];
+  const stBox=$('#stations');
+  stBox.innerHTML=STN.map(([n,,t])=>`<span class="st" title="Station ${n}: ${t}. Typical numbering; it varies by manufacturer.">St ${n}</span>`).join('');
+  const stEls=[...stBox.children];
+
+  /* state: ghosting and highlight */
+  let hov=null, stateKey='';
+  function focusOf(id){ return sel ? id===sel : selPhase ? byId[id].ph===selPhase : true; }
+  function applyState(){
+    const key=sel+'|'+selPhase+'|'+hov; if(key===stateKey) return; stateKey=key;
+    PARTS.forEach(p=>{ const f=focusOf(p.id), hl=sel===p.id, hv=hov===p.id&&!hl;
+      P[p.id].mats.forEach(m=>{ const tr=!f; if(m.transparent!==tr){ m.transparent=tr; m.depthWrite=!tr; m.needsUpdate=true; } m.opacity=tr?.07:1;
+        m.emissive.setHex(hl?0xff4f00:hv?0x2b5fb8:0); m.emissiveIntensity=hl?.2:.3; }); });
+    pm.opacity = (sel||selPhase) ? .3 : .9;
+  }
+
+  /* camera */
+  const DIR=new THREE.Vector3(-.52,.33,.79).normalize(), goalT=new THREE.Vector3(), goalP=new THREE.Vector3();
+  let fly=false, userMoved=false, exp=0;
+  function fitDist(e=expT){ const vf=cam.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*cam.aspect); return Math.max((6.4+3.8*e)/Math.tan(hf/2),(3.2+3.4*e)/Math.tan(vf/2)); }
+  function centre(e=expT){ return new THREE.Vector3(-.2*e,-.15+1.1*e,-.9*e); }
+  function flyTo(t,dir,d){ goalT.copy(t); goalP.copy(t).add(dir.clone().normalize().multiplyScalar(d)); fly=true; }
+  function reset(){ userMoved=false; if(sel||selPhase) clearSel(); flyTo(centre(),DIR,fitDist()); }
+  function refit(){ if(sel) return focus(); if(!userMoved) flyTo(centre(),DIR,fitDist()); }
+  function focus(){
+    if(!sel){ if(!userMoved) flyTo(centre(),DIR,fitDist()); return; }
+    const p=byId[sel], cx=(p.r[0]+p.r[1])/2+(p.ex||0)*expT, cy=(p.cy||0)+(p.ey||0)*expT;
+    const dir=cam.position.clone().sub(ctr.target); if(dir.length()<.1) dir.copy(DIR);
+    const d=Math.min(fitDist(), Math.max(9,(p.r[1]-p.r[0])*1.6+7));
+    flyTo(new THREE.Vector3(cx,cy,(p.ez||0)*expT),dir,d);
+  }
+  const moved=()=>{ fly=false; userMoved=true; $('#hint').hidden=true; };
+  cv.addEventListener('wheel',moved,{passive:true});
+
+  /* picking */
+  const rc=new THREE.Raycaster(), mv=new THREE.Vector2();
+  function pick(cx,cy){
+    const b=cv.getBoundingClientRect(); mv.set((cx-b.left)/b.width*2-1,-(cy-b.top)/b.height*2+1); rc.setFromCamera(mv,cam);
+    let ghost=null;
+    for(const h of rc.intersectObject(engine,true)){ const o=h.object, id=o.userData.part;
+      if(!id||!o.visible) continue; if(cut&&o.userData.clip&&h.point.z>.004) continue;
+      if(focusOf(id)) return id; if(!ghost) ghost=id; }
+    return ghost;
+  }
+  const tipEl=$('#tip'); let down=null, mvq=null;
+  cv.addEventListener('pointerdown',e=>{ down={x:e.clientX,y:e.clientY,t:performance.now()}; $('#hint').hidden=true; });
+  cv.addEventListener('pointerup',e=>{ if(!down) return; const dx=e.clientX-down.x, dy=e.clientY-down.y; const q=down; down=null;
+    if(dx*dx+dy*dy>36||performance.now()-q.t>600) return; const id=pick(e.clientX,e.clientY); id ? select(id) : (sel||selPhase) && clearSel(); });
+  cv.addEventListener('pointermove',e=>{ if(down){ const dx=e.clientX-down.x, dy=e.clientY-down.y; if(dx*dx+dy*dy>36) moved(); } if(e.pointerType!=='mouse') return; mvq=e; });
+  cv.addEventListener('pointerleave',()=>{ mvq=null; hov=null; tipEl.hidden=true; cv.style.cursor=''; });
+  function hover(){ if(!mvq) return; const e=mvq; mvq=null; const id=e.buttons?null:pick(e.clientX,e.clientY); hov=id;
+    cv.style.cursor=id?'pointer':''; if(id){ const b=stage.getBoundingClientRect(); tipEl.textContent=byId[id].name; tipEl.style.left=(e.clientX-b.left)+'px'; tipEl.style.top=(e.clientY-b.top)+'px'; tipEl.hidden=false; } else tipEl.hidden=true; }
+
+  /* size */
+  function size(){ const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return; R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix(); refit(); }
+  new ResizeObserver(size).observe(stage);
+  size(); cam.position.copy(goalP.lengthSq()?goalP:DIR.clone().multiplyScalar(fitDist())); ctr.target.copy(goalT); fly=false;
+
+  /* loop */
+  let w1=running?2.4:0, w2=running?4.2:0, last=performance.now(), t=0, sl=0;
+  function frame(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now; t+=dt;
+    hover(); applyState();
+    const k=Math.min(1,dt*1.3); w1+=((running?2.4:0)-w1)*k; w2+=((running?4.2:0)-w2)*k;
+    N1.forEach(g=>g.rotation.x+=w1*dt); N2.forEach(g=>g.rotation.x+=w2*dt);
+    exp+=(expT-exp)*Math.min(1,dt*7);
+    PARTS.forEach(p=>{ const g=P[p.id].g; g.position.x=(p.ex||0)*exp; g.position.y=(p.ey||0)*exp; g.position.z=(p.ez||0)*exp; });
+    sl+=((deployed?.7:0)-sl)*Math.min(1,dt*4); sleeve.position.x=sl;
+    CLIP.constant=cut?0:1e4; PARTS.forEach(p=>P[p.id].caps.forEach(c=>c.visible=cut));
+    const run=w2/4.2, showFlow=run>.03&&exp<.02;
+    pts.visible=showFlow; if(showFlow) flow(dt,run);
+    flameM.opacity=focusOf('combustor')&&exp<.5?run*(.42+.12*Math.sin(t*23)*Math.sin(t*7.3)):0;
+    if(fly){ const a=Math.min(1,dt*4.5); ctr.target.lerp(goalT,a); cam.position.lerp(goalP,a); if(cam.position.distanceTo(goalP)<.005) fly=false; }
+    ctr.update(); R.render(scene,cam);
+    const W=stage.clientWidth, H=stage.clientHeight, showSt=exp<.02;
+    STN.forEach(([,x],i)=>{ const el=stEls[i]; V3.set(x,2.78,0).project(cam); const ok=showSt&&!(W<560&&i===1)&&V3.z<1&&Math.abs(V3.x)<1.05&&Math.abs(V3.y)<1.05; el.hidden=!ok; if(ok){ el.style.left=((V3.x+1)/2*W)+'px'; el.style.top=((1-V3.y)/2*H)+'px'; } });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return {focus,refit,reset};
+}
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Practice voltage, resistance and continuity checks on aircraft and bench parts with a simulated digital multimeter.">
+<meta property="og:title" content="Multimeter Lab">
+<meta property="og:description" content="Practice voltage, resistance and continuity checks on aircraft and bench parts with a simulated digital multimeter.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Multimeter Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: practice for the General oral and practical
+   IDEA the avionics bench: slate ESD mat, a yellow-holstered meter, parts laid out with their test points ringed
+   PICTURE the bench itself, with a live meter, draggable probes on coiled leads and the part under test
+   COLOUR slate mat, safety-yellow meter, LCD green-grey, red and black probes; page chrome stays aluminium and navy
+   TYPE Geist 650 headings + Geist text, Share Tech Mono for the LCD
+   LAYOUT laptop: bench column left (parts, bench, coach, controls), lesson panel right; phone: bench stacked, lesson below */
+:root{color-scheme:light;--bg:#e4e7ea;--panel:#fff;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#e04800;--amb:#fff3cf;--ambl:#dca100;--chip:#f1f3f5;--ok:#1d8a4e;--bad:#c2412d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;--ok:#3fbf78;--bad:#ff7a5c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--panel:#1a1d21;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;--ok:#3fbf78;--bad:#ff7a5c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.home{display:inline-block;font-size:14px;font-weight:550;color:var(--muted);text-decoration:none;margin-bottom:2px}
+.home:hover{color:var(--acc)}
+h1{margin:0;font-size:clamp(26px,2.4vw,32px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px}
+button,select{font:inherit;font-weight:550;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+select{font-size:16px;font-weight:500;max-width:100%}
+button:hover{border-color:var(--muted)}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,.dpos:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.app{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.benchcol{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px max(1.5vw,16px) 18px}
+.picker{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.picker .gl{font-size:13px;font-weight:600;color:var(--muted);padding:0 2px 0 6px;flex:none}
+.picker .gl:first-child{padding-left:0}
+.picker button{flex:none;height:36px;font-size:14px}
+.benchwrap{position:relative;border-radius:12px;overflow:hidden;background:#22313b;flex:1 1 0;min-height:340px}
+#bench{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.coach{display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.coach .rd{font:600 22px/1.2 "Share Tech Mono",ui-monospace,monospace;white-space:nowrap;min-width:6.5em;font-variant-numeric:tabular-nums}
+.coach p{margin:0;font-size:15px}
+.coach.warn{border-color:var(--ambl);background:var(--amb)}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.seg>span{font-size:13px;font-weight:600;color:var(--muted);margin-right:4px}
+.seg button{height:36px;padding:0 11px;font-size:14px}
+.probe{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:550}
+.probe i{width:12px;height:12px;border-radius:50%;flex:none}
+.mys{background:var(--acc);color:#fff;border-color:var(--acc)}
+.verdict{font-size:15px;font-weight:600;padding:8px 12px;border-radius:8px}
+.verdict.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.verdict.no{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 28px}
+.panel h2{margin:4px 0 10px;font-size:28px;line-height:1.08;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.panel h3{margin:18px 0 8px;font-size:16px;color:var(--head)}
+.panel p{margin:0 0 12px}
+.panel ol{margin:0 0 12px;padding-left:22px}
+.panel li{margin:0 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td:nth-child(2){color:var(--ok);font-weight:550}
+td:nth-child(3){color:var(--bad)}
+.callout{border:1px solid var(--ambl);background:var(--amb);border-radius:10px;padding:10px 12px;margin:14px 0}
+.ref{font-size:13px;color:var(--muted);margin-top:14px}
+.ref b{color:var(--ink)}
+details{border-top:1px solid var(--line)}
+details.last{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:600;color:var(--head);display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+details[open]>summary::after{content:"\2212"}
+details>div{padding:0 2px 12px}
+details ul{margin:0;padding-left:18px}
+details li{margin:0 0 7px}
+.cc{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px 8px;font-size:13px;margin:6px 0 12px}
+.cc span{display:flex;align-items:center;gap:5px}
+.cc i{width:14px;height:14px;border-radius:3px;border:1px solid var(--line);flex:none}
+@media (max-width:860px){
+body{display:block;height:auto}
+.app{display:block}
+.benchwrap{flex:none;min-height:0}
+#bench{height:auto}
+.benchcol{overflow:visible;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.panel{border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.coach .rd{font-size:20px;min-width:5.5em}
+}
+@media (max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <a class="home" href="index.html">← A&amp;P Study Lab</a>
+    <h1>Multimeter Lab</h1>
+    <p>Pick a part, turn the dial, and drag the red and black probes onto the yellow test points. Notes follow FAA-H-8083-30B and -32B.</p>
+  </div>
+</header>
+
+<main class="app">
+  <section class="benchcol" aria-label="Test bench">
+    <div class="picker" id="picker" role="toolbar" aria-label="Parts to test"></div>
+    <div class="benchwrap"><svg id="bench" role="application" aria-label="Multimeter and part under test"></svg></div>
+    <div class="coach" id="coach" aria-live="polite"><span class="rd" id="crd"></span><p id="cmsg"></p></div>
+    <div class="row">
+      <div class="seg" id="modes" role="group" aria-label="Meter function"><span>Function</span></div>
+      <div class="seg"><button id="rel" aria-pressed="false" title="Relative mode: zero out the test lead resistance">REL</button><button id="snd" aria-pressed="true">Sound</button></div>
+    </div>
+    <div class="row" id="ctrls"></div>
+    <div class="row">
+      <label class="probe" for="selR"><i style="background:#d62f2f"></i>Red probe</label><select id="selR"></select>
+      <label class="probe" for="selB"><i style="background:#16191c;border:1px solid #888"></i>Black probe</label><select id="selB"></select>
+    </div>
+  </section>
+  <aside class="panel" id="panel"></aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), SVGNS='http://www.w3.org/2000/svg';
+const MODES=[['off','OFF',-125],['acv','V~',-75],['dcv','V⎓',-25],['ohm','Ω',25],['cont','·)))',75],['amp','A',125]];
+const MODE_NAME={off:'Off',acv:'AC volts',dcv:'DC volts',ohm:'Resistance',cont:'Continuity',amp:'Current'};
+const BAND={0:'#111',1:'#7a4a22',2:'#d22',3:'#f07c13',4:'#f2d21b',5:'#2a9a3c',6:'#2563c9',7:'#7d3cc7',8:'#888',9:'#fafafa',g:'#c9a227',s:'#c0c4c8'};
+const resistor=(x1,x2,y,b,vert)=>{ const L=x2-x1, body=`<rect x="${-46}" y="-16" width="92" height="32" rx="15" fill="#e7c896" stroke="#b9975f"/>`+b.map((c,i)=>`<rect x="${-34+i*16+(i===3?10:0)}" y="-16" width="9" height="32" fill="${BAND[c]}"/>`).join('');
+  return `<line x1="${vert?y:x1}" y1="${vert?x1:y}" x2="${vert?y:x2}" y2="${vert?x2:y}" stroke="#a9aeb4" stroke-width="4"/><g transform="translate(${vert?y:(x1+x2)/2},${vert?(x1+x2)/2:y}) rotate(${vert?90:0})">${body}</g>`; };
+const airframe=`<rect x="0" y="392" width="620" height="34" rx="4" fill="#6f7b88"/><text x="12" y="415" class="lb">Airframe (ground)</text>`;
+const card=`<rect x="10" y="20" width="600" height="400" rx="12" fill="#ece6d6"/>`;
+
+/* ---- the parts. net(s) returns R:[a,b,ohms] and V:[+,−,volts,ac,rInternal] ---- */
+const OBJ=[
+{id:'bus',name:'Battery and DC bus',grp:'Aircraft',def:{red:'bp',black:'bn',mode:'dcv'},
+ nodes:{bp:[76,152,'Battery +',0,-18],bn:[164,152,'Battery −',18,-18],bus:[470,92,'Bus bar',0,-22],gnd:[300,388,'Ground stud',0,-18],ac:[530,300,'AC output',0,28]},
+ ctrls:[['master','Master',[['off','Off'],['on','On']]],['eng','Engine',[['off','Stopped'],['run','Running']]]],
+ cond:[['ok','All normal'],['lowbat','Low battery'],['noalt','Alternator not charging']],
+ draw:s=>{ const m=s.master==='on', run=s.eng==='run'; return `${airframe}
+  <path d="M164 160 C 232 150 240 300 290 392" stroke="#c4ad74" stroke-width="9" fill="none" stroke-dasharray="4 2"/>
+  <path d="M430 296 V392" stroke="#8a96a3" stroke-width="5"/><path d="M590 272 V392" stroke="#8a96a3" stroke-width="5"/>
+  <rect x="30" y="170" width="180" height="150" rx="10" fill="#2b333c" stroke="#5b6672" stroke-width="2"/>
+  ${[...Array(12)].map((_,i)=>`<circle cx="${52+(i%6)*27}" cy="${196+Math.floor(i/6)*26}" r="7" fill="#46515d"/>`).join('')}
+  <text x="120" y="272" text-anchor="middle" class="lb">24 V lead-acid</text><text x="120" y="296" text-anchor="middle" class="sm">12 cells</text>
+  <rect x="62" y="152" width="28" height="20" rx="3" fill="#c0392b"/><rect x="150" y="152" width="28" height="20" rx="3" fill="#15191d" stroke="#6b7682"/>
+  <path d="M76 154 C 76 80 190 92 262 100" stroke="#b8322a" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <rect x="262" y="72" width="80" height="58" rx="10" fill="#3f4954" stroke="#66717d"/><circle cx="328" cy="86" r="6" fill="${m?'#3ad07a':'#55606b'}"/>
+  <text x="302" y="150" class="sm" text-anchor="middle">Master contactor</text>
+  <path d="M342 98 L382 92" stroke="#b8322a" stroke-width="10" stroke-linecap="round"/>
+  <rect x="380" y="80" width="225" height="24" rx="4" fill="#c8834a"/>
+  <path d="M430 104 V204" stroke="#d9dde2" stroke-width="5"/><circle cx="430" cy="250" r="46" fill="#3e5c7a" stroke="#6f8ca8" stroke-width="2"/>
+  <text x="430" y="257" class="lb" text-anchor="middle">ALT</text><text x="430" y="330" class="sm" text-anchor="middle">${run?(m?'Engine running':'Running, field off'):'Engine stopped'}</text>
+  <path d="M560 104 V180" stroke="#d9dde2" stroke-width="5"/><rect x="505" y="180" width="110" height="92" rx="8" fill="#34404c" stroke="#5e6a76"/>
+  <text x="560" y="212" class="lb" text-anchor="middle">Inverter</text><text x="560" y="236" class="sm" text-anchor="middle">115 V AC</text><text x="560" y="256" class="sm" text-anchor="middle">400 Hz</text>
+  <path d="M530 272 V292" stroke="#d9dde2" stroke-width="4"/>`; },
+ net:s=>{ const m=s.master==='on', R=[['bn','gnd',.002]], V=[['bp','bn',s.cond==='lowbat'?23.8:25.4,0,.08]];
+  if(m){ R.push(['bp','bus',.003],['bus','gnd',8],['acg','gnd',.01]); V.push(['ac','acg',115,1,.5]); if(s.eng==='run'&&s.cond!=='noalt') V.push(['bus','gnd',28.2,0,.001]); }
+  return {R,V}; },
+ intro:`The main DC power source on a typical light aircraft: a 24-volt lead-acid battery, the master contactor that connects it to the bus, and the alternator that holds the bus near 28 volts with the engine running. An inverter makes 115 volts AC on airplanes that need it.`,
+ steps:[`Set the dial to <b>V⎓</b> (DC volts).`,`Black probe on <b>Battery −</b> or the <b>Ground stud</b>, red probe on <b>Battery +</b>. That's the battery's open-circuit voltage.`,`Turn the master on and move the red probe to the <b>Bus bar</b>. The bus now carries battery voltage, slightly lower under load.`,`Set the engine to running. The bus should rise to about 28 volts: the alternator is charging.`,`Try <b>V~</b> on the AC output, then on the bus. DC on the AC function reads about zero.`],
+ table:[['Battery, master off','About 25 V for a charged 24-V battery','Well under 25 V: low state of charge'],['Bus, master on, engine stopped','Battery voltage, a little lower under load','0 V: master contactor or wiring open'],['Bus, engine running','About 28 V','Stays at battery voltage: not charging'],['Inverter output on V~','About 115 V AC','0 V: inverter off or failed']],
+ watch:`Open-circuit voltage gives only a rough state of charge. The handbook's lead-acid testing methods include a hydrometer check of specific gravity on vented batteries and a load test.`,
+ ref:'FAA-H-8083-30B, Ch 12 › Batteries; Lead-Acid Battery Testing Methods; The Voltmeter'},
+
+{id:'wire',name:'Aircraft wire',grp:'Aircraft',def:{red:'a',black:'b',mode:'cont'},
+ nodes:{a:[26,220,'End A',0,34],b:[588,220,'End B',0,34],s:[288,346,'Structure',-62,6]},
+ cond:[['good','Good'],['open','Broken inside'],['hires','Corroded terminal'],['chafed','Chafed to structure']],
+ draw:(s,my)=>`${airframe}
+  <rect x="280" y="300" width="160" height="16" fill="#8a96a3"/><rect x="280" y="300" width="16" height="92" fill="#8a96a3"/>
+  <path id="wp" d="M70 220 C 160 160 240 290 330 262 S 470 190 548 220" stroke="#f1f1ec" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <text font-size="11" fill="#6a6f76"><textPath href="#wp" startOffset="12%">W104A20   W104A20</textPath></text>
+  <text font-size="11" fill="#6a6f76"><textPath href="#wp" startOffset="62%">W104A20   W104A20</textPath></text>
+  <circle cx="330" cy="262" r="16" fill="none" stroke="#7f5f33" stroke-width="7"/><rect x="322" y="276" width="16" height="26" fill="#7f5f33"/>
+  ${!my&&s.cond==='chafed'?'<ellipse cx="326" cy="254" rx="9" ry="5" fill="#d08a45"/>':''}
+  <circle cx="26" cy="220" r="14" fill="none" stroke="#c98d4e" stroke-width="7"/><rect x="40" y="209" width="34" height="22" rx="6" fill="#c0392b"/>
+  ${!my&&s.cond==='hires'?'<circle cx="18" cy="212" r="5" fill="#5fa37a"/><circle cx="33" cy="228" r="4" fill="#5fa37a"/>':''}
+  <rect x="544" y="211" width="20" height="18" rx="3" fill="#9aa3ad"/><rect x="562" y="215" width="30" height="10" rx="3" fill="#d4af37"/>
+  <text x="310" y="150" class="lb" text-anchor="middle">20 AWG wire, disconnected at both ends</text>`,
+ net:s=>{ const R=[]; if(s.cond!=='open'){ R.push(['a','m1',s.cond==='hires'?6.8:.003],['m1','m2',.05],['m2','b',.05]); } if(s.cond==='chafed') R.push(['m2','s',.3]); return {R,V:[]}; },
+ intro:`A length of aircraft wire, disconnected at both ends. Wire faults are found with continuity and resistance checks: is the conductor whole from end to end, and is it insulated from the airframe?`,
+ steps:[`Make sure the circuit is unpowered and the wire is disconnected at both ends. Otherwise you measure through whatever it's connected to.`,`Touch the probe tips together and note the lead resistance. Press <b>REL</b> to zero it out.`,`<b>Continuity</b> or <b>Ω</b> from End A to End B: it should beep and read a fraction of an ohm.`,`One probe on End A, the other on <b>Structure</b>: it should read <b>OL</b>. A reading means the insulation is damaged and the wire is shorted to ground.`,`An intermittent break may only show up when you flex the wire, so watch the meter while you move it.`],
+ table:[['End A to End B','Under 1 Ω, beeps','OL: broken conductor. A few ohms: corroded or loose terminal'],['End A to structure','OL','Low reading: chafed through to the airframe']],
+ watch:`A multimeter finds hard opens and shorts. Insulation that only breaks down at higher voltage needs an insulation tester (megohmmeter).`,
+ ref:'FAA-H-8083-30B, Ch 12 › Continuity Checks; The Ohmmeter; Megger (Megohmmeter). AC 43.13-1B, Ch 11'},
+
+{id:'fuse',name:'Fuse',grp:'Aircraft',def:{red:'l',black:'r',mode:'cont'},
+ nodes:{l:[180,220,'Cap 1',0,-46],r:[440,220,'Cap 2',0,-46]},
+ cond:[['good','Good'],['blown','Blown']],
+ draw:(s,my)=>`<rect x="150" y="188" width="62" height="64" rx="8" fill="#c9ced6" stroke="#8d949c"/><rect x="408" y="188" width="62" height="64" rx="8" fill="#c9ced6" stroke="#8d949c"/>
+  ${my?'<rect x="210" y="196" width="200" height="48" fill="#ece7dc" stroke="#cfc6b3"/><text x="310" y="226" text-anchor="middle" font-size="16" font-weight="700" fill="#5a5a5a">5 A</text>'
+   :`<rect x="210" y="196" width="200" height="48" fill="#cfe6f2" fill-opacity=".55" stroke="#9fc4d6"/>${s.cond==='blown'?'<path d="M212 220 Q252 212 292 218" stroke="#b6b9bd" stroke-width="3" fill="none"/><path d="M330 223 Q370 228 408 220" stroke="#b6b9bd" stroke-width="3" fill="none"/><ellipse cx="311" cy="220" rx="26" ry="14" fill="#2a2a2a" fill-opacity=".55"/>':'<path d="M212 220 Q310 206 408 220" stroke="#b6b9bd" stroke-width="3" fill="none"/>'}`}
+  <text x="310" y="300" class="lb" text-anchor="middle">5 A cartridge fuse, removed from its holder</text>
+  ${my?'<text x="310" y="326" class="sm" text-anchor="middle">Ceramic body: you can\'t see the element</text>':''}`,
+ net:s=>({R:s.cond==='good'?[['l','r',.02]]:[],V:[]}),
+ intro:`A fuse protects its wiring: the element melts if current exceeds the rating. Check a fuse out of the circuit, or with the power off, so the meter can't read through some other path.`,
+ steps:[`Pull the fuse (power off).`,`<b>Continuity</b> or <b>Ω</b> across the two end caps.`,`Good: near 0 Ω and a beep. Blown: <b>OL</b>.`,`With the circuit powered and the fuse installed, you can also use <b>V⎓</b>: voltage on both sides means it's good; voltage on one side only means it's open.`],
+ table:[['Cap to cap','Near 0 Ω, beeps','OL: blown']],
+ watch:`Find out why a fuse blew before you replace it, and never install a fuse with a higher rating than specified.`,
+ ref:'FAA-H-8083-30B, Ch 12 › Circuit Protection Devices; Fuse; Continuity Checks'},
+
+{id:'cb',name:'Circuit breaker circuit',grp:'Aircraft',def:{red:'line',black:'gnd',mode:'dcv'},
+ nodes:{line:[300,198,'Line',-30,30],load:[360,198,'Load',30,30],gnd:[470,386,'Ground',-52,6]},
+ ctrls:[['pwr','Bus power',[['on','On'],['off','Off']]],['brk','Breaker',[['in','Pushed in'],['out','Tripped']]]],
+ cond:[['ok','All normal'],['cbbad','Breaker open inside'],['lamp','Lamp burned out']],
+ draw:(s,my)=>{ const on=s.pwr==='on', inn=s.brk==='in', lit=on&&inn&&s.cond==='ok'; return `${airframe}
+  <rect x="30" y="52" width="230" height="22" rx="4" fill="#c8834a"/><text x="145" y="42" class="lb" text-anchor="middle">28 V bus ${on?'(powered)':'(off)'}</text>
+  <path d="M150 74 V236 H300 V206" stroke="#e9e9e4" stroke-width="5" fill="none"/><path d="M360 206 V236 H470 V258" stroke="#e9e9e4" stroke-width="5" fill="none"/>
+  <rect x="290" y="120" width="80" height="64" rx="6" fill="#1e2328" stroke="#4b545e"/><text x="330" y="160" text-anchor="middle" font-size="18" font-weight="700" fill="#e9ecef">5</text>
+  ${inn?'<rect x="318" y="100" width="24" height="22" rx="4" fill="#d9d9d4"/>':'<rect x="318" y="70" width="24" height="52" rx="4" fill="#d9d9d4"/><rect x="318" y="100" width="24" height="14" fill="#ffffff" stroke="#c9c9c4"/>'}
+  <circle cx="300" cy="198" r="8" fill="#c9ced6"/><circle cx="360" cy="198" r="8" fill="#c9ced6"/>
+  ${lit?'<circle cx="470" cy="290" r="62" fill="#ffe27a" fill-opacity=".25"/>':''}
+  <circle cx="470" cy="290" r="38" fill="${lit?'#fff3b8':'#dfe9ee'}" fill-opacity="${lit?.95:.4}" stroke="#aebdc6"/>
+  <path d="M458 316 V292 l6 -8 l6 8 l6 -8 l6 8 V316" stroke="${lit?'#ff9d2e':'#7d858d'}" stroke-width="2" fill="none"/>
+  <rect x="450" y="324" width="40" height="30" fill="#b7bcc2"/><path d="M470 354 V392" stroke="#8a96a3" stroke-width="5"/>
+  <text x="540" y="282" class="sm">Position light</text>`; },
+ net:s=>{ const on=s.pwr==='on', inn=s.brk==='in'&&s.cond!=='cbbad', R=[], V=[];
+  if(on) V.push(['line','gnd',28,0,.02]); if(inn) R.push(['line','load',.01]);
+  if(s.cond!=='lamp') R.push(['load','gnd',on&&inn?30:2.6]); return {R,V}; },
+ intro:`A 28-volt bus feeding a light through a push-pull circuit breaker. This is how you troubleshoot a dead circuit with a voltmeter: follow the voltage from the source until it disappears.`,
+ steps:[`Bus power on, dial to <b>V⎓</b>, black probe on <b>Ground</b>.`,`Red on <b>Line</b>: bus voltage should be there.`,`Red on <b>Load</b>: the same voltage if the breaker is closed.`,`Put the probes across the breaker (red on Line, black on Load). A good closed breaker reads about 0 V; an open one reads the full source voltage.`,`Bus power off, then check the breaker and the lamp with <b>Ω</b>.`],
+ table:[['Line to ground, power on','About 28 V','0 V: bus not powered'],['Load to ground, power on','About 28 V','0 V: breaker open'],['Across the breaker, power on','About 0 V','About 28 V: breaker open'],['Load to ground, power off','A few ohms (cold filament)','OL: lamp burned out']],
+ watch:`A pushed-in breaker can still be open inside, so measure rather than assume. A breaker that trips again is telling you there's a fault: find it rather than resetting it repeatedly. Note how a lamp's cold resistance is far lower than its hot resistance.`,
+ ref:'FAA-H-8083-30B, Ch 12 › Circuit Breaker; Voltage Drops & Further Application of Ohm\'s Law; Basic Circuit Analysis & Troubleshooting'},
+
+{id:'ign',name:'Ignition switch and P-leads',grp:'Aircraft',def:{red:'pl',black:'gnd',mode:'cont'},
+ nodes:{pl:[492,120,'Left P-lead',-6,-24],pr:[492,300,'Right P-lead',-6,34],gnd:[300,386,'Engine ground',0,-20]},
+ ctrls:[['pos','Switch',[['OFF','OFF'],['R','R'],['L','L'],['BOTH','BOTH'],['START','START']]]],
+ cond:[['ok','All normal'],['brokenL','Left P-lead broken'],['shortR','Right P-lead shorted to ground']],
+ draw:s=>{ const P=['OFF','R','L','BOTH','START'], ang=[-62,-28,6,40,74], a=ang[P.indexOf(s.pos)]*Math.PI/180; return `${airframe}
+  <path d="M150 302 V392" stroke="#8a96a3" stroke-width="5"/>
+  <path d="M236 170 C 330 118 400 120 482 120" stroke="#a9b2bd" stroke-width="8" fill="none" stroke-dasharray="3 2"/>
+  <path d="M236 250 C 330 302 400 300 482 300" stroke="#a9b2bd" stroke-width="8" fill="none" stroke-dasharray="3 2"/>
+  <circle cx="150" cy="210" r="92" fill="#1f252c" stroke="#59636e" stroke-width="3"/>
+  ${P.map((p,i)=>{ const t=ang[i]*Math.PI/180; return `<text x="${150+70*Math.sin(t)}" y="${215-70*Math.cos(t)}" text-anchor="middle" font-size="15" font-weight="700" fill="${p===s.pos?'#ffd166':'#cfd6dc'}">${p}</text>`; }).join('')}
+  <line x1="150" y1="210" x2="${150+44*Math.sin(a)}" y2="${210-44*Math.cos(a)}" stroke="#d6dbe0" stroke-width="14" stroke-linecap="round"/><circle cx="150" cy="210" r="22" fill="#b8bec5"/>
+  ${[[85,'Left mag'],[265,'Right mag']].map(([y,t])=>`<rect x="520" y="${y}" width="92" height="70" rx="12" fill="#2c3540" stroke="#4e5864"/><text x="566" y="${y+32}" class="sm" text-anchor="middle">${t}</text><rect x="538" y="${y+42}" width="56" height="20" rx="4" fill="#e36a1a"/><text x="566" y="${y+57}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">HOT</text>`).join('')}
+  <text x="150" y="340" class="sm" text-anchor="middle">P-leads disconnected at both magnetos</text>`; },
+ net:s=>{ const R=[], gL=s.pos==='OFF'||s.pos==='R', gR=s.pos==='OFF'||s.pos==='L';
+  if(s.cond!=='brokenL') R.push(['pl','sL',.3]); R.push(['pr','sR',.3]);
+  if(gL) R.push(['sL','gnd',.05]); if(gR) R.push(['sR','gnd',.05]); if(s.cond==='shortR') R.push(['pr','gnd',.4]); return {R,V:[]}; },
+ intro:`Magnetos are switched off by grounding them. In OFF, the ignition switch connects each magneto's P-lead to ground. With the P-leads disconnected at the magnetos, you can check the switch and the leads with continuity.`,
+ steps:[`Disconnect the P-lead at each magneto, and remember that a magneto with its P-lead off is <b>hot</b>.`,`Dial to <b>Continuity</b>, black probe on <b>Engine ground</b>.`,`Red on <b>Left P-lead</b>, then <b>Right P-lead</b>, in every switch position.`,`OFF: both beep. R: only the left beeps (left grounded, right running). L: only the right beeps. BOTH and START: neither beeps.`],
+ table:[['OFF','Both P-leads beep to ground','One doesn\'t beep: hot mag (broken lead or bad switch)'],['R','Left beeps, right is OL',''],['L','Right beeps, left is OL',''],['BOTH and START','Neither beeps','One beeps: that magneto is always grounded (shorted lead)']],
+ watch:`A broken or disconnected P-lead leaves that magneto ungrounded even with the switch OFF. Treat every propeller as if the engine could fire.`,
+ ref:'FAA-H-8083-32B, Ch 4 › Ignition Switches; Performing Ignition System Checks; Ignition Switch Check'},
+
+{id:'lead',name:'Ignition harness lead',grp:'Aircraft',def:{red:'e1',black:'e2',mode:'ohm'},
+ nodes:{e1:[30,210,'Magneto end',10,-30],e2:[566,266,'Plug end spring',-20,34],sh:[505,236,'Shield (coupling nut)',-10,-36]},
+ cond:[['good','Good'],['open','Open conductor'],['shorted','Shorted to shield']],
+ draw:()=>`<path d="M80 210 C 200 80 360 340 488 236" stroke="#b9c0c8" stroke-width="18" fill="none" stroke-linecap="round"/>
+  <path d="M80 210 C 200 80 360 340 488 236" stroke="#7f8790" stroke-width="18" fill="none" stroke-dasharray="2 4"/>
+  <rect x="40" y="196" width="46" height="28" rx="4" fill="#c9a54a"/><path d="M40 210 l-4 -6 l-4 12 l-4 -12" stroke="#d9dde2" stroke-width="3" fill="none"/>
+  <polygon points="${[...Array(6)].map((_,i)=>`${505+26*Math.cos(i*Math.PI/3)},${236+26*Math.sin(i*Math.PI/3)}`).join(' ')}" fill="#9ea6af" stroke="#6f7780"/>
+  <path d="M526 248 l6 -8 l6 14 l6 -14 l6 14 l6 -8 l8 10" stroke="#d9dde2" stroke-width="3" fill="none"/>
+  <text x="300" y="380" class="lb" text-anchor="middle">Shielded high-tension lead, removed</text>`,
+ net:s=>({R:[...(s.cond!=='open'?[['e1','e2',.5]]:[]),...(s.cond==='shorted'?[['e2','sh',.2]]:[])],V:[]}),
+ intro:`A shielded high-tension lead carries the spark from the magneto distributor to the spark plug. The metal braid around it is grounded to keep radio noise in.`,
+ steps:[`Remove the lead.`,`<b>Ω</b> between the magneto-end contact and the plug-end spring: a low resistance.`,`<b>Ω</b> from either contact to the shield: <b>OL</b>.`,`Look for chafing, burned insulation and corroded contacts while you're there.`],
+ table:[['Magneto end to plug end','Low (this model: about 0.5 Ω)','OL: broken conductor'],['Contact to shield','OL','A reading: insulation failed, shorted to shield']],
+ watch:`The meter only finds hard opens and shorts. Leakage that appears only at spark voltage is found with a high-tension lead tester, as the handbook describes.`,
+ ref:'FAA-H-8083-32B, Ch 4 › Ignition Harness; Maintenance & Inspection of Ignition Leads'},
+
+{id:'plug',name:'Spark plug',grp:'Aircraft',def:{red:'term',black:'ctr',mode:'ohm'},
+ nodes:{term:[190,220,'Terminal contact',0,-50],ctr:[548,220,'Center electrode',0,46],shell:[262,166,'Shell',0,-18]},
+ cond:[['good','Good'],['open','Open resistor'],['high','Resistance too high']],
+ draw:()=>`<rect x="60" y="188" width="160" height="64" rx="6" fill="#c0c6cc"/>${[...Array(9)].map((_,i)=>`<line x1="${72+i*16}" y1="188" x2="${80+i*16}" y2="252" stroke="#9ca3aa" stroke-width="2"/>`).join('')}
+  <rect x="68" y="206" width="132" height="28" rx="4" fill="#1d2126"/><circle cx="196" cy="220" r="8" fill="#d4af37"/>
+  <polygon points="220,180 300,180 310,220 300,260 220,260 210,220" fill="#aab2ba" stroke="#7d858d"/>
+  <rect x="300" y="196" width="120" height="48" fill="#9aa2ab"/>${[...Array(7)].map((_,i)=>`<line x1="${306+i*16}" y1="196" x2="${314+i*16}" y2="244" stroke="#7d858d" stroke-width="2"/>`).join('')}
+  <rect x="420" y="203" width="84" height="34" rx="6" fill="#efe9da"/><rect x="500" y="214" width="44" height="12" rx="3" fill="#c9ced6"/>
+  <rect x="420" y="190" width="104" height="10" rx="3" fill="#9aa2ab"/><rect x="420" y="240" width="104" height="10" rx="3" fill="#9aa2ab"/>
+  <text x="310" y="320" class="lb" text-anchor="middle">Shielded massive-electrode plug, cut open at the terminal well</text>`,
+ net:s=>({R:s.cond==='open'?[['shell','g2',.01]]:[['term','ctr',s.cond==='high'?25000:1400],['shell','g2',.01]],V:[]}),
+ intro:`Most shielded aviation spark plugs have a resistor inside, between the terminal contact and the center electrode. It cuts electrode erosion and radio noise. Checking that resistor with an ohmmeter is part of plug inspection.`,
+ steps:[`Clean the terminal well.`,`<b>Ω</b>: one probe down the barrel on the <b>Terminal contact</b>, the other on the <b>Center electrode</b>.`,`Compare the reading with the plug manufacturer's limit.`,`<b>Center electrode</b> to <b>Shell</b>: <b>OL</b> at meter voltage.`],
+ table:[['Terminal to center electrode','Within the maker\'s limit (this lab uses 5 kΩ as an example)','OL: open resistor. Too high: bad resistor'],['Center electrode to shell','OL','A reading: conductive path across the insulator']],
+ watch:`Use the resistance limit in the spark plug maker's service data; the 5 kΩ figure here is only for practice. A firing test under pressure in a spark plug tester shows problems the meter can't.`,
+ ref:'FAA-H-8083-32B, Ch 4 › Spark Plugs; Spark Plug Inspection & Maintenance'},
+
+{id:'cht',name:'CHT thermocouple',grp:'Aircraft',def:{red:'fe',black:'cn',mode:'dcv'},
+ nodes:{fe:[520,180,'Iron (+)',0,-24],cn:[520,262,'Constantan (−)',0,34]},
+ ctrls:[['temp','Cylinder head',[['70','70 °F'],['200','200 °F'],['350','350 °F'],['450','450 °F']]]],
+ cond:[['good','Good'],['open','Broken lead'],['swap','Leads swapped']],
+ draw:(s,my)=>{ const T=+s.temp, k=Math.min(1,(T-70)/380), col=`rgb(${Math.round(120+135*k)},${Math.round(128-60*k)},${Math.round(138-100*k)})`, x=!my&&s.cond==='swap'; return `
+  ${[...Array(10)].map((_,i)=>`<rect x="40" y="${110+i*22}" width="180" height="12" rx="3" fill="${col}"/>`).join('')}<rect x="200" y="100" width="34" height="240" rx="6" fill="${col}"/>
+  <path d="M234 214 l8 -10 l8 20 l8 -20 l8 20 l8 -20 l8 10" stroke="#c9ced6" stroke-width="3" fill="none"/><rect x="290" y="206" width="20" height="18" rx="3" fill="#c9ced6"/>
+  <path d="M310 212 C 400 212 420 ${x?262:180} 520 ${x?262:180}" stroke="#e8e8e8" stroke-width="6" fill="none"/>
+  <path d="M310 220 C 400 220 420 ${x?180:262} 520 ${x?180:262}" stroke="#d64545" stroke-width="6" fill="none"/>
+  <rect x="470" y="150" width="110" height="140" rx="6" fill="#2b3138" stroke="#4e5864"/>
+  <circle cx="520" cy="180" r="12" fill="#c9ced6"/><circle cx="520" cy="262" r="12" fill="#c9ced6"/>
+  <text x="130" y="372" class="lb" text-anchor="middle">Cylinder head ≈ ${T} °F</text><text x="130" y="396" class="sm" text-anchor="middle">Bayonet-type probe</text>
+  <text x="525" y="320" class="sm" text-anchor="middle">To CHT gauge</text>`; },
+ net:s=>{ if(s.cond==='open') return {R:[],V:[]}; const mv=.054*((+s.temp-70)/1.8)/1000*(s.cond==='swap'?-1:1); return {R:[],V:[['fe','cn',mv,0,2.0]]}; },
+ intro:`A thermocouple is two different metals joined at the hot end. Heat makes a small voltage, in millivolts, that depends on the temperature difference between the hot junction and the cold end. CHT systems commonly use iron and constantan.`,
+ steps:[`Dial to <b>V⎓</b>; the meter autoranges to millivolts.`,`Red on <b>Iron (+)</b>, black on <b>Constantan (−)</b>.`,`Raise the cylinder head temperature: the millivolts climb.`,`Cool it back to 70 °F, then measure the loop resistance with <b>Ω</b>.`],
+ table:[['mV at cruise CHT','Several millivolts, rising with temperature','0: open lead. Negative: leads reversed'],['Loop resistance, cold','A few ohms','OL: broken lead']],
+ watch:`On many systems the leads are part of the calibration, so don't shorten, lengthen or splice them unless the manual allows it. The values here are approximate, for practice.`,
+ ref:'FAA-H-8083-32B, Ch 6 › Cylinder Temperature Indicating Systems; Ch 10 › Cylinder Head Temperature Indicator'},
+
+{id:'res',name:'Resistor color code',grp:'Bench',def:{red:'r1a',black:'r1b',mode:'ohm'},
+ nodes:{r1a:[90,110,'R1 left lead'],r1b:[530,110,'R1 right lead'],r2a:[90,220,'R2 left lead'],r2b:[530,220,'R2 right lead'],r3a:[90,330,'R3 left lead'],r3b:[530,330,'R3 right lead']},
+ cond:[['ok','All in tolerance'],['r1','R1 out of tolerance'],['r2','R2 out of tolerance'],['r3','R3 out of tolerance']],
+ draw:()=>`${card}${[[110,'R1',[2,2,1,'g']],[220,'R2',[4,7,2,'g']],[330,'R3',[1,0,4,'g']]].map(([y,n,b])=>resistor(90,530,y,b)+`<text x="310" y="${y-28}" text-anchor="middle" class="dk">${n}</text>`).join('')}`,
+ net:s=>({R:[['r1a','r1b',s.cond==='r1'?251:218.6],['r2a','r2b',s.cond==='r2'?5310:4662],['r3a','r3b',s.cond==='r3'?88400:99100]],V:[]}),
+ intro:`Read each resistor's color code, then check it with the ohmmeter. The first two bands are digits, the third is the multiplier (number of zeros) and the fourth is the tolerance: gold is ±5%, silver ±10%.`,
+ steps:[`Decode the bands on R1, R2 and R3.`,`<b>Ω</b> across each resistor's two leads.`,`Check that each reading falls inside its tolerance band.`,`Don't hold both leads in your fingers: your body's resistance ends up in parallel, which matters most on high values.`],
+ table:[['R1: red, red, brown, gold','220 Ω ±5% (209 to 231 Ω)','Outside that range'],['R2: yellow, violet, red, gold','4.7 kΩ ±5% (4.47 to 4.94 kΩ)','Outside that range'],['R3: brown, black, yellow, gold','100 kΩ ±5% (95 to 105 kΩ)','Outside that range']],
+ cc:true,
+ watch:`A resistor that has overheated may read far off its value, or open. Look for discoloration on the body.`,
+ ref:'FAA-H-8083-30B, Ch 12 › Color Code; Color Band Decoding; Ohm\'s Law (Resistance)'},
+
+{id:'sw',name:'Toggle switch (SPDT)',grp:'Bench',def:{red:'c',black:'t1',mode:'cont'},
+ nodes:{t1:[452,183,'Terminal 1',40,6],c:[452,223,'Common',40,6],t2:[452,263,'Terminal 2',40,6]},
+ ctrls:[['pos','Lever',[['up','Up'],['down','Down']]]],
+ cond:[['ok','Good'],['burned','Burned contacts'],['broken','Broken inside']],
+ draw:s=>{ const up=s.pos==='up'; return `<rect x="190" y="60" width="16" height="320" fill="#6f7b88"/><text x="198" y="400" class="sm" text-anchor="middle">Panel</text>
+  <rect x="206" y="150" width="176" height="146" rx="8" fill="#2c3238" stroke="#4e5864"/>
+  ${[176,216,256].map(y=>`<rect x="380" y="${y}" width="80" height="14" rx="3" fill="#c9a54a"/>`).join('')}
+  <rect x="150" y="205" width="40" height="30" rx="3" fill="#c9ced6"/>
+  <line x1="168" y1="220" x2="${up?84:84}" y2="${up?136:304}" stroke="#d9dde2" stroke-width="12" stroke-linecap="round"/><circle cx="84" cy="${up?136:304}" r="11" fill="#eef1f4"/>
+  <text x="84" y="${up?112:340}" class="lb" text-anchor="middle">${up?'Lever up':'Lever down'}</text>`; },
+ net:s=>{ if(s.cond==='broken') return {R:[],V:[]}; const t=s.pos==='up'?'t2':'t1'; return {R:[['c',t,s.cond==='burned'?4.5:.02]],V:[]}; },
+ intro:`A single-pole, double-throw switch connects its common terminal to one of two outer terminals. Use the meter to find out which, rather than assuming.`,
+ steps:[`Power off, with the switch out of the circuit.`,`<b>Continuity</b>, one probe on <b>Common</b>.`,`Other probe on Terminal 1, then Terminal 2, with the lever up and then down.`,`Note which terminal is connected in each position. On many toggle switches it's the terminal on the opposite side from the lever.`],
+ table:[['Common to the selected terminal','Beeps, near 0 Ω','Several ohms: burned contacts. OL: broken'],['Common to the other terminal','OL','A reading: contacts welded or shorted']],
+ watch:`Contact resistance that looks fine on the meter can still heat up under load. Replace switches with burned or pitted contacts.`,
+ ref:'FAA-H-8083-30B, Ch 12 › Continuity Checks'},
+
+{id:'ckt',name:'Series-parallel circuit',grp:'Bench',def:{red:'B',black:'C',mode:'dcv'},
+ nodes:{A:[90,122,'A',-24,6],B:[292,80,'B',0,-20],C:[500,102,'C',22,6],D:[300,360,'D',0,30]},
+ ctrls:[['sw','S1',[['closed','Closed'],['open','Open']]],['bat','Battery',[['in','Connected'],['out','Removed']]]],
+ cond:[['ok','All normal'],['r3open','R3 open'],['r1short','R1 shorted']],
+ draw:s=>{ const cl=s.sw==='closed', inb=s.bat==='in'; return `${card}
+  <path d="M90 170 V80 H190 M262 80 H320 M440 80 H500 V120 M440 120 H560 M440 300 H560 M500 300 V360 H90 V${inb?300:318}" stroke="#3a3f45" stroke-width="5" fill="none"/>
+  <rect x="50" y="170" width="80" height="130" rx="8" fill="${inb?'#2b2f35':'none'}" stroke="#2b2f35" stroke-width="3" ${inb?'':'stroke-dasharray="6 5"'}/><text x="90" y="${inb?242:250}" text-anchor="middle" font-size="18" font-weight="700" fill="${inb?'#f1f3f5':'#6a6f76'}">9 V</text>
+  ${inb?'':'<text x="90" y="272" text-anchor="middle" class="dk2">Removed</text>'}
+  <circle cx="190" cy="80" r="7" fill="#3a3f45"/><circle cx="262" cy="80" r="7" fill="#3a3f45"/><line x1="190" y1="80" x2="${cl?262:250}" y2="${cl?80:44}" stroke="#3a3f45" stroke-width="5" stroke-linecap="round"/>
+  <text x="226" y="${cl?62:28}" text-anchor="middle" class="dk">S1</text>
+  ${resistor(320,440,80,[1,0,2,'g'])}${resistor(120,300,440,[2,2,2,'g'],1)}${resistor(120,300,560,[2,2,2,'g'],1)}
+  <text x="380" y="132" text-anchor="middle" class="dk">R1  1 kΩ</text><text x="392" y="214" text-anchor="middle" class="dk">R2</text><text x="512" y="214" text-anchor="middle" class="dk">R3</text>
+  <text x="500" y="336" text-anchor="middle" class="dk2">R2 and R3: 2.2 kΩ each</text>
+  <circle cx="500" cy="300" r="5" fill="#3a3f45"/><circle cx="500" cy="120" r="5" fill="#3a3f45"/>`; },
+ net:s=>{ const R=[['B','C',s.cond==='r1short'?.05:1000],['C','D',2200]], V=[]; if(s.cond!=='r3open') R.push(['C','D',2200]);
+  if(s.sw==='closed') R.push(['A','B',.02]); if(s.bat==='in') V.push(['A','D',9.2,0,.4]); return {R,V}; },
+ intro:`A 9-volt battery, switch S1, and R1 (1 kΩ) in series with R2 and R3 (2.2 kΩ each) in parallel. Use it to see Ohm's law and Kirchhoff's voltage law with real numbers.`,
+ steps:[`Battery connected, S1 closed, dial to <b>V⎓</b>.`,`Measure A to D (the source), B to C (across R1) and C to D (across the parallel pair). The two drops add up to the source voltage.`,`Open S1 and measure across it, A to B: the full battery voltage appears across the open switch.`,`Remove the battery, close S1, switch to <b>Ω</b>, and measure B to D (the total) and C to D (the parallel pair).`],
+ table:[['A to D, S1 closed','About 9.2 V',''],['B to C (R1)','About 4.4 V','About 0 V: R1 shorted'],['C to D (R2 and R3)','About 4.8 V','About 6.3 V: one parallel resistor open'],['B to D, battery removed','About 2.1 kΩ','About 3.2 kΩ: R3 open. About 1.1 kΩ: R1 shorted'],['C to D, battery removed','About 1.1 kΩ','About 2.2 kΩ: R3 open']],
+ watch:`Measure resistance with the battery removed. With power on, an ohmmeter reads nonsense and can be damaged.`,
+ ref:'FAA-H-8083-30B, Ch 12 › Series-Parallel DC Circuits; Voltage Drops & Further Application of Ohm\'s Law; Basic Circuit Analysis & Troubleshooting'}
+];
+const OB=Object.fromEntries(OBJ.map(o=>[o.id,o]));
+
+/* ---- state ---- */
+let cur=OBJ[0], st={}, mode='dcv', relOn=false, relVal=0, soundOn=true, mystery=null, score=[0,0], layout='land';
+const probes={red:{x:0,y:0,node:null},black:{x:0,y:0,node:null}};
+const LAY={land:{vb:[1000,620],meter:[18,80],obj:[360,70],park:{red:[700,520],black:[640,520]},lab:15},port:{vb:[640,1010],meter:[170,500],obj:[10,16],park:{red:[540,820],black:[110,820]},lab:21}};
+const U={red:[.3,1],black:[-.3,1]}; Object.values(U).forEach(u=>{ const l=Math.hypot(u[0],u[1]); u[0]/=l; u[1]/=l; });
+
+/* ---- circuit solver: nodal analysis with Norton sources ---- */
+function solve(net,kind,a,b){
+  const ix=new Map(), id=n=>{ if(!ix.has(n)) ix.set(n,ix.size); return ix.get(n); };
+  net.R.forEach(([p,q])=>{id(p);id(q);}); net.V.forEach(([p,q])=>{id(p);id(q);}); id(a); id(b);
+  const n=ix.size, G=[...Array(n)].map(()=>new Float64Array(n+1));
+  const g2=(i,j,g)=>{ G[i][i]+=g; G[j][j]+=g; G[i][j]-=g; G[j][i]-=g; };
+  for(let i=0;i<n;i++) G[i][i]+=1e-9;
+  net.R.forEach(([p,q,r])=>g2(id(p),id(q),1/Math.max(r,1e-6)));
+  net.V.forEach(([p,q,v,ac,ri=.01])=>{ const g=1/ri; g2(id(p),id(q),g); const on=kind==='dc'?!ac:kind==='ac'?!!ac:false; if(on){ G[id(p)][n]+=v*g; G[id(q)][n]-=v*g; } });
+  G[id(b)][id(b)]+=1; if(kind==='ohm'){ G[id(a)][n]+=1e-3; G[id(b)][n]-=1e-3; } else g2(id(a),id(b),1e-7);
+  for(let c=0;c<n;c++){ let p=c; for(let r=c+1;r<n;r++) if(Math.abs(G[r][c])>Math.abs(G[p][c])) p=r; const t=G[c]; G[c]=G[p]; G[p]=t; const d=G[c][c];
+    for(let r=0;r<n;r++){ if(r===c) continue; const f=G[r][c]/d; if(f) for(let k=c;k<=n;k++) G[r][k]-=f*G[c][k]; } }
+  const v=i=>G[i][n]/G[i][i], dv=v(id(a))-v(id(b)); return kind==='ohm'?dv/1e-3:dv;
+}
+function live(net,a,b){ const par=new Map(), f=x=>{ while(par.has(x)&&par.get(x)!==x) x=par.get(x); return x; }, u=(x,y)=>{ const fx=f(x), fy=f(y); if(fx!==fy) par.set(fx,fy); };
+  net.R.forEach(([p,q])=>u(p,q)); net.V.forEach(([p,q])=>u(p,q)); return net.V.some(([p,,v])=>Math.abs(v)>1e-7&&(f(p)===f(a)||f(p)===f(b))); }
+
+/* ---- reading ---- */
+const LEAD=.2;
+function fmtV(v){ const a=Math.abs(v); if(a<5e-5) return ['0.00','V']; if(a<.6) return [(v*1000).toFixed(1),'mV']; if(a<6) return [v.toFixed(3),'V']; if(a<60) return [v.toFixed(2),'V']; return [v.toFixed(1),'V']; }
+function fmtR(r){ if(r<0) r=0; if(r>40e6) return ['OL','MΩ']; if(r<600) return [r.toFixed(1),'Ω']; if(r<6e3) return [(r/1e3).toFixed(3),'kΩ']; if(r<6e4) return [(r/1e3).toFixed(2),'kΩ']; if(r<6e5) return [(r/1e3).toFixed(1),'kΩ']; if(r<6e6) return [(r/1e6).toFixed(3),'MΩ']; return [(r/1e6).toFixed(2),'MΩ']; }
+const nm=n=>cur.nodes[n][2];
+function measure(){
+  const R=probes.red, B=probes.black, touch=Math.hypot(R.x-B.x,R.y-B.y)<16, net=cur.net(st);
+  const both=R.node&&B.node, same=(both&&R.node===B.node)||(!both&&touch);
+  const out={txt:'',unit:'',beep:false,warn:false,msg:''};
+  if(mode==='off'){ out.msg='The meter is off. Turn the dial to pick a function.'; return out; }
+  if(mode==='amp'){ out.txt='----'; out.unit='A'; out.warn=true; out.msg='Current is measured with the meter <b>in series</b>: open the circuit and move the red lead to the A jack. Never put the meter on amps across a voltage source. This lab practices voltage, resistance and continuity, so current isn\'t simulated.'; return out; }
+  const where=both?` between <b>${nm(R.node)}</b> (red) and <b>${nm(B.node)}</b> (black)`:'';
+  if(mode==='dcv'||mode==='acv'){
+    if(same){ [out.txt,out.unit]=['0.00','V']; out.msg='Both probes are on the same point, so there\'s no difference in voltage: 0 V.'; return out; }
+    if(!both){ [out.txt,out.unit]=['0.00','V']; out.msg='Put both probe tips on test points (the yellow rings). Drag them, or use the probe menus below.'; return out; }
+    const dc=solve(net,'dc',R.node,B.node), ac=Math.abs(solve(net,'ac',R.node,B.node)), v=mode==='dcv'?dc:ac;
+    [out.txt,out.unit]=fmtV(v);
+    if(mode==='dcv'&&Math.abs(dc)<.05&&ac>1) out.msg=`Near 0 on V⎓, but this is an AC source. Switch to <b>V~</b>.`;
+    else if(mode==='acv'&&ac<.05&&Math.abs(dc)>1) out.msg=`Near 0 on V~ across a DC source. Switch to <b>V⎓</b>.`;
+    else if(v<-1e-4) out.msg=`The minus sign means the leads are reversed: the black probe is on the more positive point. Readings are still correct, just negative.`;
+    else out.msg=`${MODE_NAME[mode]}${where}.`;
+    return out; }
+  /* ohm / cont */
+  let r;
+  if(same) r=0; else if(!both){ out.txt='OL'; out.unit=mode==='cont'?'Ω':'MΩ'; out.msg='OL: the probes aren\'t touching a complete path. Put both tips on test points.'; return out; }
+  else { if(live(net,R.node,B.node)){ out.txt='----'; out.unit='Ω'; out.warn=true; out.msg='This circuit has <b>power on it</b>. Measure resistance and continuity with the power off, or the reading is meaningless and you can damage the meter.'; return out; } r=solve(net,'ohm',R.node,B.node); }
+  if(r<40e6) r+=LEAD; if(relOn&&r<40e6) r=Math.max(0,r-relVal);
+  if(mode==='cont'){ if(r>600){ out.txt='OL'; out.unit='Ω'; out.msg=`No beep, OL${where}: an open circuit.`; return out; }
+    [out.txt,out.unit]=fmtR(r); out.beep=r<30; out.msg=out.beep?`Beep: continuity${where}. There's a low-resistance path (under about 30 Ω on this meter).`:`No beep: there's a path${where}, but it's more than about 30 Ω.`; return out; }
+  [out.txt,out.unit]=fmtR(r);
+  out.msg=out.txt==='OL'?`OL${where}: no complete path (open), or more resistance than the meter can measure.`:same?`Probe tips together: this is your test lead resistance. Press <b>REL</b> to zero it out of later readings.`:`Resistance${where}.${!relOn&&r<2?' Includes about 0.2 Ω of test lead resistance; touch the tips together and press <b>REL</b> to zero it.':''}`;
+  return out;
+}
+
+/* ---- audio ---- */
+let actx=null, osc=null;
+function beep(on){ if(on&&soundOn){ try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); if(!osc){ osc=actx.createOscillator(); const g=actx.createGain(); g.gain.value=.04; osc.frequency.value=2300; osc.connect(g).connect(actx.destination); osc.start(); } }catch(e){} }
+  else if(osc){ try{ osc.stop(); }catch(e){} osc=null; } }
+
+/* ---- svg ---- */
+const svg=$('#bench');
+function meterSVG(){ const dial=MODES.map(([k,t,a])=>{ const r=a*Math.PI/180, x=150+98*Math.sin(r), y=292-98*Math.cos(r); return `<g class="dpos" data-mode="${k}" tabindex="0" role="button" aria-label="${MODE_NAME[k]}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="24" fill="transparent"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="19" font-weight="700" fill="#e9ecef" data-lab="${k}">${t}</text></g>`; }).join('');
+  return `<rect width="300" height="440" rx="34" fill="#f2c230" stroke="#c99a12" stroke-width="3"/><rect x="16" y="16" width="268" height="408" rx="22" fill="#2a2f35"/>
+  <rect x="32" y="32" width="236" height="114" rx="8" fill="#b7c3a8" stroke="#1c2126" stroke-width="3"/>
+  <text id="lcdT" x="256" y="112" text-anchor="end" font-family="'Share Tech Mono',ui-monospace,monospace" font-size="58" fill="#1b2016"></text>
+  <text id="lcdU" x="256" y="138" text-anchor="end" font-size="17" font-weight="700" fill="#1b2016"></text>
+  <text id="lcdM" x="44" y="58" font-size="15" font-weight="700" fill="#1b2016"></text>
+  <text id="lcdA" x="44" y="138" font-size="13" font-weight="700" fill="#1b2016"></text>
+  <text id="lcdB" x="132" y="58" font-size="15" font-weight="700" fill="#1b2016"></text>
+  <g id="relBtn" style="cursor:pointer" role="button" aria-label="REL"><rect x="32" y="160" width="72" height="30" rx="6" fill="#3b434c"/><text x="68" y="181" text-anchor="middle" font-size="14" font-weight="700" fill="#e9ecef">REL</text></g>
+  <circle cx="150" cy="292" r="58" fill="#1a1e23" stroke="#4a535d" stroke-width="3"/><g id="knob"><rect x="140" y="236" width="20" height="112" rx="10" fill="#3c454f"/><rect x="146" y="240" width="8" height="34" rx="4" fill="#f2c230"/></g>
+  ${dial}
+  ${[[66,'A','#d62f2f'],[150,'COM','#16191c'],[234,'VΩ','#d62f2f']].map(([x,t,c])=>`<text x="${x}" y="384" text-anchor="middle" font-size="13" font-weight="700" fill="#c9d0d6">${t}</text><circle cx="${x}" cy="404" r="15" fill="#0d0f11" stroke="${c==='#16191c'?'#5c6670':c}" stroke-width="4"/>`).join('')}`; }
+function build(){
+  const L=LAY[layout], [W,H]=L.vb; svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let grid=''; for(let x=40;x<W;x+=40) grid+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`; for(let y=40;y<H;y+=40) grid+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+  svg.innerHTML=`<style>.lb{font:600 ${layout==='port'?20:16}px Geist,system-ui,sans-serif;fill:#e3e9ee}.sm{font:500 ${layout==='port'?17:14}px Geist,system-ui,sans-serif;fill:#b9c6d0}.dk{font:700 ${layout==='port'?20:17}px Geist,system-ui,sans-serif;fill:#2a2d31}.dk2{font:500 ${layout==='port'?17:14}px Geist,system-ui,sans-serif;fill:#5a5f66}.nl{font:700 ${L.lab}px Geist,system-ui,sans-serif;fill:#ffe08a;paint-order:stroke;stroke:#22313b;stroke-width:5px}</style>
+  <rect width="${W}" height="${H}" fill="#22313b"/><g stroke="#2b3d49" stroke-width="1">${grid}</g>
+  <g id="obj" transform="translate(${L.obj})"></g>
+  <g id="meter" transform="translate(${L.meter})">${meterSVG()}</g>
+  <path id="leadB" fill="none" stroke="#0b0d0f" stroke-width="6" stroke-linecap="round"/><path id="leadR" fill="none" stroke="#c62828" stroke-width="6" stroke-linecap="round"/>
+  ${['black','red'].map(p=>`<g id="pr_${p}" data-probe="${p}" style="cursor:grab"><line class="hit" stroke="transparent" stroke-width="40" stroke-linecap="round"/><line class="body" stroke="${p==='red'?'#d62f2f':'#16191c'}" stroke-width="16" stroke-linecap="round"/><line class="guard" stroke="${p==='red'?'#b02020':'#2b3036'}" stroke-width="7" stroke-linecap="round"/><line class="tipl" stroke="#dfe3e8" stroke-width="4" stroke-linecap="round"/><circle class="tipc" r="5" fill="#fff" stroke="${p==='red'?'#d62f2f':'#16191c'}" stroke-width="2"/></g>`).join('')}`;
+  svg.querySelectorAll('.dpos').forEach(g=>{ g.addEventListener('click',()=>setMode(g.dataset.mode)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); setMode(g.dataset.mode); } }); });
+  $('#relBtn').addEventListener('click',toggleRel);
+  drawObj(); placeProbes(); }
+function drawObj(){ const L=LAY[layout], g=$('#obj');
+  g.innerHTML=cur.draw(st,!!mystery)+Object.entries(cur.nodes).map(([k,[x,y,t,lx,ly]])=>`<g class="node" data-node="${k}"><circle cx="${x}" cy="${y}" r="13" fill="#ffd166" fill-opacity=".18" stroke="#ffd166" stroke-width="3"/>${lx!=null?`<text x="${x+lx}" y="${y+ly}" text-anchor="middle" class="nl">${t}</text>`:''}</g>`).join(''); }
+const nodeXY=k=>{ const [x,y]=cur.nodes[k], o=LAY[layout].obj; return [x+o[0],y+o[1]]; };
+function placeProbes(){ ['red','black'].forEach(p=>{ const P=probes[p]; if(P.node&&cur.nodes[P.node]) [P.x,P.y]=nodeXY(P.node); else { P.node=null; [P.x,P.y]=LAY[layout].park[p]; } }); render(); }
+function drawProbe(p){ const P=probes[p], u=U[p], g=$('#pr_'+p), at=k=>[P.x+u[0]*k,P.y+u[1]*k];
+  const set=(c,a,b)=>{ const e=g.querySelector(c); e.setAttribute('x1',a[0]); e.setAttribute('y1',a[1]); e.setAttribute('x2',b[0]); e.setAttribute('y2',b[1]); };
+  set('.tipl',[P.x,P.y],at(20)); set('.body',at(28),at(100)); set('.hit',[P.x,P.y],at(100));
+  const gm=at(26), n=[-u[1],u[0]]; set('.guard',[gm[0]-n[0]*14,gm[1]-n[1]*14],[gm[0]+n[0]*14,gm[1]+n[1]*14]);
+  const c=g.querySelector('.tipc'); c.setAttribute('cx',P.x); c.setAttribute('cy',P.y);
+  const L=LAY[layout], jx=L.meter[0]+(p==='red'?234:150), jy=L.meter[1]+404, e=at(100);
+  $(p==='red'?'#leadR':'#leadB').setAttribute('d',`M${jx} ${jy} C ${jx} ${jy+110} ${e[0]} ${e[1]+130} ${e[0]} ${e[1]}`); }
+function render(){
+  drawProbe('black'); drawProbe('red');
+  svg.querySelectorAll('.node').forEach(n=>{ const on=n.dataset.node===probes.red.node||n.dataset.node===probes.black.node; n.firstChild.setAttribute('fill-opacity',on?.45:.18); });
+  const m=measure();
+  $('#lcdT').textContent=m.txt; $('#lcdU').textContent=m.unit; $('#lcdM').textContent=mode==='off'?'':{acv:'AC',dcv:'DC',ohm:'Ω',cont:'·)))',amp:'DC A'}[mode];
+  $('#lcdA').textContent=mode==='off'?'':'AUTO'+(relOn?'  REL Δ':''); $('#lcdB').textContent=m.beep?'·))) BEEP':'';
+  $('#knob').setAttribute('transform',`rotate(${MODES.find(x=>x[0]===mode)[2]} 150 292)`);
+  svg.querySelectorAll('[data-lab]').forEach(t=>t.setAttribute('fill',t.dataset.lab===mode?'#f2c230':'#e9ecef'));
+  $('#crd').textContent=m.txt?`${m.txt} ${m.unit}`:'—'; $('#cmsg').innerHTML=m.msg; $('#coach').classList.toggle('warn',m.warn);
+  beep(m.beep&&mode==='cont');
+  $('#selR').value=probes.red.node||''; $('#selB').value=probes.black.node||'';
+}
+
+/* ---- dragging ---- */
+let drag=null;
+const toSvg=e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+function nearest(x,y,rad){ let best=null, bd=rad; Object.keys(cur.nodes).forEach(k=>{ const [nx,ny]=nodeXY(k), d=Math.hypot(nx-x,ny-y); if(d<bd){ bd=d; best=k; } }); return best; }
+svg.addEventListener('pointerdown',e=>{ const g=e.target.closest('[data-probe]'); if(!g) return; e.preventDefault(); const p=g.dataset.probe, q=toSvg(e);
+  drag={p,dx:probes[p].x-q.x,dy:probes[p].y-q.y,id:e.pointerId}; svg.setPointerCapture(e.pointerId); g.style.cursor='grabbing'; svg.appendChild(g);
+  if(soundOn&&!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(err){} } });
+svg.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; const q=toSvg(e), [W,H]=LAY[layout].vb, P=probes[drag.p];
+  P.x=Math.max(8,Math.min(W-8,q.x+drag.dx)); P.y=Math.max(8,Math.min(H-8,q.y+drag.dy)); P.node=nearest(P.x,P.y,18); render(); });
+const endDrag=e=>{ if(!drag||e.pointerId!==drag.id) return; const P=probes[drag.p], k=nearest(P.x,P.y,44); if(k){ P.node=k; [P.x,P.y]=nodeXY(k); } $('#pr_'+drag.p).style.cursor='grab'; drag=null; render(); };
+svg.addEventListener('pointerup',endDrag); svg.addEventListener('pointercancel',endDrag);
+
+/* ---- controls ---- */
+const modesEl=$('#modes');
+MODES.forEach(([k,t])=>{ const b=document.createElement('button'); b.textContent=t; b.dataset.m=k; b.setAttribute('aria-label',MODE_NAME[k]); b.onclick=()=>setMode(k); modesEl.appendChild(b); });
+function setMode(k){ if(k!==mode){ relOn=false; relVal=0; } mode=k; modesEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===mode))); $('#rel').setAttribute('aria-pressed',String(relOn)); render(); }
+function toggleRel(){ if(mode!=='ohm'&&mode!=='cont') return; if(relOn){ relOn=false; relVal=0; } else { relOn=false; const m=measure(); const v=parseFloat(m.txt); relVal=isNaN(v)?0:v*({Ω:1,kΩ:1e3,MΩ:1e6}[m.unit]||1); relOn=true; } $('#rel').setAttribute('aria-pressed',String(relOn)); render(); }
+$('#rel').onclick=toggleRel;
+$('#snd').onclick=()=>{ soundOn=!soundOn; $('#snd').setAttribute('aria-pressed',String(soundOn)); if(!soundOn) beep(false); render(); };
+['selR','selB'].forEach(s=>$('#'+s).addEventListener('change',e=>{ const p=s==='selR'?'red':'black', v=e.target.value; probes[p].node=v||null; placeProbes(); }));
+
+function ctrlsHTML(){
+  const segs=(cur.ctrls||[]).map(([k,t,opts])=>`<div class="seg"><span>${t}</span>${opts.map(([v,l])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${st[k]===v}">${l}</button>`).join('')}</div>`).join('');
+  const cond=mystery?`<div class="seg"><span>Your diagnosis</span>${cur.cond.map(([v,l])=>`<button data-diag="${v}">${l}</button>`).join('')}</div>${mystery.done?`<div class="verdict ${mystery.ok?'ok':'no'}">${mystery.ok?'Correct.':'Not this time.'} It was: ${cur.cond.find(c=>c[0]===st.cond)[1]}.</div>`:''}`
+    :`<div class="seg"><span>Condition</span>${cur.cond.map(([v,l])=>`<button data-k="cond" data-v="${v}" aria-pressed="${st.cond===v}">${l}</button>`).join('')}</div>`;
+  return segs+cond+`<div class="seg">${mystery?`<button class="mys" data-act="next">New mystery</button><button data-act="exit">Exit mystery</button>`:`<button class="mys" data-act="mys">Mystery fault</button>`}<button data-act="reset">Reset probes</button>${score[1]?`<span>Score ${score[0]} of ${score[1]}</span>`:''}</div>`;
+}
+$('#ctrls').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.k){ if(b.dataset.k==='cond'&&mystery) return; st[b.dataset.k]=b.dataset.v; refreshObj(); return; }
+  if(b.dataset.diag&&mystery&&!mystery.done){ mystery.done=true; mystery.ok=b.dataset.diag===st.cond; score[1]++; if(mystery.ok) score[0]++; refreshObj(); return; }
+  const a=b.dataset.act;
+  if(a==='mys'||a==='next'){ mystery={done:false}; st.cond=cur.cond[Math.floor(Math.random()*cur.cond.length)][0]; refreshObj(); }
+  if(a==='exit'){ mystery=null; refreshObj(); }
+  if(a==='reset'){ probes.red.node=null; probes.black.node=null; placeProbes(); } });
+function refreshObj(){ $('#ctrls').innerHTML=ctrlsHTML(); drawObj(); render(); }
+
+function fillSelects(){ const o='<option value="">Not on a test point</option>'+Object.entries(cur.nodes).map(([k,v])=>`<option value="${k}">${v[2]}</option>`).join(''); $('#selR').innerHTML=o; $('#selB').innerHTML=o; }
+function setObj(id,keepHash){ cur=OB[id]||OBJ[0]; mystery=null; st={cond:cur.cond[0][0]}; (cur.ctrls||[]).forEach(([k,,opts])=>st[k]=opts[0][0]);
+  probes.red.node=cur.def.red; probes.black.node=cur.def.black;
+  $('#picker').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.o===cur.id)));
+  fillSelects(); $('#ctrls').innerHTML=ctrlsHTML(); drawObj(); renderPanel(); placeProbes(); setMode(cur.def.mode);
+  if(!keepHash){ try{ history.replaceState(null,'','#'+cur.id); }catch(e){} } }
+
+/* ---- picker ---- */
+$('#picker').innerHTML=['Aircraft','Bench'].map(g=>`<span class="gl">${g}</span>`+OBJ.filter(o=>o.grp===g).map(o=>`<button data-o="${o.id}" aria-pressed="false">${o.name}</button>`).join('')).join('');
+$('#picker').addEventListener('click',e=>{ const b=e.target.closest('[data-o]'); if(b) setObj(b.dataset.o); });
+
+/* ---- lesson panel ---- */
+const BASICS=[
+ ['Measuring voltage',`<ul><li>Dial to <b>V⎓</b> for DC or <b>V~</b> for AC. The circuit must be powered.</li><li>Put the probes <b>across</b> (in parallel with) the part, or between a point and ground. Red goes on the more positive point. If you reverse them you just get a minus sign.</li><li>A digital meter barely loads the circuit (an input resistance of about 10 MΩ), so it reads the true voltage.</li><li>Troubleshooting rule: across a closed switch, breaker or good wire you read about 0 V. Across an <b>open</b> one you read the full source voltage.</li></ul>`],
+ ['Measuring resistance',`<ul><li>Dial to <b>Ω</b>. <b>Power off</b>, and ideally disconnect one end of the part. Otherwise you also measure whatever is in parallel with it.</li><li>The meter sends a small known current and measures the voltage it takes (Ohm's law: R = E ÷ I).</li><li>Touch the tips together first: the few tenths of an ohm you see is the test leads. <b>REL</b> zeroes it out.</li><li>Don't hold both probe tips with your fingers on high-value parts.</li></ul>`],
+ ['Checking continuity',`<ul><li>Dial to <b>·)))</b>. Power off.</li><li>It's a fast yes/no version of resistance: the meter beeps when the path is under a low threshold (about 30 Ω on many meters), so you can keep your eyes on the probes.</li><li><b>OL</b> (over limit) means open: no complete path.</li></ul>`],
+ ['Reading the display',`<ul><li><b>Autorange</b> picks the unit for you: mV, V, Ω, kΩ, MΩ. Read the unit every time; 4.66 kΩ is 4,660 Ω.</li><li><b>OL</b> means the value is beyond the range, which for resistance means open.</li><li><b>----</b> here means the measurement isn't valid (power on during a resistance check, or the current function).</li><li><b>Current (A)</b> needs the meter in series, with the red lead in the A jack. Never put the meter on amps across a voltage source.</li></ul>`]];
+const CC=[['Black',0],['Brown',1],['Red',2],['Orange',3],['Yellow',4],['Green',5],['Blue',6],['Violet',7],['Gray',8],['White',9]];
+function renderPanel(){ const o=cur;
+  $('#panel').innerHTML=`<h2>${o.name}</h2><p>${o.intro}</p>
+  <h3>How to test it</h3><ol>${o.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+  ${o.cc?`<h3>Color code</h3><div class="cc">${CC.map(([n,v])=>`<span><i style="background:${BAND[v]}"></i>${v} ${n}</span>`).join('')}</div>`:''}
+  <h3>What you should read</h3><div class="scroll"><table><thead><tr><th>Test</th><th>Good</th><th>Fault</th></tr></thead><tbody>${o.table.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="callout"><b>Watch out.</b> ${o.watch}</div>
+  <p class="ref"><b>Read more:</b> ${o.ref}</p>
+  <h3>Meter basics</h3>
+  ${BASICS.map(([t,h],i)=>`<details${i===BASICS.length-1?' class="last"':''}><summary>${t}</summary><div>${h}</div></details>`).join('')}
+  <p class="ref"><b>Read more:</b> FAA-H-8083-30B, Ch 12 › Digital Multimeter; The Voltmeter; The Ohmmeter; Continuity Checks. Values in this lab are typical or example figures for practice. Use the maintenance manual's limits on the job.</p>`; }
+
+/* ---- layout ---- */
+const wrap=$('.benchwrap');
+new ResizeObserver(()=>{ const l=wrap.clientWidth<680?'port':'land'; if(l!==layout){ layout=l; build(); } }).observe(wrap);
+layout=wrap.clientWidth<680?'port':'land'; build();
+const h0=location.hash.slice(1); setObj(OB[h0]?h0:'bus',true);
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(OB[h]&&h!==cur.id) setObj(h,true); });
+}
+</script>
+</body>
+</html>

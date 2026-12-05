@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A&amp;P Study Lab</title>
+<meta name="description" content="Interactive 3D engine models and a multimeter lab for A&P students preparing for the FAA oral and practical.">
+<meta property="og:title" content="A&amp;P Study Lab">
+<meta property="og:description" content="Interactive 3D engine models and a multimeter lab for A&P students preparing for the FAA oral and practical.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool for an A&P student
+   IDEA the training-shop wall: three bench stations, each a real thing you can work on
+   PICTURE a drawing of each station (turbofan cutaway, flat-four from above, multimeter on its leads), large on its card
+   COLOUR aluminium ground, near-black ink, navy headings, safety-orange links, each drawing in its own part colours
+   TYPE Geist 650 + Geist
+   LAYOUT laptop: title band, three cards across; 720px: one card per row, picture beside text; phone: stacked */
+:root{color-scheme:light;--bg:#e4e7ea;--card:#fff;--pic:#eef0f3;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#d94500;--chip:#f1f3f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--card:#1a1d21;--pic:#23272c;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--chip:#23272c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--card:#1a1d21;--pic:#23272c;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--chip:#23272c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:clamp(28px,4vw,48px) 20px}
+h1{margin:0;font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+header p{margin:10px 0 0;max-width:62ch;color:var(--muted);font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.pic{display:block;background:var(--pic);border-bottom:1px solid var(--line)}
+.pic svg{display:block;width:100%;height:auto}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.01em;font-weight:650}
+h2 a{color:var(--head);text-decoration:none}
+h2 a:hover{color:var(--acc)}
+.body p{margin:0}
+.body ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
+.body li{margin:0 0 4px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:6px}
+.jump span{font-size:13px;font-weight:600;color:var(--muted);margin-right:2px}
+.jump a{font-size:14px;font-weight:550;color:var(--ink);text-decoration:none;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.jump a:hover{border-color:var(--acc);color:var(--acc)}
+.open{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--card);font-weight:600;text-decoration:none;align-self:flex-start}
+.open:hover{background:var(--acc);color:#fff}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
+@media (max-width:1000px){.cards{grid-template-columns:minmax(0,1fr)}.card{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr)}.pic{border-bottom:0;border-right:1px solid var(--line);display:flex;align-items:center}}
+@media (max-width:640px){.card{display:flex}.pic{border-right:0;border-bottom:1px solid var(--line)}h2{font-size:22px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header>
+  <h1>A&amp;P Study Lab</h1>
+  <p>Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, and work a meter on aircraft parts. Notes follow the FAA handbooks.</p>
+</header>
+
+<main class="cards">
+  <article class="card">
+    <a class="pic" href="turbofan.html" aria-label="Open Turbofan Explorer">
+      <svg viewBox="0 0 400 210" role="img" aria-label="Cutaway drawing of a turbofan">
+        <path d="M24 62 C24 40 50 30 100 30 H250 C284 30 304 44 318 66 H292 C282 56 264 50 240 50 H100 C70 50 52 54 44 64 Z" fill="#cfd5dc"/>
+        <path d="M24 148 C24 170 50 180 100 180 H250 C284 180 304 166 318 144 H292 C282 154 264 160 240 160 H100 C70 160 52 156 44 146 Z" fill="#cfd5dc"/>
+        <rect x="86" y="52" width="10" height="106" rx="3" fill="#8d9db0"/>
+        <path d="M54 105 Q64 82 90 80 V130 Q64 128 54 105Z" fill="#2f3743"/><path d="M62 98 Q74 92 88 104" stroke="#f4f4ef" stroke-width="4" fill="none"/>
+        <rect x="108" y="80" width="96" height="50" rx="4" fill="#3f88b5"/>
+        <g stroke="#8ec0e0" stroke-width="2"><line x1="120" y1="82" x2="120" y2="128"/><line x1="132" y1="82" x2="132" y2="128"/><line x1="144" y1="82" x2="144" y2="128"/><line x1="156" y1="84" x2="156" y2="126"/><line x1="168" y1="85" x2="168" y2="125"/><line x1="180" y1="86" x2="180" y2="124"/><line x1="192" y1="87" x2="192" y2="123"/></g>
+        <rect x="204" y="82" width="34" height="46" rx="4" fill="#e8590c"/><ellipse cx="221" cy="105" rx="10" ry="12" fill="#ffc46b"/>
+        <rect x="238" y="80" width="18" height="50" fill="#a4573a"/><rect x="256" y="76" width="36" height="58" rx="3" fill="#8b6aa0"/>
+        <path d="M292 82 L366 105 L292 128 Z" fill="#6b7280"/>
+        <line x1="90" y1="105" x2="300" y2="105" stroke="#cfa94a" stroke-width="5"/>
+        <path d="M20 100 h22 M20 92 h18 M20 116 h18" stroke="#3a7bd5" stroke-width="3" stroke-linecap="round"/>
+        <path d="M330 52 h40 M336 160 h34" stroke="#3a7bd5" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      </svg>
+    </a>
+    <div class="body">
+      <h2><a href="turbofan.html">Turbofan Explorer</a></h2>
+      <p>A dual-spool, high-bypass turbofan, cut away. Click any of 17 parts for how it works, the types the handbook covers, inspection points and oral-exam questions.</p>
+      <ul><li>Brayton cycle and gas-path pressure, temperature and velocity</li><li>Compressor stall, bypass ratio, blade attachment and creep</li><li>Hot-section inspection and the accessory gearbox</li></ul>
+      <div class="jump"><span>Jump to</span><a href="turbofan.html#combustor">Combustor</a><a href="turbofan.html#hpt">HP turbine</a><a href="turbofan.html#bearings">Bearings</a></div>
+      <a class="open" href="turbofan.html">Open Turbofan Explorer</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="pic" href="opposed.html" aria-label="Open Opposed Engine Explorer">
+      <svg viewBox="0 0 400 210" role="img" aria-label="Top view of a four-cylinder opposed engine">
+        <rect x="96" y="58" width="16" height="94" rx="4" fill="#9aa3ae"/><circle cx="104" cy="105" r="9" fill="#6b7480"/>
+        <rect x="112" y="78" width="190" height="54" rx="8" fill="#b9c0c8"/>
+        <line x1="112" y1="105" x2="302" y2="105" stroke="#8f99a6" stroke-width="2"/>
+        <g>
+          <rect x="126" y="22" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="126" y="12" width="56" height="18" rx="4" fill="#c3c9cf"/>
+          <rect x="204" y="22" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="204" y="12" width="56" height="18" rx="4" fill="#c3c9cf"/>
+          <rect x="148" y="132" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="148" y="180" width="56" height="18" rx="4" fill="#c3c9cf"/>
+          <rect x="226" y="132" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="226" y="180" width="56" height="18" rx="4" fill="#c3c9cf"/>
+          <g stroke="#7f8892" stroke-width="2"><path d="M126 38h56M126 48h56M126 58h56M126 68h56M204 38h56M204 48h56M204 58h56M204 68h56M148 142h56M148 152h56M148 162h56M148 172h56M226 142h56M226 152h56M226 162h56M226 172h56"/></g>
+          <circle cx="154" cy="50" r="18" fill="#e8590c" fill-opacity=".9"/><circle cx="176" cy="160" r="18" fill="#c7ccd2"/><circle cx="232" cy="50" r="18" fill="#c7ccd2"/><circle cx="254" cy="160" r="18" fill="#c7ccd2"/>
+        </g>
+        <g font-family="Geist,system-ui,sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle"><text x="154" y="55">1</text><text x="232" y="55" fill="#2a2d31">3</text><text x="176" y="165" fill="#2a2d31">2</text><text x="254" y="165" fill="#2a2d31">4</text></g>
+        <rect x="302" y="82" width="20" height="46" rx="3" fill="#aeb5bd"/>
+        <rect x="322" y="78" width="32" height="20" rx="6" fill="#2c3540"/><rect x="322" y="112" width="32" height="20" rx="6" fill="#2c3540"/>
+        <rect x="350" y="78" width="8" height="20" rx="3" fill="#8a2b2b"/><rect x="350" y="112" width="8" height="20" rx="3" fill="#8a2b2b"/>
+        <path d="M340 78 C 330 40 250 6 190 12 M340 132 C 330 170 270 204 210 196" stroke="#a9b2bd" stroke-width="3" fill="none"/>
+      </svg>
+    </a>
+    <div class="body">
+      <h2><a href="opposed.html">Opposed Engine Explorer</a></h2>
+      <p>A four-cylinder, air-cooled opposed engine, split open and running. Watch each cylinder go through the four strokes in firing order 1-3-2-4, then click any of 16 parts.</p>
+      <ul><li>Four-stroke cycle, valve timing and valve overlap</li><li>Magnetos, spark plugs, harness and the hot-mag hazard</li><li>Lubrication, induction, carb ice and exhaust inspection</li></ul>
+      <div class="jump"><span>Jump to</span><a href="opposed.html#valves">Valves</a><a href="opposed.html#mags">Magnetos</a><a href="opposed.html#cyls">Cylinders</a></div>
+      <a class="open" href="opposed.html">Open Opposed Engine Explorer</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="pic" href="multimeter.html" aria-label="Open Multimeter Lab">
+      <svg viewBox="0 0 400 210" role="img" aria-label="Digital multimeter with probes">
+        <rect x="0" y="0" width="400" height="210" fill="#22313b"/>
+        <g stroke="#2b3d49"><path d="M40 0V210M80 0V210M120 0V210M160 0V210M200 0V210M240 0V210M280 0V210M320 0V210M360 0V210M0 40H400M0 80H400M0 120H400M0 160H400"/></g>
+        <rect x="148" y="14" width="104" height="182" rx="16" fill="#f2c230"/><rect x="156" y="22" width="88" height="166" rx="10" fill="#2a2f35"/>
+        <rect x="163" y="30" width="74" height="40" rx="4" fill="#b7c3a8"/><text x="232" y="61" text-anchor="end" font-family="'Share Tech Mono',ui-monospace,monospace" font-size="27" fill="#1b2016">28.2</text>
+        <circle cx="200" cy="118" r="26" fill="#1a1e23" stroke="#4a535d" stroke-width="2"/><rect x="196" y="94" width="8" height="48" rx="4" fill="#3c454f" transform="rotate(-25 200 118)"/>
+        <circle cx="174" cy="172" r="7" fill="#0d0f11" stroke="#5c6670" stroke-width="3"/><circle cx="226" cy="172" r="7" fill="#0d0f11" stroke="#d62f2f" stroke-width="3"/>
+        <path d="M174 172 C 174 220 90 200 70 150" stroke="#0b0d0f" stroke-width="5" fill="none"/><path d="M226 172 C 226 220 310 200 330 150" stroke="#c62828" stroke-width="5" fill="none"/>
+        <line x1="70" y1="150" x2="58" y2="104" stroke="#16191c" stroke-width="12" stroke-linecap="round"/><line x1="58" y1="104" x2="54" y2="88" stroke="#dfe3e8" stroke-width="3"/>
+        <line x1="330" y1="150" x2="342" y2="104" stroke="#d62f2f" stroke-width="12" stroke-linecap="round"/><line x1="342" y1="104" x2="346" y2="88" stroke="#dfe3e8" stroke-width="3"/>
+        <rect x="20" y="60" width="64" height="26" rx="4" fill="#c8834a"/><circle cx="54" cy="86" r="8" fill="#ffd166" fill-opacity=".25" stroke="#ffd166" stroke-width="2"/>
+        <rect x="316" y="62" width="62" height="24" rx="4" fill="#c0392b"/><circle cx="346" cy="86" r="8" fill="#ffd166" fill-opacity=".25" stroke="#ffd166" stroke-width="2"/>
+      </svg>
+    </a>
+    <div class="body">
+      <h2><a href="multimeter.html">Multimeter Lab</a></h2>
+      <p>A digital multimeter on an avionics bench. Drag the probes onto 11 aircraft and bench parts to measure voltage, resistance and continuity, then diagnose mystery faults.</p>
+      <ul><li>Voltage across a part and to ground; reading a dead circuit</li><li>Resistance with the power off, lead zeroing and color codes</li><li>P-lead and ignition switch check, chafed wire, spark plug resistor</li></ul>
+      <div class="jump"><span>Jump to</span><a href="multimeter.html#ign">P-leads</a><a href="multimeter.html#cb">Breaker circuit</a><a href="multimeter.html#ckt">Series-parallel</a></div>
+      <a class="open" href="multimeter.html">Open Multimeter Lab</a>
+    </div>
+  </article>
+</main>
+
+<footer>Notes paraphrase FAA-H-8083-30B (General) and FAA-H-8083-32B (Powerplant) and point to their chapter and section headings. The models are generic and simplified for study. Limits and procedures on the job come from the manufacturer's manuals. This is an independent study aid, not an official FAA or school resource.</footer>
+</div>
+</body>
+</html>
