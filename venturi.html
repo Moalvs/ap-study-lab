@@ -11,7 +11,7 @@
 <title>Venturi Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday study tool: physics behind inlets, diffusers and nozzles
    IDEA the classroom venturi meter (glass duct, a row of manometer tubes) married to a supersonic test nozzle
@@ -26,10 +26,10 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
-.top{padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line)}
+.top{padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line);border-top:4px solid #1f3f73}
 .home{display:inline-block;font-size:14px;font-weight:550;color:var(--muted);text-decoration:none;margin-bottom:2px}
 .home:hover{color:var(--acc)}
-h1{margin:0;font-size:clamp(26px,2.4vw,32px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+h1{margin:0;font-family:"Bodoni Moda",Georgia,serif;font-optical-sizing:auto;font-size:clamp(28px,2.6vw,34px);line-height:1.05;letter-spacing:-.005em;font-weight:500;color:var(--head)}
 .top p{margin:4px 0 0;color:var(--muted);font-size:14px}
 button{font:inherit;font-weight:550;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;height:36px;padding:0 11px;cursor:pointer;white-space:nowrap;font-size:14px}
 button:hover{border-color:var(--muted)}
@@ -75,7 +75,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:
 #ch{display:block;width:100%;touch-action:none;cursor:ew-resize}
 #ch text{font-family:Geist,system-ui,sans-serif}
 .panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 22px 28px}
-.panel h2{margin:2px 0 8px;font-size:26px;line-height:1.1;letter-spacing:-.02em;font-weight:650;color:var(--head)}
+.panel h2{margin:2px 0 8px;font-size:26px;line-height:1.1;letter-spacing:-.005em;font-weight:500;font-family:"Bodoni Moda",Georgia,serif;font-optical-sizing:auto;color:var(--head)}
 .panel h3{margin:18px 0 8px;font-size:16px;color:var(--head)}
 .panel p{margin:0 0 10px}
 .kick{font-size:13px;font-weight:600;color:var(--acc);margin:0}

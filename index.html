@@ -8,78 +8,294 @@
 <meta property="og:title" content="A&amp;P Study Lab">
 <meta property="og:description" content="Interactive 3D engine models, a venturi and nozzle flow lab, and a multimeter lab for A&P students preparing for the FAA oral and practical.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#1f3f73">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday study tool for an A&P student
-   IDEA the training-shop wall: three bench stations, each a real thing you can work on
-   PICTURE a drawing of each station (turbofan cutaway, flat-four from above, multimeter on its leads), large on its card
-   COLOUR aluminium ground, near-black ink, navy headings, safety-orange links, each drawing in its own part colours
-   TYPE Geist 650 + Geist
-   LAYOUT laptop: title band, three cards across; 720px: one card per row, picture beside text; phone: stacked */
-:root{color-scheme:light;--bg:#e4e7ea;--card:#fff;--pic:#eef0f3;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#d94500;--chip:#f1f3f5}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--card:#1a1d21;--pic:#23272c;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--chip:#23272c}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--card:#1a1d21;--pic:#23272c;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--chip:#23272c}
+   IDEA the drawing sheet: the home page is laid out like an aircraft drawing, with zone borders,
+        a half-section turbofan, one plate per tool and a title block at the foot
+   PICTURE white linework on blueprint blue that draws itself once; ink plates on vellum, hand-tinted with watercolor washes
+   COLOUR aluminium ground, blueprint blue sheet, navy ink, safety orange only for fire
+   TYPE Bodoni Moda (titles, drawing notes) + Geist (text and controls)
+   LAYOUT one axis of symmetry: centered title, centered drawing, 2x2 plates; phone: stacked */
+:root{color-scheme:light;
+  --bg:#e4e7ea;--paper:#f9fafb;--fig:#f2f4f6;--ink:#111418;--muted:#4e5661;--line:#cdd3da;--head:#15264a;--acc:#d94500;--chip:#eef1f4;
+  --bp:#1f3f73;--bp-ink:#eef3fb;--bp-2:#a9bfdf;--bp-3:#6d8cbd;--bp-text:#c9d7ec;
+  --d1:#1d2939;--d2:#6b7686;--dh:#a2abb7;
+  --wb:#4d86c9;--wa:#f2b62f;--wr:#d93a2b;--wo:#e8590c;--wv:#7d3cc7;--wy:#e8b800;--wgo:#b8912a;--wgr:#8fa58a;--wt:#d9b98a;--wg2:#8b98a8;
+  --wash:.3;--wash-s:.62;--blend:multiply}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --bg:#111315;--paper:#1a1d21;--fig:#16191c;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--chip:#23272c;
+  --bp:#15305a;--bp-ink:#e6eefa;--bp-2:#9fb6d9;--bp-3:#56739f;--bp-text:#bfcde4;
+  --d1:#d5dde8;--d2:#8b97a8;--dh:#535e6c;--wash:.34;--wash-s:.7;--blend:normal}}
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#111315;--paper:#1a1d21;--fig:#16191c;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--chip:#23272c;
+  --bp:#15305a;--bp-ink:#e6eefa;--bp-2:#9fb6d9;--bp-3:#56739f;--bp-text:#bfcde4;
+  --d1:#d5dde8;--d2:#8b97a8;--dh:#535e6c;--wash:.34;--wash-s:.7;--blend:normal}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{padding-block:clamp(28px,4vw,48px) 20px}
-h1{margin:0;font-size:clamp(34px,4.4vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:650;color:var(--head)}
-header p{margin:10px 0 0;max-width:62ch;color:var(--muted);font-size:17px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.pic{display:block;background:var(--pic);border-bottom:1px solid var(--line)}
-.pic svg{display:block;width:100%;height:auto}
-.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
-h2{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.01em;font-weight:650}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+
+/* ---- the drawing sheet ---- */
+.sheet{position:relative;background:var(--bp);color:var(--bp-ink);border-radius:3px;padding:18px;text-align:center;isolation:isolate}
+.sheet::before{content:"";position:absolute;inset:18px;border:1px solid var(--bp-3);pointer-events:none}
+.sheet::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:3px;
+  background:radial-gradient(120% 90% at 50% 40%,rgba(255,255,255,.07),transparent 60%),
+  linear-gradient(var(--bp-3) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--bp-3) 1px,transparent 1px) 0 0/24px 24px;opacity:.15}
+.zones{position:absolute;display:flex;color:var(--bp-3);font:500 11px/1 Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.zones span{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.zones.h{left:18px;right:18px;height:18px;flex-direction:row-reverse}
+.zones.h.t{top:0}.zones.h.b{bottom:0}
+.zones.h span+span::after{content:"";position:absolute;right:0;top:0;bottom:0;border-right:1px solid var(--bp-3)}
+.zones.v{top:18px;bottom:18px;width:18px;flex-direction:column-reverse}
+.zones.v.l{left:0}.zones.v.r{right:0}
+.zones.v span+span::after{content:"";position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid var(--bp-3)}
+.zones.h.t span::after{top:auto;height:6px;bottom:0}.zones.h.b span::after{bottom:auto;height:6px;top:0}
+.zones.v.l span::after{left:auto;width:6px;right:0}.zones.v.r span::after{right:auto;width:6px;left:0}
+.sheet-in{padding:clamp(34px,4.2vw,52px) clamp(10px,3vw,40px) clamp(14px,2vw,24px)}
+h1{margin:0;font-family:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;font-optical-sizing:auto;font-weight:500;font-size:clamp(46px,6.4vw,84px);line-height:1;letter-spacing:-.005em;color:var(--bp-ink);text-wrap:balance}
+.lede{margin:16px auto 0;max-width:58ch;color:var(--bp-text);font-size:17px;text-wrap:pretty}
+.draw{margin:clamp(18px,2.4vw,28px) auto 0;max-width:860px}
+.eng{display:block;width:100%;height:auto;overflow:visible}
+.eng .k{fill:none;stroke:var(--bp-ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.eng .t{fill:none;stroke:var(--bp-2);stroke-width:1;stroke-linejoin:round;stroke-linecap:round}
+.eng .c{fill:none;stroke:var(--bp-3);stroke-width:1;stroke-dasharray:22 4 3 4}
+.eng .hf{fill:url(#hb);stroke:none}
+.eng .sh{fill:none;stroke:var(--bp-3);stroke-width:.9;stroke-linecap:round}
+.eng .hl{stroke:var(--bp-3);stroke-width:1}
+.eng .fl{stroke:var(--bp-2);stroke-width:1.2;fill:none}
+.eng .ahd{fill:none;stroke:var(--bp-2);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.eng .rg{font:italic 500 16px "Bodoni Moda",Georgia,serif;fill:var(--bp-text)}
+.eng .sn{font:italic 500 14px "Bodoni Moda",Georgia,serif;fill:var(--bp-2)}
+.eng .sv{font:500 12.5px Geist,system-ui,sans-serif;fill:var(--bp-2);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){
+  .eng .d{stroke-dasharray:1 2;stroke-dashoffset:1;animation:draw 2.1s cubic-bezier(.5,.05,.25,1) .25s forwards}
+  .eng .t.d{animation-delay:.8s;animation-duration:1.7s}
+  .eng .sh.d{animation-delay:1.3s;animation-duration:1.6s}
+  .eng .hf{fill-opacity:0;animation:fillin 1s ease 1.7s forwards}
+  .eng .lbl,.eng .fl,.eng .c{opacity:0;animation:fadein .9s ease 2s forwards}
+  .eng .glow{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.6);animation:ignite 1.4s cubic-bezier(.2,.7,.2,1) 2.2s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fillin{to{fill-opacity:1}}
+  @keyframes fadein{to{opacity:1}}
+  @keyframes ignite{to{opacity:1;transform:none}}
+}
+
+/* ---- plates ---- */
+.plates{position:relative;max-width:1000px;margin:clamp(28px,4vw,44px) auto 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.plates::before{content:"";position:absolute;left:50%;top:-30px;bottom:-30px;width:1px;transform:translateX(-.5px);
+  background:repeating-linear-gradient(to bottom,var(--d2) 0 22px,transparent 22px 26px,var(--d2) 26px 29px,transparent 29px 33px);opacity:.45}
+.plate{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:3px;display:flex;flex-direction:column}
+.fig{display:block;margin:10px 10px 0;padding:6px 8px;background:var(--fig);border:1px solid var(--line);border-radius:2px;color:inherit}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig .k{fill:none;stroke:var(--d1);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.fig .k.thin{stroke-width:.9}
+.fig .k.red{stroke:#c62828}
+.fig .t{fill:none;stroke:var(--d2);stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
+.fig .c{fill:none;stroke:var(--d2);stroke-width:.8;stroke-dasharray:14 3 2 3}
+.fig .cp{fill:none;stroke:var(--d1);stroke-width:1.8;stroke-dasharray:16 3 3 3 3 3}
+.fig .ah{fill:none;stroke:var(--d1);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.fig .h{fill:url(#hp)}
+.hpl{stroke:var(--dh);stroke-width:.8}
+.fig .w{opacity:var(--wash);mix-blend-mode:var(--blend);filter:url(#wc)}
+.fig .w.strong{opacity:var(--wash-s)}
+.wb{fill:var(--wb)}.wa{fill:var(--wa)}.wr{fill:var(--wr)}.wo{fill:var(--wo)}.wv{fill:var(--wv)}.wy{fill:var(--wy)}.wgo{fill:var(--wgo)}.wgr{fill:var(--wgr)}.wt{fill:var(--wt)}.wg2{fill:var(--wg2)}
+.fig text{fill:var(--d1)}
+.fig .cap{font:italic 500 12.5px "Bodoni Moda",Georgia,serif;fill:var(--d2)}
+.fig .cap.rm{font-style:normal}
+.fig .lt{font:italic 600 12px "Bodoni Moda",Georgia,serif}
+.fig .num{font:600 12px "Bodoni Moda",Georgia,serif}
+.fig .lcd{font:500 21px Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.fig .lcs{font:500 9px Geist,system-ui,sans-serif}
+.txt{padding:16px 20px 20px;display:flex;flex-direction:column;gap:9px;flex:1}
+h2{margin:0;font-family:"Bodoni Moda",Georgia,serif;font-optical-sizing:auto;font-weight:500;font-size:27px;line-height:1.1;letter-spacing:-.005em}
 h2 a{color:var(--head);text-decoration:none}
 h2 a:hover{color:var(--acc)}
-.body p{margin:0}
-.body ul{margin:0;padding-left:18px;color:var(--muted);font-size:15px}
-.body li{margin:0 0 4px}
+.txt p{margin:0;font-size:15px}
+.txt ul{margin:0;padding-left:17px;color:var(--muted);font-size:14px;line-height:1.5}
+.txt li{margin:0 0 3px}
+.txt li::marker{color:var(--d2)}
 .jump{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:6px}
 .jump span{font-size:13px;font-weight:600;color:var(--muted);margin-right:2px}
-.jump a{font-size:14px;font-weight:550;color:var(--ink);text-decoration:none;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.jump a{font-size:13.5px;font-weight:550;color:var(--ink);text-decoration:none;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 11px}
 .jump a:hover{border-color:var(--acc);color:var(--acc)}
-.open{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:8px;background:var(--ink);color:var(--card);font-weight:600;text-decoration:none;align-self:flex-start}
-.open:hover{background:var(--acc);color:#fff}
-a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
-@media (max-width:1000px){.cards{grid-template-columns:minmax(0,1fr)}.card{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr)}.pic{border-bottom:0;border-right:1px solid var(--line);display:flex;align-items:center}}
-@media (max-width:640px){.card{display:flex}.pic{border-right:0;border-bottom:1px solid var(--line)}h2{font-size:22px}}
+.open{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;margin-top:4px;border-radius:4px;border:1px solid var(--head);color:var(--head);font-size:15px;font-weight:600;text-decoration:none;align-self:flex-start}
+.open:hover{background:var(--head);color:var(--paper)}
+
+/* ---- title block ---- */
+.tblock{max-width:1000px;margin:clamp(36px,5vw,56px) auto 0;padding-bottom:max(36px,env(safe-area-inset-bottom,0px))}
+.tb{display:grid;grid-template-columns:1.05fr 1.5fr 1fr 1.6fr;border:1px solid var(--d2);background:var(--paper);font-size:13.5px;line-height:1.45;color:var(--muted)}
+.tb>div{padding:10px 14px 12px;border-left:1px solid var(--line)}
+.tb>div:first-child{border-left:0}
+.tb b{display:block;font-weight:600;font-size:12px;color:var(--d2);margin-bottom:3px}
+.tb .nm{font:500 21px/1.15 "Bodoni Moda",Georgia,serif;color:var(--head)}
+
+@media (max-width:860px){
+  .plates{grid-template-columns:minmax(0,1fr);max-width:560px}
+  .plates::before{display:none}
+  .tb{grid-template-columns:1fr 1fr}
+  .tb>div:nth-child(3){border-left:0}
+  .tb>div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .zones.h span:nth-child(n+5),.zones.v span:nth-child(n+3){display:none}
+  .sheet{padding:14px}.sheet::before{inset:14px}
+  .zones.h{left:14px;right:14px;height:14px}.zones.v{top:14px;bottom:14px;width:14px}
+  .eng .lbl{display:none}
+  .eng{margin:-2.5% 0 -2%}
+  .lede{font-size:16px}
+  .tb{grid-template-columns:1fr}
+  .tb>div{border-left:0}
+  .tb>div+div{border-top:1px solid var(--line)}
+  h2{font-size:25px}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hp" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hpl" x1="0" y1="0" x2="0" y2="5"/></pattern>
+    <filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  </defs>
+</svg>
 
 <div class="wrap">
-<header>
-  <h1>A&amp;P Study Lab</h1>
-  <p>Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, watch air go supersonic through a nozzle, and work a meter on aircraft parts. Notes follow the FAA handbooks.</p>
+<header class="sheet">
+  <div class="zones h t" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+  <div class="zones h b" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+  <div class="zones v l" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="zones v r" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="sheet-in">
+    <h1>A&amp;P Study Lab</h1>
+    <p class="lede">Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, watch air go supersonic through a nozzle, and work a meter on aircraft parts. Notes follow the FAA handbooks.</p>
+    <figure class="draw" style="margin-bottom:0">
+      <svg class="eng" viewBox="0 0 1000 350" role="img" aria-label="Line drawing of a turbofan in half section: the top half cut open to show the fan, compressor, combustor and turbines, the bottom half the outside of the engine">
+      <defs><pattern id="hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hl"/></pattern><radialGradient id="flame"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff7a2e" stop-opacity=".8"/><stop offset="1" stop-color="#e04800" stop-opacity="0"/></radialGradient><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L7 4 L0 7" class="ahd"/></marker></defs>
+      <g class="lbl">
+      <path class="t d" d="M175 30 V24 H323 V30" pathLength="1"/>
+      <text x="249" y="17" text-anchor="middle" class="rg">Intake</text>
+      <path class="t d" d="M329 30 V24 H519 V30" pathLength="1"/>
+      <text x="424" y="17" text-anchor="middle" class="rg">Compression</text>
+      <path class="t d" d="M525 30 V24 H609 V30" pathLength="1"/>
+      <text x="567" y="17" text-anchor="middle" class="rg">Combustion</text>
+      <path class="t d" d="M615 30 V24 H729 V30" pathLength="1"/>
+      <text x="672" y="17" text-anchor="middle" class="rg">Turbine</text>
+      <path class="t d" d="M735 30 V24 H859 V30" pathLength="1"/>
+      <text x="797" y="17" text-anchor="middle" class="rg">Exhaust</text>
+      </g>
+      <g transform="translate(0 22)">
+      <ellipse class="glow" cx="570" cy="124" rx="52" ry="22" fill="url(#flame)"/>
+      <line class="c d" x1="112" y1="160" x2="900" y2="160" pathLength="1"/>
+      <path class="hf" d="M172 48 C172 36 196 30 236 29 L478 29 C524 29 562 44 596 64 L590 67 C560 54 526 51 478 51 L262 51 C226 51 200 54 184 58 C176 58 172 54 172 48 Z"/><path class="k d" d="M172 48 C172 36 196 30 236 29 L478 29 C524 29 562 44 596 64 L590 67 C560 54 526 51 478 51 L262 51 C226 51 200 54 184 58 C176 58 172 54 172 48 Z" pathLength="1"/>
+      <path class="hf" d="M326 104 C350 94 384 90 424 90 L604 88 C664 88 744 98 804 108 L804 112 C774 110 748 104 732 102 L648 110 L612 114 C604 108 598 102 584 102 L540 102 C530 106 526 114 522 120 L408 112 L384 108 L334 108 C330 108 328 106 326 104 Z"/><path class="k d" d="M326 104 C350 94 384 90 424 90 L604 88 C664 88 744 98 804 108 L804 112 C774 110 748 104 732 102 L648 110 L612 114 C604 108 598 102 584 102 L540 102 C530 106 526 114 522 120 L408 112 L384 108 L334 108 C330 108 328 106 326 104 Z" pathLength="1"/>
+      <path class="k d" d="M270 124 C300 124 330 123 350 123 L384 124 C392 126 400 130 408 132 L522 135 C530 135 536 144 548 146 L590 146 C600 146 606 138 612 137 L732 139 C772 140 820 150 862 160" pathLength="1"/>
+      <path class="k d" d="M196 160 C198 146 222 126 240 121 L270 124" pathLength="1"/>
+      <path class="k d" d="M242 121 L266 123 L274 55 L246 52 Z" pathLength="1"/><path class="t d" d="M255 122 L261 54" pathLength="1"/>
+      <path class="t d" d="M360 52 L368 52 L370 92 L362 93 Z" pathLength="1"/>
+      <rect class="k d" x="336" y="108" width="5" height="15" pathLength="1"/>
+      <rect class="t d" x="347" y="108" width="5" height="15.3" pathLength="1"/>
+      <rect class="k d" x="358" y="108" width="5" height="15.5" pathLength="1"/>
+      <rect class="t d" x="369" y="108" width="5" height="15.7" pathLength="1"/>
+      <rect class="k d" x="412" y="112.9" width="5" height="18.6" pathLength="1"/>
+      <rect class="t d" x="422" y="113.6" width="5" height="18.2" pathLength="1"/>
+      <rect class="k d" x="432" y="114.3" width="5" height="17.7" pathLength="1"/>
+      <rect class="t d" x="442" y="115" width="5" height="17.3" pathLength="1"/>
+      <rect class="k d" x="452" y="115.7" width="5" height="16.9" pathLength="1"/>
+      <rect class="t d" x="462" y="116.4" width="5" height="16.4" pathLength="1"/>
+      <rect class="k d" x="472" y="117.1" width="5" height="16" pathLength="1"/>
+      <rect class="t d" x="482" y="117.8" width="5" height="15.6" pathLength="1"/>
+      <rect class="k d" x="492" y="118.5" width="5" height="15.1" pathLength="1"/>
+      <rect class="t d" x="502" y="119.2" width="5" height="14.7" pathLength="1"/>
+      <rect class="k d" x="512" y="119.9" width="5" height="14.2" pathLength="1"/>
+      <path class="k d" d="M530 124 C530 114 540 110 556 109 L598 111 L606 117 L606 131 L598 137 L556 139 C540 138 530 134 530 124 Z" pathLength="1"/>
+      <path class="t d" d="M542 102 L536 116" pathLength="1"/><circle class="t d" cx="535.5" cy="118" r="2.2" pathLength="1"/>
+      <rect class="t d" x="616" y="114.6" width="6" height="21.8" pathLength="1"/>
+      <rect class="k d" x="627" y="114.6" width="6" height="21.8" pathLength="1"/>
+      <rect class="t d" x="652" y="110.2" width="6" height="26.3" pathLength="1"/>
+      <rect class="k d" x="664" y="109.2" width="6" height="27.6" pathLength="1"/>
+      <rect class="t d" x="676" y="108.1" width="6" height="29" pathLength="1"/>
+      <rect class="k d" x="688" y="107" width="6" height="30.3" pathLength="1"/>
+      <rect class="t d" x="700" y="106" width="6" height="31.7" pathLength="1"/>
+      <rect class="k d" x="712" y="104.9" width="6" height="33" pathLength="1"/>
+      <rect class="t d" x="724" y="103.8" width="6" height="34.4" pathLength="1"/>
+      <path class="t d" d="M262 150 H792 M262 155 H792" pathLength="1"/><path class="t d" d="M408 143 H636" pathLength="1"/>
+      <circle class="t d" cx="300" cy="152.5" r="3.2" pathLength="1"/>
+      <circle class="t d" cx="640" cy="147" r="3.2" pathLength="1"/>
+      <circle class="t d" cx="772" cy="152.5" r="3.2" pathLength="1"/>
+      <path class="k d" d="M172 272 C172 284 196 290 236 291 L478 291 C524 291 562 276 596 256" pathLength="1"/>
+      <path class="t d" d="M172 160 V272 M593 160 C594 200 595 230 596 256" pathLength="1"/>
+      <path class="k d" d="M593 232 C664 232 744 222 804 212 V174 C830 170 850 164 862 160" pathLength="1"/>
+      <path class="sh d" d="M330 160 V289.5 M470 160 V291" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.45;opacity:0.47" d="M177 219.5 H589" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.48;opacity:0.51" d="M177 229.8 H589" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.52;opacity:0.56" d="M177 239.6 H589" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.56;opacity:0.61" d="M177 248.7 H589" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.62;opacity:0.65" d="M177 257 H590.2" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.68;opacity:0.70" d="M177 264.6 H576.4" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.74;opacity:0.74" d="M177 271.3 H562.6" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.82;opacity:0.79" d="M178.7 277.1 H548.6" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.89;opacity:0.84" d="M184.6 282 H534.4" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.97;opacity:0.88" d="M194.6 285.8 H520" pathLength="1"/>
+      <path class="sh d" style="stroke-width:1.06;opacity:0.93" d="M208.6 288.6 H505.5" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.47;opacity:0.49" d="M598 196 H800" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.52;opacity:0.56" d="M598 203.7 H800" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.59;opacity:0.63" d="M598 210.7 H800" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.67;opacity:0.69" d="M598 216.9 H768.9" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.76;opacity:0.76" d="M598 222.1 H730.7" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.87;opacity:0.82" d="M598 226.3 H693.4" pathLength="1"/>
+      <path class="sh d" style="stroke-width:0.98;opacity:0.89" d="M598 229.3 H657.7" pathLength="1"/>
+      <path class="t d" d="M172 272 C180 264 196 262 214 262" pathLength="1"/>
+      <line class="fl" x1="92" y1="78" x2="150" y2="78" marker-end="url(#ah)" pathLength="1"/>
+      <line class="fl" x1="92" y1="104" x2="150" y2="104" marker-end="url(#ah)" pathLength="1"/>
+      <line class="fl" x1="92" y1="130" x2="150" y2="130" marker-end="url(#ah)" pathLength="1"/>
+      <line class="fl" x1="612" y1="76" x2="672" y2="80" marker-end="url(#ah)" pathLength="1"/>
+      <line class="fl" x1="874" y1="134" x2="934" y2="138" marker-end="url(#ah)" pathLength="1"/>
+      <line class="fl" x1="874" y1="186" x2="934" y2="182" marker-end="url(#ah)" pathLength="1"/>
+      </g>
+      <g class="lbl">
+      <text x="150" y="341" text-anchor="end" class="sn">Station</text>
+      <line class="t d" x1="172" y1="320" x2="172" y2="328" pathLength="1"/><text x="172" y="342" text-anchor="middle" class="sv">1</text>
+      <line class="t d" x1="242" y1="320" x2="242" y2="328" pathLength="1"/><text x="242" y="342" text-anchor="middle" class="sv">2</text>
+      <line class="t d" x1="408" y1="320" x2="408" y2="328" pathLength="1"/><text x="408" y="342" text-anchor="middle" class="sv">2.5</text>
+      <line class="t d" x1="522" y1="320" x2="522" y2="328" pathLength="1"/><text x="522" y="342" text-anchor="middle" class="sv">3</text>
+      <line class="t d" x1="612" y1="320" x2="612" y2="328" pathLength="1"/><text x="612" y="342" text-anchor="middle" class="sv">4</text>
+      <line class="t d" x1="648" y1="320" x2="648" y2="328" pathLength="1"/><text x="648" y="342" text-anchor="middle" class="sv">4.5</text>
+      <line class="t d" x1="732" y1="320" x2="732" y2="328" pathLength="1"/><text x="732" y="342" text-anchor="middle" class="sv">5</text>
+      <line class="t d" x1="804" y1="320" x2="804" y2="328" pathLength="1"/><text x="804" y="342" text-anchor="middle" class="sv">9</text>
+      </g>
+      </svg>
+    </figure>
+  </div>
 </header>
 
-<main class="cards">
-  <article class="card">
-    <a class="pic" href="turbofan.html" aria-label="Open Turbofan Explorer">
-      <svg viewBox="0 0 400 210" role="img" aria-label="Cutaway drawing of a turbofan">
-        <path d="M24 62 C24 40 50 30 100 30 H250 C284 30 304 44 318 66 H292 C282 56 264 50 240 50 H100 C70 50 52 54 44 64 Z" fill="#cfd5dc"/>
-        <path d="M24 148 C24 170 50 180 100 180 H250 C284 180 304 166 318 144 H292 C282 154 264 160 240 160 H100 C70 160 52 156 44 146 Z" fill="#cfd5dc"/>
-        <rect x="86" y="52" width="10" height="106" rx="3" fill="#8d9db0"/>
-        <path d="M54 105 Q64 82 90 80 V130 Q64 128 54 105Z" fill="#2f3743"/><path d="M62 98 Q74 92 88 104" stroke="#f4f4ef" stroke-width="4" fill="none"/>
-        <rect x="108" y="80" width="96" height="50" rx="4" fill="#3f88b5"/>
-        <g stroke="#8ec0e0" stroke-width="2"><line x1="120" y1="82" x2="120" y2="128"/><line x1="132" y1="82" x2="132" y2="128"/><line x1="144" y1="82" x2="144" y2="128"/><line x1="156" y1="84" x2="156" y2="126"/><line x1="168" y1="85" x2="168" y2="125"/><line x1="180" y1="86" x2="180" y2="124"/><line x1="192" y1="87" x2="192" y2="123"/></g>
-        <rect x="204" y="82" width="34" height="46" rx="4" fill="#e8590c"/><ellipse cx="221" cy="105" rx="10" ry="12" fill="#ffc46b"/>
-        <rect x="238" y="80" width="18" height="50" fill="#a4573a"/><rect x="256" y="76" width="36" height="58" rx="3" fill="#8b6aa0"/>
-        <path d="M292 82 L366 105 L292 128 Z" fill="#6b7280"/>
-        <line x1="90" y1="105" x2="300" y2="105" stroke="#cfa94a" stroke-width="5"/>
-        <path d="M20 100 h22 M20 92 h18 M20 116 h18" stroke="#3a7bd5" stroke-width="3" stroke-linecap="round"/>
-        <path d="M330 52 h40 M336 160 h34" stroke="#3a7bd5" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<main class="plates">
+  <article class="plate">
+    <a class="fig" href="turbofan.html" aria-label="Open Turbofan Explorer">
+      <svg viewBox="0 0 400 180" role="img" aria-label="Front view of a turbofan fan with a cutting-plane line through one blade, and the blade airfoil shown as Section A–A">
+      <circle class="w wb" cx="102" cy="91.5" r="62"/>
+      <line class="c" x1="8" y1="90" x2="192" y2="90"/><line class="c" x1="100" y1="4" x2="100" y2="176"/>
+      <circle class="k" cx="100" cy="90" r="76"/><circle class="t" cx="100" cy="90" r="69"/><circle class="t" cx="100" cy="90" r="64"/>
+      <path class="k thin" d="M100 69 Q106.9 46.5 131.8 35 M105.9 69.9 Q118.8 50.2 146 46.2 M111.4 72.3 Q129.3 57.2 156.4 60.9 M115.9 76.2 Q137.4 66.7 162.4 78 M119.1 81.3 Q142.4 78.2 163.2 96 M120.8 87 Q144 90.6 159 113.6 M120.8 93 Q142 103 149.9 129.3 M119.1 98.7 Q136.7 114.3 136.8 141.7 M115.9 103.8 Q128.3 123.7 120.8 150 M111.4 107.7 Q117.7 130.3 103 153.4 M105.9 110.1 Q105.6 133.6 85 151.7 M100 111 Q93.1 133.5 68.2 145 M94.1 110.1 Q81.2 129.8 54 133.8 M88.6 107.7 Q70.7 122.8 43.6 119.1 M84.1 103.8 Q62.6 113.3 37.6 102 M80.9 98.7 Q57.6 101.8 36.8 84 M79.2 93 Q56 89.4 41 66.4 M79.2 87 Q58 77 50.1 50.7 M80.9 81.3 Q63.3 65.7 63.2 38.3 M84.1 76.2 Q71.7 56.3 79.2 30 M88.6 72.3 Q82.3 49.7 97 26.6 M94.1 69.9 Q94.4 46.4 115 28.3"/>
+      <circle class="k" cx="100" cy="90" r="21" style="fill:var(--paper)"/><circle class="t" cx="100" cy="90" r="15"/>
+      <path class="k thin" d="M100 90 L99.6 89.9 L99.3 89.7 L99.1 89.3 L99.1 88.8 L99.3 88.3 L99.6 87.8 L100.2 87.4 L100.9 87.1 L101.8 87.1 L102.7 87.3 L103.5 87.8 L104.3 88.6 L104.9 89.6 L105.2 90.8 L105.2 92.2 L104.9 93.5 L104.1 94.8 L103.1 96 L101.7 96.9 L100 97.5 L98.2 97.7 L96.3 97.4 L94.4 96.6 L92.7 95.3 L91.3 93.6 L90.4 91.5 L89.9 89.2 L90 86.8 L90.7 84.3 L92 82 L93.9 80.1 L96.3 78.6 L99 77.7 L102 77.4 L105 77.9 L107.9 79.1 L110.6 81 L112.7 83.5 L114.2 86.6 L115 90"/>
+      <line class="cp" x1="30" y1="44" x2="170" y2="44"/>
+      <path class="k" style="stroke-width:1.8" d="M30 44 v9 M170 44 v9"/><path class="ah" d="M27 50 l3 5 l3 -5 M167 50 l3 5 l3 -5"/>
+      <text class="lt" x="21" y="48" text-anchor="middle">A</text><text class="lt" x="179" y="48" text-anchor="middle">A</text>
+      <path class="w wb" transform="translate(2 1.5)" d="M236 122.2 L235.7 121.8 L235.6 121.2 L235.6 120.5 L235.8 119.7 L236.1 118.7 L236.6 117.7 L237.3 116.5 L238.1 115.2 L239.1 113.8 L240.2 112.4 L241.5 110.8 L243 109.2 L244.6 107.5 L246.4 105.8 L248.3 104 L250.4 102.2 L252.7 100.4 L255 98.6 L257.6 96.8 L260.2 95 L263 93.2 L265.9 91.4 L268.9 89.7 L272 88 L275.2 86.4 L278.5 84.8 L281.8 83.4 L285.2 81.9 L288.6 80.6 L292 79.2 L295.4 77.9 L298.9 76.7 L302.3 75.5 L305.7 74.3 L309.1 73.2 L312.5 72.2 L315.8 71.2 L319.1 70.3 L322.3 69.4 L325.4 68.6 L328.5 67.8 L331.4 67.1 L334.3 66.4 L337 65.8 L339.6 65.3 L342.1 64.8 L344.5 64.3 L346.7 63.9 L348.7 63.5 L350.6 63.2 L352.4 62.9 L354 62.7 L355.4 62.4 L356.6 62.2 L357.6 62.1 L358.5 62 L359.2 61.9 L359.6 61.8 L359.9 61.8 L360 61.8 L360 61.8 L359.9 61.8 L359.7 61.9 L359.2 62.1 L358.6 62.3 L357.8 62.6 L356.8 63 L355.7 63.5 L354.3 64 L352.9 64.6 L351.2 65.3 L349.5 66 L347.5 66.8 L345.5 67.6 L343.3 68.6 L341 69.6 L338.5 70.6 L336 71.7 L333.4 72.9 L330.6 74.1 L327.8 75.4 L324.9 76.7 L322 78 L318.9 79.5 L315.9 80.9 L312.8 82.4 L309.6 83.9 L306.5 85.5 L303.3 87.1 L300.1 88.7 L297 90.3 L293.8 91.9 L290.6 93.6 L287.5 95.2 L284.4 96.8 L281.4 98.5 L278.5 100.1 L275.7 101.7 L272.9 103.3 L270.2 104.9 L267.5 106.5 L265 108.1 L262.5 109.6 L260.1 111 L257.8 112.5 L255.6 113.8 L253.5 115.1 L251.5 116.3 L249.6 117.5 L247.8 118.5 L246.1 119.4 L244.6 120.3 L243.1 121 L241.8 121.6 L240.6 122.1 L239.5 122.5 L238.5 122.7 L237.7 122.8 L237 122.8 L236.4 122.6 L236 122.2 Z"/><path class="h" d="M236 122.2 L235.7 121.8 L235.6 121.2 L235.6 120.5 L235.8 119.7 L236.1 118.7 L236.6 117.7 L237.3 116.5 L238.1 115.2 L239.1 113.8 L240.2 112.4 L241.5 110.8 L243 109.2 L244.6 107.5 L246.4 105.8 L248.3 104 L250.4 102.2 L252.7 100.4 L255 98.6 L257.6 96.8 L260.2 95 L263 93.2 L265.9 91.4 L268.9 89.7 L272 88 L275.2 86.4 L278.5 84.8 L281.8 83.4 L285.2 81.9 L288.6 80.6 L292 79.2 L295.4 77.9 L298.9 76.7 L302.3 75.5 L305.7 74.3 L309.1 73.2 L312.5 72.2 L315.8 71.2 L319.1 70.3 L322.3 69.4 L325.4 68.6 L328.5 67.8 L331.4 67.1 L334.3 66.4 L337 65.8 L339.6 65.3 L342.1 64.8 L344.5 64.3 L346.7 63.9 L348.7 63.5 L350.6 63.2 L352.4 62.9 L354 62.7 L355.4 62.4 L356.6 62.2 L357.6 62.1 L358.5 62 L359.2 61.9 L359.6 61.8 L359.9 61.8 L360 61.8 L360 61.8 L359.9 61.8 L359.7 61.9 L359.2 62.1 L358.6 62.3 L357.8 62.6 L356.8 63 L355.7 63.5 L354.3 64 L352.9 64.6 L351.2 65.3 L349.5 66 L347.5 66.8 L345.5 67.6 L343.3 68.6 L341 69.6 L338.5 70.6 L336 71.7 L333.4 72.9 L330.6 74.1 L327.8 75.4 L324.9 76.7 L322 78 L318.9 79.5 L315.9 80.9 L312.8 82.4 L309.6 83.9 L306.5 85.5 L303.3 87.1 L300.1 88.7 L297 90.3 L293.8 91.9 L290.6 93.6 L287.5 95.2 L284.4 96.8 L281.4 98.5 L278.5 100.1 L275.7 101.7 L272.9 103.3 L270.2 104.9 L267.5 106.5 L265 108.1 L262.5 109.6 L260.1 111 L257.8 112.5 L255.6 113.8 L253.5 115.1 L251.5 116.3 L249.6 117.5 L247.8 118.5 L246.1 119.4 L244.6 120.3 L243.1 121 L241.8 121.6 L240.6 122.1 L239.5 122.5 L238.5 122.7 L237.7 122.8 L237 122.8 L236.4 122.6 L236 122.2 Z"/><path class="k" d="M236 122.2 L235.7 121.8 L235.6 121.2 L235.6 120.5 L235.8 119.7 L236.1 118.7 L236.6 117.7 L237.3 116.5 L238.1 115.2 L239.1 113.8 L240.2 112.4 L241.5 110.8 L243 109.2 L244.6 107.5 L246.4 105.8 L248.3 104 L250.4 102.2 L252.7 100.4 L255 98.6 L257.6 96.8 L260.2 95 L263 93.2 L265.9 91.4 L268.9 89.7 L272 88 L275.2 86.4 L278.5 84.8 L281.8 83.4 L285.2 81.9 L288.6 80.6 L292 79.2 L295.4 77.9 L298.9 76.7 L302.3 75.5 L305.7 74.3 L309.1 73.2 L312.5 72.2 L315.8 71.2 L319.1 70.3 L322.3 69.4 L325.4 68.6 L328.5 67.8 L331.4 67.1 L334.3 66.4 L337 65.8 L339.6 65.3 L342.1 64.8 L344.5 64.3 L346.7 63.9 L348.7 63.5 L350.6 63.2 L352.4 62.9 L354 62.7 L355.4 62.4 L356.6 62.2 L357.6 62.1 L358.5 62 L359.2 61.9 L359.6 61.8 L359.9 61.8 L360 61.8 L360 61.8 L359.9 61.8 L359.7 61.9 L359.2 62.1 L358.6 62.3 L357.8 62.6 L356.8 63 L355.7 63.5 L354.3 64 L352.9 64.6 L351.2 65.3 L349.5 66 L347.5 66.8 L345.5 67.6 L343.3 68.6 L341 69.6 L338.5 70.6 L336 71.7 L333.4 72.9 L330.6 74.1 L327.8 75.4 L324.9 76.7 L322 78 L318.9 79.5 L315.9 80.9 L312.8 82.4 L309.6 83.9 L306.5 85.5 L303.3 87.1 L300.1 88.7 L297 90.3 L293.8 91.9 L290.6 93.6 L287.5 95.2 L284.4 96.8 L281.4 98.5 L278.5 100.1 L275.7 101.7 L272.9 103.3 L270.2 104.9 L267.5 106.5 L265 108.1 L262.5 109.6 L260.1 111 L257.8 112.5 L255.6 113.8 L253.5 115.1 L251.5 116.3 L249.6 117.5 L247.8 118.5 L246.1 119.4 L244.6 120.3 L243.1 121 L241.8 121.6 L240.6 122.1 L239.5 122.5 L238.5 122.7 L237.7 122.8 L237 122.8 L236.4 122.6 L236 122.2 Z"/>
+      <line class="c" x1="221.1" y1="129.5" x2="374.9" y2="54.5"/>
+      <path class="t" d="M196 102 h26"/><path class="ah" d="M218 99 l5 3 l-5 3"/>
+      <path class="t" d="M196 116 h26"/><path class="ah" d="M218 113 l5 3 l-5 3"/>
+      <path class="t" d="M196 130 h26"/><path class="ah" d="M218 127 l5 3 l-5 3"/>
+      <text class="cap" x="298" y="168" text-anchor="middle">Section A–A</text>
       </svg>
     </a>
-    <div class="body">
+    <div class="txt">
       <h2><a href="turbofan.html">Turbofan Explorer</a></h2>
       <p>A dual-spool, high-bypass turbofan, cut away. Click any of 17 parts for how it works, the types the handbook covers, inspection points and oral-exam questions.</p>
       <ul><li>Brayton cycle and gas-path pressure, temperature and velocity</li><li>Compressor stall, bypass ratio, blade attachment and creep</li><li>Hot-section inspection and the accessory gearbox</li></ul>
@@ -88,28 +304,24 @@ footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
     </div>
   </article>
 
-  <article class="card">
-    <a class="pic" href="opposed.html" aria-label="Open Opposed Engine Explorer">
-      <svg viewBox="0 0 400 210" role="img" aria-label="Top view of a four-cylinder opposed engine">
-        <rect x="96" y="58" width="16" height="94" rx="4" fill="#9aa3ae"/><circle cx="104" cy="105" r="9" fill="#6b7480"/>
-        <rect x="112" y="78" width="190" height="54" rx="8" fill="#b9c0c8"/>
-        <line x1="112" y1="105" x2="302" y2="105" stroke="#8f99a6" stroke-width="2"/>
-        <g>
-          <rect x="126" y="22" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="126" y="12" width="56" height="18" rx="4" fill="#c3c9cf"/>
-          <rect x="204" y="22" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="204" y="12" width="56" height="18" rx="4" fill="#c3c9cf"/>
-          <rect x="148" y="132" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="148" y="180" width="56" height="18" rx="4" fill="#c3c9cf"/>
-          <rect x="226" y="132" width="56" height="56" rx="4" fill="#99a2ac"/><rect x="226" y="180" width="56" height="18" rx="4" fill="#c3c9cf"/>
-          <g stroke="#7f8892" stroke-width="2"><path d="M126 38h56M126 48h56M126 58h56M126 68h56M204 38h56M204 48h56M204 58h56M204 68h56M148 142h56M148 152h56M148 162h56M148 172h56M226 142h56M226 152h56M226 162h56M226 172h56"/></g>
-          <circle cx="154" cy="50" r="18" fill="#e8590c" fill-opacity=".9"/><circle cx="176" cy="160" r="18" fill="#c7ccd2"/><circle cx="232" cy="50" r="18" fill="#c7ccd2"/><circle cx="254" cy="160" r="18" fill="#c7ccd2"/>
-        </g>
-        <g font-family="Geist,system-ui,sans-serif" font-size="15" font-weight="700" fill="#fff" text-anchor="middle"><text x="154" y="55">1</text><text x="232" y="55" fill="#2a2d31">3</text><text x="176" y="165" fill="#2a2d31">2</text><text x="254" y="165" fill="#2a2d31">4</text></g>
-        <rect x="302" y="82" width="20" height="46" rx="3" fill="#aeb5bd"/>
-        <rect x="322" y="78" width="32" height="20" rx="6" fill="#2c3540"/><rect x="322" y="112" width="32" height="20" rx="6" fill="#2c3540"/>
-        <rect x="350" y="78" width="8" height="20" rx="3" fill="#8a2b2b"/><rect x="350" y="112" width="8" height="20" rx="3" fill="#8a2b2b"/>
-        <path d="M340 78 C 330 40 250 6 190 12 M340 132 C 330 170 270 204 210 196" stroke="#a9b2bd" stroke-width="3" fill="none"/>
+  <article class="plate">
+    <a class="fig" href="opposed.html" aria-label="Open Opposed Engine Explorer">
+      <svg viewBox="0 0 400 180" role="img" aria-label="Top view of a four-cylinder opposed engine: propeller flange, crankcase, cylinders 1 and 3 on one side and 2 and 4 on the other, magnetos and ignition leads">
+      <rect class="w wg2" x="95" y="75" width="212" height="36" rx="5"/>
+      <rect class="w wo" x="110" y="12" width="52" height="62" rx="4"/>
+      <line class="c" x1="26" y1="90" x2="390" y2="90"/>
+      <rect class="k" x="44" y="44" width="8" height="92" rx="2"/><rect class="k" x="52" y="78" width="14" height="24" rx="2"/><path class="t" d="M66 84 H92 M66 96 H92"/>
+      <rect class="k" x="92" y="72" width="212" height="36" rx="5"/>
+      <rect class="k" x="112" y="32" width="44" height="40"/><path class="t" d="M107 36 H161 M107 40 H161 M107 44 H161 M107 48 H161 M107 52 H161 M107 56 H161 M107 60 H161 M107 64 H161 M107 68 H161"/><rect class="k" x="108" y="10" width="52" height="22" rx="4"/><rect class="t" x="118" y="13" width="32" height="12" rx="3"/><circle class="k" cx="134" cy="52" r="9.5" style="fill:var(--paper)"/><text class="num" x="134" y="56.6" text-anchor="middle">1</text>
+      <rect class="k" x="196" y="32" width="44" height="40"/><path class="t" d="M191 36 H245 M191 40 H245 M191 44 H245 M191 48 H245 M191 52 H245 M191 56 H245 M191 60 H245 M191 64 H245 M191 68 H245"/><rect class="k" x="192" y="10" width="52" height="22" rx="4"/><rect class="t" x="202" y="13" width="32" height="12" rx="3"/><circle class="k" cx="218" cy="52" r="9.5" style="fill:var(--paper)"/><text class="num" x="218" y="56.6" text-anchor="middle">3</text>
+      <rect class="k" x="136" y="108" width="44" height="40"/><path class="t" d="M131 112 H185 M131 116 H185 M131 120 H185 M131 124 H185 M131 128 H185 M131 132 H185 M131 136 H185 M131 140 H185 M131 144 H185"/><rect class="k" x="132" y="148" width="52" height="22" rx="4"/><rect class="t" x="142" y="155" width="32" height="12" rx="3"/><circle class="k" cx="158" cy="128" r="9.5" style="fill:var(--paper)"/><text class="num" x="158" y="132.6" text-anchor="middle">2</text>
+      <rect class="k" x="220" y="108" width="44" height="40"/><path class="t" d="M215 112 H269 M215 116 H269 M215 120 H269 M215 124 H269 M215 128 H269 M215 132 H269 M215 136 H269 M215 140 H269 M215 144 H269"/><rect class="k" x="216" y="148" width="52" height="22" rx="4"/><rect class="t" x="226" y="155" width="32" height="12" rx="3"/><circle class="k" cx="242" cy="128" r="9.5" style="fill:var(--paper)"/><text class="num" x="242" y="132.6" text-anchor="middle">4</text>
+      <rect class="k" x="304" y="76" width="22" height="28" rx="2"/><rect class="k" x="326" y="72" width="32" height="13" rx="6"/><rect class="k" x="326" y="95" width="32" height="13" rx="6"/>
+      <path class="t" d="M358 78 C384 56 330 12 248 20 M358 102 C384 124 340 168 272 160"/>
+      <text class="cap" x="60" y="150">Firing order</text><text class="cap" x="60" y="165">1–3–2–4</text>
       </svg>
     </a>
-    <div class="body">
+    <div class="txt">
       <h2><a href="opposed.html">Opposed Engine Explorer</a></h2>
       <p>A four-cylinder, air-cooled opposed engine, split open and running. Watch each cylinder go through the four strokes in firing order 1-3-2-4, then click any of 16 parts.</p>
       <ul><li>Four-stroke cycle, valve timing and valve overlap</li><li>Magnetos, spark plugs, harness and the hot-mag hazard</li><li>Lubrication, induction, carb ice and exhaust inspection</li></ul>
@@ -118,23 +330,32 @@ footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
     </div>
   </article>
 
-  <article class="card">
-    <a class="pic" href="multimeter.html" aria-label="Open Multimeter Lab">
-      <svg viewBox="0 0 400 210" role="img" aria-label="Digital multimeter with probes">
-        <rect x="0" y="0" width="400" height="210" fill="#22313b"/>
-        <g stroke="#2b3d49"><path d="M40 0V210M80 0V210M120 0V210M160 0V210M200 0V210M240 0V210M280 0V210M320 0V210M360 0V210M0 40H400M0 80H400M0 120H400M0 160H400"/></g>
-        <rect x="148" y="14" width="104" height="182" rx="16" fill="#f2c230"/><rect x="156" y="22" width="88" height="166" rx="10" fill="#2a2f35"/>
-        <rect x="163" y="30" width="74" height="40" rx="4" fill="#b7c3a8"/><text x="232" y="61" text-anchor="end" font-family="'Share Tech Mono',ui-monospace,monospace" font-size="27" fill="#1b2016">28.2</text>
-        <circle cx="200" cy="118" r="26" fill="#1a1e23" stroke="#4a535d" stroke-width="2"/><rect x="196" y="94" width="8" height="48" rx="4" fill="#3c454f" transform="rotate(-25 200 118)"/>
-        <circle cx="174" cy="172" r="7" fill="#0d0f11" stroke="#5c6670" stroke-width="3"/><circle cx="226" cy="172" r="7" fill="#0d0f11" stroke="#d62f2f" stroke-width="3"/>
-        <path d="M174 172 C 174 220 90 200 70 150" stroke="#0b0d0f" stroke-width="5" fill="none"/><path d="M226 172 C 226 220 310 200 330 150" stroke="#c62828" stroke-width="5" fill="none"/>
-        <line x1="70" y1="150" x2="58" y2="104" stroke="#16191c" stroke-width="12" stroke-linecap="round"/><line x1="58" y1="104" x2="54" y2="88" stroke="#dfe3e8" stroke-width="3"/>
-        <line x1="330" y1="150" x2="342" y2="104" stroke="#d62f2f" stroke-width="12" stroke-linecap="round"/><line x1="342" y1="104" x2="346" y2="88" stroke="#dfe3e8" stroke-width="3"/>
-        <rect x="20" y="60" width="64" height="26" rx="4" fill="#c8834a"/><circle cx="54" cy="86" r="8" fill="#ffd166" fill-opacity=".25" stroke="#ffd166" stroke-width="2"/>
-        <rect x="316" y="62" width="62" height="24" rx="4" fill="#c0392b"/><circle cx="346" cy="86" r="8" fill="#ffd166" fill-opacity=".25" stroke="#ffd166" stroke-width="2"/>
+  <article class="plate">
+    <a class="fig" href="multimeter.html" aria-label="Open Multimeter Lab">
+      <svg viewBox="0 0 400 180" role="img" aria-label="Digital multimeter set to resistance, its probes on the leads of a 4.7 kilohm resistor, reading 4.70">
+      <rect class="w wa" x="42" y="14" width="104" height="158" rx="14"/>
+      <path class="k" d="M74 153 C74 186 190 182 194 133"/><path class="k red" d="M112 153 C116 192 358 190 364 133"/>
+      <rect class="k" x="40" y="12" width="104" height="158" rx="14" style="fill:var(--paper);fill-opacity:.0"/><rect class="t" x="48" y="20" width="88" height="142" rx="9"/>
+      <rect class="w wgr" x="57" y="29" width="72" height="34" rx="3"/><rect class="k" x="56" y="28" width="72" height="34" rx="3"/>
+      <text class="lcd" x="112" y="53" text-anchor="end">4.70</text><text class="lcs" x="114" y="53">kΩ</text>
+      <circle class="k" cx="92" cy="106" r="22"/><circle class="t" cx="92" cy="106" r="14"/>
+      <path class="k thin" d="M71.5 120.3 L68.2 122.6 M67.9 99.5 L64 98.5 M81.4 83.3 L79.7 79.7 M102.6 83.3 L104.3 79.7 M116.1 99.5 L120 98.5 M112.5 120.3 L115.8 122.6"/>
+      <line class="k" x1="92" y1="106" x2="100" y2="88.8" style="stroke-width:3"/>
+      <text class="lt" x="107.2" y="76.4" text-anchor="middle">Ω</text>
+      <circle class="k" cx="74" cy="148" r="5"/><circle class="w wr" cx="113" cy="148.5" r="6"/><circle class="k" cx="112" cy="148" r="5"/>
+      <path class="k" d="M202 72 H252 M308 72 H356"/>
+      <rect class="w wt" x="252" y="63" width="58" height="20" rx="9"/>
+      <rect class="w wy strong" x="260" y="62" width="6" height="20"/>
+      <rect class="w wv strong" x="270" y="62" width="6" height="20"/>
+      <rect class="w wr strong" x="280" y="62" width="6" height="20"/>
+      <rect class="w wgo strong" x="296" y="62" width="6" height="20"/>
+      <rect class="k" x="250" y="62" width="58" height="20" rx="9"/>
+      <text class="cap" x="279" y="50" text-anchor="middle">4.7 kΩ ±5%</text>
+      <g transform="translate(216 72) rotate(20)"><path class="k" d="M0 0 V10"/><rect class="k" x="-6" y="10" width="12" height="4" rx="2" style="fill:var(--paper)"/><rect class="k" x="-4.5" y="14" width="9" height="50" rx="4.5"/></g>
+      <g transform="translate(342 72) rotate(-20)"><rect class="w wr" x="-3.5" y="16" width="9" height="50" rx="4.5"/><path class="k" d="M0 0 V10"/><rect class="k" x="-6" y="10" width="12" height="4" rx="2" style="fill:var(--paper)"/><rect class="k" x="-4.5" y="14" width="9" height="50" rx="4.5"/></g>
       </svg>
     </a>
-    <div class="body">
+    <div class="txt">
       <h2><a href="multimeter.html">Multimeter Lab</a></h2>
       <p>A digital multimeter on an avionics bench. Drag the probes onto 11 aircraft and bench parts to measure voltage, resistance and continuity, then diagnose mystery faults.</p>
       <ul><li>Voltage across a part and to ground; reading a dead circuit</li><li>Resistance with the power off, lead zeroing and color codes</li><li>P-lead and ignition switch check, chafed wire, spark plug resistor</li></ul>
@@ -142,22 +363,37 @@ footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
       <a class="open" href="multimeter.html">Open Multimeter Lab</a>
     </div>
   </article>
-  <article class="card">
-    <a class="pic" href="venturi.html" aria-label="Open Venturi Lab">
-      <svg viewBox="0 0 400 210" role="img" aria-label="Converging-diverging nozzle colored by pressure, with manometer tubes">
-        <defs><linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#e04800"/><stop offset=".3" stop-color="#f2c230"/><stop offset=".42" stop-color="#22a6a0"/><stop offset=".65" stop-color="#2563c9"/><stop offset="1" stop-color="#1b2a6b"/></linearGradient></defs>
-        <g fill="#c9d3dc" stroke="#8f99a6"><rect x="46" y="16" width="12" height="70" rx="2"/><rect x="94" y="16" width="12" height="70" rx="2"/><rect x="144" y="16" width="12" height="70" rx="2"/><rect x="204" y="16" width="12" height="70" rx="2"/><rect x="264" y="16" width="12" height="70" rx="2"/><rect x="324" y="16" width="12" height="70" rx="2"/></g>
-        <g fill="#2563c9"><rect x="47" y="21" width="10" height="65"/><rect x="95" y="28" width="10" height="58"/><rect x="145" y="50" width="10" height="36"/><rect x="205" y="66" width="10" height="20"/><rect x="265" y="74" width="10" height="12"/><rect x="325" y="79" width="10" height="7"/></g>
-        <g stroke="#2563c9" stroke-width="3"><line x1="52" y1="86" x2="52" y2="94"/><line x1="100" y1="86" x2="100" y2="104"/><line x1="150" y1="86" x2="150" y2="124"/><line x1="210" y1="86" x2="210" y2="118"/><line x1="270" y1="86" x2="270" y2="112"/><line x1="330" y1="86" x2="330" y2="108"/></g>
-        <path d="M30 94 C 90 94 118 128 150 128 C 192 128 262 110 362 106 L362 194 C 262 190 192 172 150 172 C 118 172 90 206 30 206 Z" fill="url(#vg)"/>
-        <path d="M30 94 C 90 94 118 128 150 128 C 192 128 262 110 362 106" fill="none" stroke="#5d6672" stroke-width="7"/><path d="M30 206 C 90 206 118 172 150 172 C 192 172 262 190 362 194" fill="none" stroke="#5d6672" stroke-width="7"/>
-        <rect x="362" y="110" width="34" height="80" fill="#1b2a6b" opacity=".45"/>
-        <line x1="150" y1="122" x2="150" y2="178" stroke="#111418" stroke-width="2" stroke-dasharray="4 3"/>
-        <g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"><path d="M50 130h6M60 160h6M80 145h6M108 138h7M118 160h7M168 144h12M176 156h12M220 136h18M236 166h18M280 128h22M300 152h22M330 140h24M372 150h20"/></g>
-        <text x="150" y="196" text-anchor="middle" font-family="Geist,system-ui,sans-serif" font-size="13" font-weight="700" fill="#111418">M = 1</text>
+
+  <article class="plate">
+    <a class="fig" href="venturi.html" aria-label="Open Venturi Lab">
+      <svg viewBox="0 0 400 180" role="img" aria-label="Converging-diverging nozzle in section with streamlines, manometer tubes showing static pressure falling along the duct, and Mach 1 at the throat">
+      <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#e8590c"/><stop offset=".3" stop-color="#f0b429"/><stop offset=".42" stop-color="#22a6a0"/><stop offset=".7" stop-color="#2f6fd0"/><stop offset="1" stop-color="#23338a"/></linearGradient></defs>
+      <path class="w" style="fill:url(#pg)" transform="translate(2 1.5)" d="M24 66 C84 66 112 96 150 96 C200 96 280 82 376 78 L376 146 C280 142 200 128 150 128 C112 128 84 158 24 158 Z"/>
+      <line class="c" x1="8" y1="112" x2="394" y2="112"/>
+      <path class="t" d="M24 140.5 L32 140.4 L40 140.1 L48 139.5 L56 138.6 L64 137.6 L72 136.2 L80 134.7 L88 132.9 L96 131 L104 129.1 L112 127.2 L120 125.4 L128 123.9 L136 122.7 L144 122.1 L152 121.9 L160 122 L168 122.2 L176 122.5 L184 122.9 L192 123.3 L200 123.7 L208 124.2 L216 124.7 L224 125.2 L232 125.7 L240 126.2 L248 126.7 L256 127.2 L264 127.7 L272 128.2 L280 128.7 L288 129.2 L296 129.7 L304 130.1 L312 130.5 L320 130.9 L328 131.3 L336 131.7 L344 132 L352 132.3 L360 132.6 L368 132.9 L376 133.1"/>
+      <path class="t" d="M24 125.8 L32 125.7 L40 125.6 L48 125.3 L56 124.9 L64 124.4 L72 123.7 L80 123 L88 122.1 L96 121.2 L104 120.3 L112 119.3 L120 118.5 L128 117.7 L136 117.2 L144 116.9 L152 116.8 L160 116.9 L168 116.9 L176 117.1 L184 117.3 L192 117.5 L200 117.7 L208 117.9 L216 118.1 L224 118.4 L232 118.6 L240 118.9 L248 119.1 L256 119.4 L264 119.6 L272 119.9 L280 120.1 L288 120.3 L296 120.6 L304 120.8 L312 121 L320 121.2 L328 121.4 L336 121.5 L344 121.7 L352 121.8 L360 122 L368 122.1 L376 122.2"/>
+      <path class="t" d="M24 98.2 L32 98.3 L40 98.4 L48 98.7 L56 99.1 L64 99.6 L72 100.3 L80 101 L88 101.9 L96 102.8 L104 103.7 L112 104.7 L120 105.5 L128 106.3 L136 106.8 L144 107.1 L152 107.2 L160 107.1 L168 107.1 L176 106.9 L184 106.7 L192 106.5 L200 106.3 L208 106.1 L216 105.9 L224 105.6 L232 105.4 L240 105.1 L248 104.9 L256 104.6 L264 104.4 L272 104.1 L280 103.9 L288 103.7 L296 103.4 L304 103.2 L312 103 L320 102.8 L328 102.6 L336 102.5 L344 102.3 L352 102.2 L360 102 L368 101.9 L376 101.8"/>
+      <path class="t" d="M24 83.5 L32 83.6 L40 83.9 L48 84.5 L56 85.4 L64 86.4 L72 87.8 L80 89.3 L88 91.1 L96 93 L104 94.9 L112 96.8 L120 98.6 L128 100.1 L136 101.3 L144 101.9 L152 102.1 L160 102 L168 101.8 L176 101.5 L184 101.1 L192 100.7 L200 100.3 L208 99.8 L216 99.3 L224 98.8 L232 98.3 L240 97.8 L248 97.3 L256 96.8 L264 96.3 L272 95.8 L280 95.3 L288 94.8 L296 94.3 L304 93.9 L312 93.5 L320 93.1 L328 92.7 L336 92.3 L344 92 L352 91.7 L360 91.4 L368 91.1 L376 90.9"/>
+      <path class="h" d="M24 57 C84 57 112 87 150 87 C200 87 280 73 376 69 L376 78 C280 82 200 96 150 96 C112 96 84 66 24 66 Z"/><path class="k" d="M24 57 C84 57 112 87 150 87 C200 87 280 73 376 69 L376 78 C280 82 200 96 150 96 C112 96 84 66 24 66 Z"/>
+      <path class="h" d="M24 167 C84 167 112 137 150 137 C200 137 280 151 376 155 L376 146 C280 142 200 128 150 128 C112 128 84 158 24 158 Z"/><path class="k" d="M24 167 C84 167 112 137 150 137 C200 137 280 151 376 155 L376 146 C280 142 200 128 150 128 C112 128 84 158 24 158 Z"/>
+      <rect class="w wb strong" x="47.5" y="10" width="6" height="49"/>
+      <path class="t" d="M46.5 59 V5 M53.5 59 V5"/><path class="k thin" d="M46.5 10 H53.5"/>
+      <rect class="w wb strong" x="97.5" y="18" width="6" height="55.9"/>
+      <path class="t" d="M96.5 73.9 V5 M103.5 73.9 V5"/><path class="k thin" d="M96.5 18 H103.5"/>
+      <rect class="w wb strong" x="147.5" y="42" width="6" height="45"/>
+      <path class="t" d="M146.5 87 V5 M153.5 87 V5"/><path class="k thin" d="M146.5 42 H153.5"/>
+      <rect class="w wb strong" x="217.5" y="55" width="6" height="27.2"/>
+      <path class="t" d="M216.5 82.2 V5 M223.5 82.2 V5"/><path class="k thin" d="M216.5 55 H223.5"/>
+      <rect class="w wb strong" x="297.5" y="60" width="6" height="14.1"/>
+      <path class="t" d="M296.5 74.1 V5 M303.5 74.1 V5"/><path class="k thin" d="M296.5 60 H303.5"/>
+      <rect class="w wb strong" x="359.5" y="63" width="6" height="6.7"/>
+      <path class="t" d="M358.5 69.7 V5 M365.5 69.7 V5"/><path class="k thin" d="M358.5 63 H365.5"/>
+      <path class="k thin" d="M150 98 V126" style="stroke-dasharray:3 3"/>
+      <text class="cap rm" x="150" y="156" text-anchor="middle">M = 1</text>
+      <path class="t" d="M4 92 h14 M4 132 h14"/><path class="ah" d="M15 89 l5 3 l-5 3 M15 129 l5 3 l-5 3"/>
       </svg>
     </a>
-    <div class="body">
+    <div class="txt">
       <h2><a href="venturi.html">Venturi Lab</a></h2>
       <p>Subsonic, sonic and supersonic flow through a venturi and a nozzle, from a real compressible-flow model. Lower the back pressure and watch pressure trade against velocity, the throat choke at Mach 1, and shocks form.</p>
       <ul><li>The area–velocity rule: why supersonic flow speeds up in a diverging duct</li><li>Choking, the 0.528 critical pressure ratio, normal shocks and shock diamonds</li><li>Carburetor venturi, inlets, diffusers, nozzle guide vanes and exhaust nozzles</li></ul>
@@ -167,7 +403,14 @@ footer{padding-block:6px 36px;color:var(--muted);font-size:14px;max-width:80ch}
   </article>
 </main>
 
-<footer>Notes paraphrase FAA-H-8083-30B (General) and FAA-H-8083-32B (Powerplant) and point to their chapter and section headings. The models are generic and simplified for study. Limits and procedures on the job come from the manufacturer's manuals. This is an independent study aid, not an official FAA or school resource.</footer>
+<footer class="tblock">
+  <div class="tb">
+    <div><b>Title</b><span class="nm">A&amp;P Study Lab</span></div>
+    <div><b>References</b>Notes paraphrase FAA-H-8083-30B (General) and FAA-H-8083-32B (Powerplant) and point to their chapter and section headings.</div>
+    <div><b>Scale</b>None. The models are generic and simplified for study.</div>
+    <div><b>Note</b>Limits and procedures on the job come from the manufacturer's manuals. This is an independent study aid, not an official FAA or school resource.</div>
+  </div>
+</footer>
 </div>
 </body>
 </html>
