@@ -127,6 +127,13 @@ h2 a:hover{color:var(--acc)}
 .jump a:hover{border-color:var(--acc);color:var(--acc)}
 .open{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;margin-top:4px;border-radius:4px;border:1px solid var(--head);color:var(--head);font-size:15px;font-weight:600;text-decoration:none;align-self:flex-start}
 .open:hover{background:var(--head);color:var(--paper)}
+.plate.wide{grid-column:1/-1;flex-direction:row}
+.plate.wide .fig{flex:0 0 54%;margin:10px 0 10px 10px;display:flex;align-items:center}
+.plate.wide .txt{padding:18px 22px 20px}
+.fig .sm{font:600 8.5px Geist,system-ui,sans-serif;fill:var(--d1)}
+.fig .sm2{font:500 9.5px Geist,system-ui,sans-serif;fill:var(--d2)}
+.fig .cq{font:italic 500 13.5px "Bodoni Moda",Georgia,serif;fill:var(--head)}
+.fig .miss{fill:none;stroke:var(--wo);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- title block ---- */
 .tblock{max-width:1000px;margin:clamp(36px,5vw,56px) auto 0;padding-bottom:max(36px,env(safe-area-inset-bottom,0px))}
@@ -139,6 +146,8 @@ h2 a:hover{color:var(--acc)}
 @media (max-width:860px){
   .plates{grid-template-columns:minmax(0,1fr);max-width:560px}
   .plates::before{display:none}
+  .plate.wide{flex-direction:column}
+  .plate.wide .fig{flex:none;margin:10px 10px 0}
   .tb{grid-template-columns:1fr 1fr}
   .tb>div:nth-child(3){border-left:0}
   .tb>div:nth-child(n+3){border-top:1px solid var(--line)}
@@ -173,7 +182,7 @@ h2 a:hover{color:var(--acc)}
   <div class="zones v r" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
   <div class="sheet-in">
     <h1>A&amp;P Study Lab</h1>
-    <p class="lede">Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, watch air go supersonic through a nozzle, and work a meter on aircraft parts. Notes follow the FAA handbooks.</p>
+    <p class="lede">Hands-on models for the Powerplant and General oral and practical. Click into engine parts, run the engines, watch air go supersonic through a nozzle, work a meter on aircraft parts, and drill oral-exam flashcards. Notes follow the FAA handbooks.</p>
     <figure class="draw" style="margin-bottom:0">
       <svg class="eng" viewBox="0 0 1000 350" role="img" aria-label="Line drawing of a turbofan in half section: the top half cut open to show the fan, compressor, combustor and turbines, the bottom half the outside of the engine">
       <defs><pattern id="hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hl"/></pattern><radialGradient id="flame"><stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff7a2e" stop-opacity=".8"/><stop offset="1" stop-color="#e04800" stop-opacity="0"/></radialGradient><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L7 4 L0 7" class="ahd"/></marker></defs>
@@ -399,6 +408,67 @@ h2 a:hover{color:var(--acc)}
       <ul><li>The area–velocity rule: why supersonic flow speeds up in a diverging duct</li><li>Choking, the 0.528 critical pressure ratio, normal shocks and shock diamonds</li><li>Carburetor venturi, inlets, diffusers, nozzle guide vanes and exhaust nozzles</li></ul>
       <div class="jump"><span>Jump to</span><a href="venturi.html#subsonic">Subsonic</a><a href="venturi.html#sonic">Sonic</a><a href="venturi.html#supersonic">Supersonic</a></div>
       <a class="open" href="venturi.html">Open Venturi Lab</a>
+    </div>
+  </article>
+
+  <article class="plate wide">
+    <a class="fig" href="powerplant-codes.html" aria-label="Open AJ's Powerplant Jeppesen Codes">
+      <svg viewBox="0 0 520 224" role="img" aria-label="A fanned stack of flashcards for code AM.III.H.K8, and five review boxes: cards marked 100% move one box to the right and wait longer, cards marked not yet go back to box 1">
+      <g transform="rotate(-10 112 104)"><rect class="k" x="28" y="48" width="168" height="112" rx="3" style="fill:var(--paper)"/><rect class="t" x="34" y="54" width="156" height="100" rx="1"/></g>
+      <g transform="rotate(-4.5 112 104)"><rect class="k" x="28" y="48" width="168" height="112" rx="3" style="fill:var(--paper)"/><rect class="t" x="34" y="54" width="156" height="100" rx="1"/></g>
+      <g transform="rotate(2 112 104)"><rect class="w wa" x="31" y="50.5" width="168" height="112" rx="3"/><rect class="k" x="28" y="48" width="168" height="112" rx="3" style="fill:var(--paper)"/><path class="t" d="M34 68 H190 M92 54 V68 M162 54 V68"/><rect class="t" x="34" y="54" width="156" height="100" rx="1"/><text class="sm" x="39" y="64.5">AM.III.H.K8</text><text class="sm" x="167" y="64.5">Q108</text><text class="cq" x="112" y="108" text-anchor="middle">What does an impulse</text><text class="cq" x="112" y="124" text-anchor="middle">coupling do?</text></g>
+      <text class="cap" x="112" y="196" text-anchor="middle">Say it out loud, then flip</text>
+      <rect class="w wo" x="249" y="110" width="40" height="42"/>
+      <path class="t" d="M253.0 147 L255.5 104"/>
+      <path class="t" d="M258.0 147 L260.5 104"/>
+      <path class="t" d="M263.0 147 L265.5 104"/>
+      <path class="t" d="M268.0 147 L270.5 104"/>
+      <path class="t" d="M273.0 147 L275.5 104"/>
+      <path class="t" d="M278.0 147 L280.5 104"/>
+      <path class="t" d="M283.0 147 L285.5 104"/>
+      <path class="k" d="M246 96 V150 H290 V96"/>
+      <text class="num" x="268.0" y="167" text-anchor="middle">1</text><text class="sm2" x="268.0" y="180" text-anchor="middle">today</text>
+      <rect class="w wa" x="303" y="110" width="40" height="42"/>
+      <path class="t" d="M307.0 147 L309.5 104"/>
+      <path class="t" d="M314.5 147 L317.0 104"/>
+      <path class="t" d="M322.0 147 L324.5 104"/>
+      <path class="t" d="M329.5 147 L332.0 104"/>
+      <path class="t" d="M337.0 147 L339.5 104"/>
+      <path class="k" d="M300 96 V150 H344 V96"/>
+      <text class="num" x="322.0" y="167" text-anchor="middle">2</text><text class="sm2" x="322.0" y="180" text-anchor="middle">1 day</text>
+      <rect class="w wb" x="357" y="110" width="40" height="42"/>
+      <path class="t" d="M361.0 147 L363.5 104"/>
+      <path class="t" d="M371.0 147 L373.5 104"/>
+      <path class="t" d="M381.0 147 L383.5 104"/>
+      <path class="t" d="M391.0 147 L393.5 104"/>
+      <path class="k" d="M354 96 V150 H398 V96"/>
+      <text class="num" x="376.0" y="167" text-anchor="middle">3</text><text class="sm2" x="376.0" y="180" text-anchor="middle">3 days</text>
+      <rect class="w wb" x="411" y="110" width="40" height="42"/>
+      <path class="t" d="M415.0 147 L417.5 104"/>
+      <path class="t" d="M430.0 147 L432.5 104"/>
+      <path class="t" d="M445.0 147 L447.5 104"/>
+      <path class="k" d="M408 96 V150 H452 V96"/>
+      <text class="num" x="430.0" y="167" text-anchor="middle">4</text><text class="sm2" x="430.0" y="180" text-anchor="middle">1 week</text>
+      <rect class="w wb" x="465" y="110" width="40" height="42"/>
+      <path class="t" d="M469.0 147 L471.5 104"/>
+      <path class="t" d="M499.0 147 L501.5 104"/>
+      <path class="k" d="M462 96 V150 H506 V96"/>
+      <text class="num" x="484.0" y="167" text-anchor="middle">5</text><text class="sm2" x="484.0" y="180" text-anchor="middle">2 weeks</text>
+      <path class="k thin" d="M272.0 90 C280.0 66 310.0 66 318.0 88"/><path class="ah" d="M313.5 83.5 L318.0 89 L320.0 82"/>
+      <path class="k thin" d="M326.0 90 C334.0 66 364.0 66 372.0 88"/><path class="ah" d="M367.5 83.5 L372.0 89 L374.0 82"/>
+      <path class="k thin" d="M380.0 90 C388.0 66 418.0 66 426.0 88"/><path class="ah" d="M421.5 83.5 L426.0 89 L428.0 82"/>
+      <path class="k thin" d="M434.0 90 C442.0 66 472.0 66 480.0 88"/><path class="ah" d="M475.5 83.5 L480.0 89 L482.0 82"/>
+      <text class="cap rm" x="295.0" y="64" text-anchor="middle">100%</text>
+      <path class="miss" d="M484.0 186 C444.0 204 308.0 204 268.0 186"/><path class="miss" d="M274.0 192 L268.0 186 L267.0 194"/>
+      <text class="cap" x="376.0" y="218" text-anchor="middle">Not yet: back to box 1</text>
+      </svg>
+    </a>
+    <div class="txt">
+      <h2><a href="powerplant-codes.html">AJ's Powerplant Jeppesen Codes</a></h2>
+      <p>187 flashcards for the 21 Powerplant ACS codes missed on the written, with the Jeppesen answers and FAA-H-8083-32B backing. Say each answer out loud, flip the card, and check yourself against "Say it like this."</p>
+      <ul><li>A smart cycle: cards you mark 100% come back less often, and missed ones come back in a few cards</li><li>Filter by subject or ACS code, star cards, search the deck and listen to answers</li><li>A focus timer with short and long breaks</li></ul>
+      <div class="jump"><span>Jump to</span><a href="powerplant-codes.html#M">Propellers</a><a href="powerplant-codes.html#H">Ignition and starting</a><a href="powerplant-codes.html#B">Turbine engines</a></div>
+      <a class="open" href="powerplant-codes.html">Open the flashcards</a>
     </div>
   </article>
 </main>

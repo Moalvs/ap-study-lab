@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="187 Powerplant oral-exam flashcards for 21 ACS codes, with Jeppesen answers and FAA-H-8083-32B backing, a spoken version of every answer, a smart review cycle and a focus timer.">
+<meta property="og:title" content="AJ's Powerplant Jeppesen Codes">
+<meta property="og:description" content="187 Powerplant oral-exam flashcards with Jeppesen answers and FAA-H-8083-32B backing, a smart review cycle and a focus timer.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f3f73">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>AJ's Powerplant Jeppesen Codes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE study coach for the Powerplant oral: plain, encouraging, no fluff
+   IDEA the drawing card: each flashcard is a vellum card with a title-block strip (ACS code, topic, question number)
+   PICTURE question in Bodoni on the front; Jeppesen answer and handbook backing on the back; "Say it like this" in an amber callout below
+   COLOUR aluminium ground, navy ink, blueprint blue for confident, amber for learning, safety orange for not yet
+   TYPE Bodoni Moda (title, questions, notes) + Geist (answers and controls)
+   LAYOUT laptop: study column left, progress panel right; phone: stacked, rating bar sticks to the bottom */
+:root{color-scheme:light;--bg:#e4e7ea;--panel:#fff;--paper:#fbfbfa;--ink:#111418;--muted:#4e5661;--line:#d0d4da;--head:#15264a;--acc:#e04800;--amb:#fff3cf;--ambl:#dca100;--chip:#f1f3f5;
+  --bp:#1f3f73;--on-bp:#fff;--conf:#1f3f73;--learn:#dca100;--new:#c9cfd6;--miss:#e04800;--frame:#c3cad3}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111315;--panel:#1a1d21;--paper:#1e2227;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;
+  --bp:#8fb0e3;--on-bp:#0c1524;--conf:#7d9fd6;--learn:#d4a21c;--new:#3b4149;--miss:#ff6a2a;--frame:#3a414a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111315;--panel:#1a1d21;--paper:#1e2227;--ink:#e9ebee;--muted:#a2a9b3;--line:#2d3238;--head:#b4c8ef;--acc:#ff6a2a;--amb:#352a0e;--ambl:#a77d0c;--chip:#23272c;
+  --bp:#8fb0e3;--on-bp:#0c1524;--conf:#7d9fd6;--learn:#d4a21c;--new:#3b4149;--miss:#ff6a2a;--frame:#3a414a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{font-weight:550;background:var(--chip);border:1px solid var(--line);border-radius:8px;height:38px;padding:0 12px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--muted)}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+select{font-size:15px;font-weight:500;background:var(--chip);border:1px solid var(--line);border-radius:8px;height:38px;padding:0 10px;max-width:100%}
+input[type=search],textarea{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---- header ---- */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:calc(10px + env(safe-area-inset-top,0px)) 12px;padding-left:max(2vw,16px,env(safe-area-inset-left,0px));padding-right:max(2vw,16px,env(safe-area-inset-right,0px));background:var(--panel);border-bottom:1px solid var(--line);border-top:4px solid #1f3f73}
+.top>div:first-child{flex:1 1 420px}
+.home{display:inline-block;font-size:14px;font-weight:550;color:var(--muted);text-decoration:none;margin-bottom:2px}
+.home:hover{color:var(--acc)}
+h1{margin:0;font-family:"Bodoni Moda",Georgia,serif;font-optical-sizing:auto;font-size:clamp(28px,2.6vw,34px);line-height:1.05;letter-spacing:-.005em;font-weight:500;color:var(--head)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:78ch}
+
+/* ---- pomodoro ---- */
+.pomo{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 5px;border:1px solid var(--line);border-radius:999px;background:var(--panel);flex:none}
+.pring{position:relative;width:42px;height:42px;padding:0;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--head)}
+.pring:hover{border:0;background:var(--chip)}
+.pring svg.r{position:absolute;inset:0;width:42px;height:42px;transform:rotate(-90deg)}
+.pring .trk{fill:none;stroke:var(--line);stroke-width:2}
+.pring .arc{fill:none;stroke:var(--bp);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .5s linear}
+.pomo[data-ph=short] .arc,.pomo[data-ph=long] .arc{stroke:var(--ambl)}
+.pring svg.i{width:16px;height:16px}
+.pring .pz{fill:currentColor;stroke:none}
+.ptxt{display:flex;flex-direction:column;line-height:1.05;min-width:4.4em}
+.ptime{font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.plab{font:italic 500 13px "Bodoni Moda",Georgia,serif;color:var(--muted)}
+.pdots{display:flex;gap:4px}
+.pdots i{width:6px;height:6px;border-radius:50%;border:1px solid var(--muted);opacity:.7}
+.pdots i.on{background:var(--bp);border-color:var(--bp);opacity:1}
+.pico{width:32px;height:32px;padding:0;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--muted)}
+.pico:hover{background:var(--chip);color:var(--ink);border:0}
+.pico svg.i{width:16px;height:16px}
+
+/* ---- layout ---- */
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;align-items:start}
+.study{padding:16px max(2vw,16px) 28px;display:flex;flex-direction:column;gap:12px;max-width:860px;width:100%;margin:0 auto}
+.panel{background:var(--panel);border-left:1px solid var(--line);padding:18px 22px 28px;position:sticky;top:0;max-height:100vh;overflow-y:auto;min-height:calc(100vh - 90px)}
+
+/* ---- deck bar ---- */
+.deckbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:2px;background:var(--chip)}
+.seg button{height:32px;border:0;background:transparent;border-radius:7px;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.deckbar select{flex:1 1 220px}
+.deckbar .tog{display:inline-flex;align-items:center;gap:6px}
+.deckbar .tog[aria-pressed=true] svg.i{fill:currentColor}
+.status{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--muted);min-height:22px}
+.status b{color:var(--ink);font-weight:600}
+.bar{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--bp);width:0;transition:width .3s ease}
+
+/* ---- toast ---- */
+.toast{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 8px 8px 14px;font-size:14px}
+.toast span{flex:1 1 200px}
+.toast button{height:32px}
+
+/* ---- the card ---- */
+.stage{position:relative;perspective:1800px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage.in{animation:cardin .22s ease-out}
+@keyframes cardin{from{opacity:0;transform:translateY(8px)}}
+.card{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.75,.2,1);cursor:pointer;border-radius:6px}
+.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;min-height:310px;box-shadow:0 1px 0 rgba(17,20,24,.04),0 8px 24px -16px rgba(17,20,24,.35)}
+.back{transform:rotateY(180deg)}
+.frame{flex:1;display:flex;flex-direction:column;border:1px solid var(--frame);border-radius:2px}
+.back .frame{border-color:color-mix(in srgb,var(--bp) 45%,var(--frame))}
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;border-bottom:1px solid var(--frame);font-size:12.5px;color:var(--muted)}
+.strip>span{padding:6px 10px;border-left:1px solid var(--frame);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip>span:first-child{border-left:0;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.strip .qn{padding-right:46px;font-variant-numeric:tabular-nums}
+.cbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px clamp(18px,4vw,44px)}
+.q{margin:0;font-family:"Bodoni Moda",Georgia,serif;font-optical-sizing:auto;font-weight:500;font-size:clamp(24px,2.5vw,32px);line-height:1.18;color:var(--head);text-align:center;text-wrap:balance}
+.src{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.jans{margin:0;font-size:20px;font-weight:500;line-height:1.45;text-wrap:pretty}
+.hb{margin-top:16px;padding-top:12px;border-top:1px solid var(--frame)}
+.ans{margin:0;font-size:15.5px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.back.nojep .hb{margin-top:0;padding-top:0;border-top:0}
+.back.nojep .ans{font-size:18px;color:var(--ink)}
+.cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--frame);font-size:12.5px;color:var(--muted);min-height:38px}
+.cfoot .hint{margin-left:auto}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--muted);background:var(--chip)}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--new)}
+.tag.learn i{background:var(--learn)}.tag.conf i{background:var(--conf)}
+.tag.sup{border-color:var(--ambl);background:var(--amb);color:var(--ink)}
+.star{position:absolute;top:11px;right:11px;width:38px;height:31px;padding:0;border:0;border-left:1px solid var(--frame);border-radius:0 2px 0 0;background:transparent;display:grid;place-items:center;color:var(--muted);z-index:2}
+.star:hover{border:0;border-left:1px solid var(--frame);color:var(--ambl)}
+.star[aria-pressed=true]{background:transparent;color:var(--ambl)}
+.star[aria-pressed=true] svg.i{fill:currentColor}
+.swipe{position:absolute;top:50%;z-index:3;transform:translateY(-50%);font-weight:650;font-size:15px;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .12s;pointer-events:none}
+.swipe.r{left:18px;background:var(--bp);color:var(--on-bp)}
+.swipe.l{right:18px;background:var(--miss);color:#fff}
+.stage[data-sw=r] .swipe.r,.stage[data-sw=l] .swipe.l{opacity:1}
+
+/* ---- say it like this ---- */
+.say{border:1px solid var(--ambl);background:var(--amb);border-radius:10px;padding:12px 16px 14px}
+.sayh{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:4px}
+.say h2{margin:0;font:italic 500 21px/1.2 "Bodoni Moda",Georgia,serif;color:var(--head)}
+.say p{margin:0;font-size:17px;line-height:1.55}
+.say.wait{background:transparent;border-style:dashed;border-color:color-mix(in srgb,var(--ambl) 70%,transparent)}
+.say.wait p{color:var(--muted);font-size:15px}
+.listen{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:transparent;border-color:color-mix(in srgb,var(--ambl) 60%,var(--line))}
+.listen[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+
+/* ---- rating bar ---- */
+.rate{display:flex;gap:8px;align-items:stretch}
+.rate button{height:auto;min-height:52px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 10px;border-radius:10px;white-space:normal;line-height:1.2}
+.rate button small{font-size:12px;font-weight:500;opacity:.8}
+.rate kbd{font:500 11px Geist,system-ui,sans-serif;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.55;margin-left:6px}
+.rate .show{background:var(--ink);color:var(--panel);border-color:var(--ink);font-size:16px}
+.rate .r1{border-color:color-mix(in srgb,var(--miss) 70%,var(--line));color:var(--miss);background:var(--panel)}
+.rate .r1:hover{background:color-mix(in srgb,var(--miss) 8%,var(--panel))}
+.rate .r2{border-color:var(--ambl);background:var(--amb)}
+.rate .r3{background:var(--bp);color:var(--on-bp);border-color:var(--bp)}
+.rate .r3:hover{filter:brightness(1.12)}
+.rate .nav{flex:0 0 52px;padding:0}
+.keys{margin:0;font-size:12.5px;color:var(--muted)}
+.keys kbd{font:500 11.5px Geist,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--panel);color:var(--ink)}
+
+/* ---- round done / caught up ---- */
+.done{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:28px clamp(18px,4vw,40px);text-align:center}
+.done h2{margin:0 0 6px;font:500 30px/1.15 "Bodoni Moda",Georgia,serif;color:var(--head)}
+.done p{margin:0 auto 16px;max-width:52ch;color:var(--muted)}
+.done .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.done .acts .pri{background:var(--bp);color:var(--on-bp);border-color:var(--bp)}
+
+/* ---- panel ---- */
+.panel h2{margin:4px 0 4px;font:500 28px/1.08 "Bodoni Moda",Georgia,serif;letter-spacing:-.005em;color:var(--head)}
+.panel h3{margin:16px 0 4px;font-size:14px;color:var(--head)}
+.panel p{margin:0 0 10px}
+.panel .note{font-size:13px;color:var(--muted)}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--new);margin:8px 0 6px}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c)}
+.legend b{color:var(--ink);font-weight:600}
+.crow{display:grid;grid-template-columns:44px minmax(0,1fr) 64px 38px;align-items:center;gap:8px;width:100%;height:auto;min-height:34px;padding:4px 6px;border:0;border-radius:6px;background:transparent;text-align:left;font-weight:500;font-size:13.5px}
+.crow:hover{background:var(--chip);border:0}
+.crow[aria-current=true]{background:var(--chip);box-shadow:inset 3px 0 0 var(--bp)}
+.crow .ck{font-weight:650;font-variant-numeric:tabular-nums}
+.crow .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.crow .cb{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--new)}
+.crow .cb i{display:block;height:100%}
+.crow .cc{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+.arh{display:flex;align-items:baseline;gap:8px;margin:14px 0 2px;padding:0 6px}
+.arh b{font:600 13px Geist,system-ui,sans-serif;color:var(--head)}
+.arh span{font-size:13px;color:var(--head);font-weight:600}
+details{border-top:1px solid var(--line);margin-top:4px}
+details.last{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:12px 2px;font-weight:600;color:var(--head);display:flex;justify-content:space-between;align-items:center;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:400;color:var(--muted);line-height:1}
+details[open]>summary::after{content:"\2212"}
+details>div{padding:0 2px 14px}
+.flist{list-style:none;margin:8px 0 0;padding:0;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.flist li+li{border-top:1px solid var(--line)}
+.flist button{display:grid;grid-template-columns:40px minmax(0,1fr) 12px;gap:8px;align-items:center;width:100%;height:auto;padding:7px 10px;border:0;border-radius:0;background:transparent;text-align:left;font-weight:450;font-size:13.5px;white-space:normal;line-height:1.35}
+.flist button:hover{background:var(--chip);border:0}
+.flist .fn{font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+.flist .fd{width:9px;height:9px;border-radius:50%;background:var(--new)}
+.flist .fd.learn{background:var(--learn)}.flist .fd.conf{background:var(--conf)}
+.fcount{font-size:12.5px;color:var(--muted);margin-top:6px}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.setrow>span{font-size:13px;font-weight:600;color:var(--muted);flex:1 0 100%}
+.setrow .seg button{padding:0 10px}
+.danger{color:var(--miss)}
+.danger.arm{background:var(--miss);color:#fff;border-color:var(--miss)}
+textarea{min-height:70px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+.msg{font-size:13px;color:var(--muted);margin:6px 0 0}
+.how p{font-size:14px}
+.how ol{margin:0 0 10px;padding-left:20px;font-size:14px}
+.how li{margin:0 0 6px}
+
+@media (prefers-reduced-motion:reduce){
+  .card{transition:none}
+  .stage.in{animation:none}
+  .card.flipped{transform:none}
+  .back{transform:none}
+  .card .back{visibility:hidden}
+  .card.flipped .back{visibility:visible}
+  .card.flipped .front{visibility:hidden}
+}
+@media (max-width:980px){
+  .app{display:block}
+  .panel{position:static;max-height:none;min-height:0;border-left:0;border-top:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  .study{padding-bottom:12px}
+  .rate{position:sticky;bottom:0;z-index:5;margin:0 calc(-1 * max(2vw,16px));padding:10px max(2vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .top{gap:10px}
+  .top>div:first-child{flex-basis:100%}
+  .top p{display:none}
+  .pomo{flex:1 1 100%;justify-content:flex-start;gap:8px;padding:3px 6px 3px 3px}
+  .pring,.pring svg.r{width:36px;height:36px}
+  .ptime{font-size:17px}
+  .pomo .pdots{margin-left:auto}
+  .deckbar select{order:5;flex-basis:100%}
+  .deckbar .tog{width:38px;padding:0;justify-content:center}
+  .deckbar .tog .tl{display:none}
+  .seg{flex:1}.seg button{flex:1}
+  .rate kbd{display:none}
+  .rate button small{font-size:11.5px}
+  .strip{grid-template-columns:auto minmax(0,1fr) auto}
+  .strip .tp{font-size:12px}
+  .face{min-height:260px;padding:7px}
+  .star{top:8px;right:8px}
+  .cbody{padding:20px 16px}
+  .jans{font-size:17.5px}
+  .ans{font-size:14.5px}
+  .back.nojep .ans{font-size:16.5px}
+  .say p{font-size:16px}
+  .keys,.cfoot .hint{display:none}
+  .rate button{min-height:50px;padding:6px 6px;font-size:14px}
+  .rate .nav{flex-basis:44px}
+  .seg button{padding:0 10px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.1 5.6.8-4.05 3.95.96 5.6L12 16.6l-5.01 2.64.96-5.6L3.9 9.7l5.6-.8z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="pz" d="M8.5 5.8v12.4L18.4 12z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect class="pz" x="7" y="6" width="3.6" height="12" rx="1"/><rect class="pz" x="13.4" y="6" width="3.6" height="12" rx="1"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.8 12a7.2 7.2 0 1 0 2.1-5.1M4.6 4.4v3.9h3.9"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6.5 6.5l7.5 5.5-7.5 5.5zM17.5 6.5v11"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.4L12 5.8v12.4l-4.6-3.7H4zM15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.7a7.6 7.6 0 0 1 0 10.6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M4 7h3.2c2 0 3.2 1 4.3 2.8l1 1.6c1.1 1.8 2.3 2.8 4.3 2.8H20M17.4 11.6L20 14.2l-2.6 2.6M4 17h3.2c1.4 0 2.4-.5 3.2-1.4M13.6 8.4c.8-.9 1.8-1.4 3.2-1.4H20M17.4 4.4L20 7l-2.6 2.6"/></symbol>
+</svg>
+
+<header class="top">
+  <div>
+    <a class="home" href="index.html">← A&amp;P Study Lab</a>
+    <h1>AJ's Powerplant Jeppesen Codes</h1>
+    <p>187 oral-exam flashcards for the 21 Powerplant ACS codes missed on the written. Each card has the Jeppesen answer with its JSPT page, backed by FAA-H-8083-32B.</p>
+  </div>
+  <div class="pomo" id="pomo" data-ph="focus" role="group" aria-label="Pomodoro focus timer">
+    <button class="pring" id="pPlay" aria-label="Start focus timer">
+      <svg class="r" viewBox="0 0 42 42" aria-hidden="true"><circle class="trk" cx="21" cy="21" r="18.5"/><circle class="arc" id="pArc" cx="21" cy="21" r="18.5" pathLength="100"/></svg>
+      <svg class="i" aria-hidden="true"><use href="#i-play" id="pIco"/></svg>
+    </button>
+    <div class="ptxt"><span class="ptime" id="pTime">25:00</span><span class="plab" id="pLab">Focus</span></div>
+    <span class="pdots" id="pDots" title="Focus blocks this cycle"><i></i><i></i><i></i><i></i></span>
+    <button class="pico" id="pReset" aria-label="Reset timer"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg></button>
+    <button class="pico" id="pSkip" aria-label="Skip to break"><svg class="i" aria-hidden="true"><use href="#i-skip"/></svg></button>
+  </div>
+</header>
+
+<main class="app">
+  <section class="study" id="study" aria-label="Flashcards">
+    <div class="deckbar">
+      <div class="seg" role="group" aria-label="Study mode">
+        <button data-mode="smart" aria-pressed="true">Smart cycle</button>
+        <button data-mode="flip" aria-pressed="false">Flip through</button>
+      </div>
+      <select id="filter" aria-label="Which cards"></select>
+      <button class="tog" id="starOnly" aria-pressed="false" aria-label="Starred cards only"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span class="tl">Starred</span></button>
+      <button class="tog" id="shuffle" aria-pressed="false" aria-label="Shuffle"><svg class="i" aria-hidden="true"><use href="#i-shuffle"/></svg><span class="tl">Shuffle</span></button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button id="toastAct" hidden></button><button id="toastX" aria-label="Dismiss">Close</button></div>
+
+    <div id="studyArea">
+      <div class="stage" id="stage">
+        <div class="card" id="card" role="button" tabindex="0" aria-label="Flashcard. Press Space to flip.">
+          <div class="face front" id="front">
+            <div class="frame">
+              <div class="strip"><span class="cd"></span><span class="tp"></span><span class="qn"></span></div>
+              <div class="cbody"><p class="q" id="qText"></p></div>
+              <div class="cfoot"><span class="tag" id="stTag"><i></i><span></span></span><span class="tag sup" id="supTag" title="Not in the Jeppesen list; added to cover part of this code the book questions skip" hidden>Supplemental</span><span class="hint">Say it out loud, then flip</span></div>
+            </div>
+          </div>
+          <div class="face back" id="back" aria-hidden="true">
+            <div class="frame">
+              <div class="strip"><span class="cd"></span><span class="tp"></span><span class="qn"></span></div>
+              <div class="cbody"><p class="src" id="jLab"></p><p class="jans" id="jText"></p><div class="hb"><p class="src" id="hbRef"></p><p class="ans" id="hbText"></p></div></div>
+              <div class="cfoot"><span id="jRef"></span><span class="hint">Rate yourself below</span></div>
+            </div>
+          </div>
+        </div>
+        <button class="star" id="star" aria-pressed="false" aria-label="Star this card"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg></button>
+        <span class="swipe r" aria-hidden="true">100%</span><span class="swipe l" aria-hidden="true">Not yet</span>
+      </div>
+    </div>
+    <div class="done" id="done" hidden></div>
+
+    <section class="say wait" id="say">
+      <div class="sayh"><h2>Say it like this</h2><button class="listen" id="listen" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-sound"/></svg>Listen</button></div>
+      <p id="sayText">Answer out loud first. Then flip the card and check yourself against this.</p>
+    </section>
+
+    <div class="rate" id="rate"></div>
+    <p class="keys"><kbd>Space</kbd> flip &nbsp; <kbd>1</kbd> not yet &nbsp; <kbd>2</kbd> almost &nbsp; <kbd>3</kbd> 100% &nbsp; <kbd>S</kbd> star &nbsp; <kbd>L</kbd> listen &nbsp; <kbd>←</kbd> <kbd>→</kbd> move &nbsp; <kbd>P</kbd> timer</p>
+  </section>
+
+  <aside class="panel" aria-label="Progress and settings">
+    <h2>Progress</h2>
+    <div class="stack" id="ovBar"></div>
+    <div class="legend" id="ovLeg"></div>
+    <p class="note" style="margin-top:10px">Pick a code to study only its cards.</p>
+    <div id="codes"></div>
+
+    <details id="findBox" style="margin-top:14px">
+      <summary>Find a card</summary>
+      <div>
+        <input type="search" id="find" placeholder="Search questions and answers" aria-label="Search cards">
+        <ul class="flist" id="flist"></ul>
+        <p class="fcount" id="fcount"></p>
+      </div>
+    </details>
+    <details class="how">
+      <summary>How the smart cycle works</summary>
+      <div>
+        <p>After you flip a card, rate how well you said it:</p>
+        <ol>
+          <li><b>Not yet</b> sends it back to box 1. It comes back after a few more cards in the same round.</li>
+          <li><b>Almost</b> keeps it in the learning pile. It comes back once more this round and again tomorrow.</li>
+          <li><b>100% confident</b> moves it up a box, and each box waits longer: tomorrow, 3 days, a week, then two weeks. A new card you already know starts at 3 days.</li>
+        </ol>
+        <p>Each round puts the weakest due cards first and mixes in a few new ones. A card counts as confident once it reaches box 3.</p>
+        <p class="note">Progress is saved in this browser. To carry it to your phone or another computer, use Settings.</p>
+      </div>
+    </details>
+    <details class="last">
+      <summary>Settings</summary>
+      <div>
+        <div class="setrow"><span>Cards per round</span><div class="seg" id="setRound" role="group" aria-label="Cards per round"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="50">50</button></div></div>
+        <div class="setrow"><span>Focus timer</span><div class="seg" id="setPomo" role="group" aria-label="Focus and break lengths"><button data-v="25">25 / 5 min</button><button data-v="50">50 / 10 min</button></div><button id="setSound" aria-pressed="true">Chime on</button></div>
+        <div class="setrow"><span>Move progress to another device</span><button id="copyCode">Copy progress code</button><button id="showLoad">Paste a code</button></div>
+        <div id="loadBox" hidden><textarea id="loadText" aria-label="Progress code"></textarea><div class="setrow" style="margin-top:6px"><button id="loadGo">Load progress</button></div></div>
+        <p class="msg" id="setMsg" role="status"></p>
+        <div class="setrow" style="margin-top:14px"><span>Start over</span><button class="danger" id="resetAll">Reset all progress</button></div>
+      </div>
+    </details>
+  </aside>
+</main>
+
+<script src="powerplant-codes-data.js"></script>
+<script>
+(() => {
+'use strict';
+const D = window.PP_DECK, CARDS = D.cards, BYN = new Map(CARDS.map(c => [c.n, c]));
+const AREA = Object.fromEntries(D.areas.map(a => [a.id, a])), CODE = Object.fromEntries(D.codes.map(k => [k.k, k]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const IV = [0, 0, 1, 3, 7, 14];                      // days until due, by box
+const KEY = 'ppc.v1', PKEY = 'ppc.pomo.v1';
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+/* ---------- saved state ---------- */
+let S = load(KEY) || {};
+S.c = S.c && typeof S.c === 'object' ? S.c : {};
+S.set = Object.assign({ round: 20, pomo: '25', sound: 1, mode: 'smart', filter: 'all', starOnly: 0, shuffle: 0 }, S.set || {});
+let stars = new Set(Array.isArray(S.star) ? S.star : []);
+const persist = () => { S.star = [...stars]; store(KEY, S); };
+const today = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); };
+const dayDate = n => { const off = new Date().getTimezoneOffset() * 6e4; return new Date(n * 864e5 + off + 12 * 36e5); };
+const box = n => (S.c[n] && S.c[n].b) || 0;
+const status = n => { const b = box(n); return b === 0 ? 'new' : b >= 3 ? 'conf' : 'learn'; };
+const STLAB = { new: 'New', learn: 'Learning', conf: 'Confident' };
+const hbLabel = c => { let r = c.hr || ''; if (/^\d/.test(r)) r = 'p. ' + r; return (/^(p\.|Ch\.)/.test(r) ? 'FAA-H-8083-32B, ' : '') + r + (c.hs ? ' (summary)' : ''); };
+const inFilter = c => {
+  const f = S.set.filter;
+  if (f !== 'all' && (f.length === 1 ? c.a !== f : c.k !== f)) return false;
+  return !S.set.starOnly || stars.has(c.n);
+};
+const filtered = () => CARDS.filter(inFilter);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const days = d => d <= 0 ? 'today' : d === 1 ? 'tomorrow' : d === 7 ? 'in a week' : d === 14 ? 'in 2 weeks' : `in ${d} days`;
+
+/* ---------- grading ---------- */
+function nextBox(n, r) {
+  const b = box(n);
+  if (r === 1) return 1;
+  if (r === 2) return b === 0 ? 1 : Math.max(1, Math.min(b, 2));
+  return b === 0 ? 3 : Math.min(5, b + 1);
+}
+function grade(n, r) {
+  const t = today(), rec = S.c[n] || { b: 0, d: t, r: 0, l: 0 };
+  rec.b = nextBox(n, r);
+  rec.d = r === 1 ? t : r === 2 ? t + 1 : t + IV[rec.b];
+  if (r === 1) rec.l = (rec.l || 0) + 1;
+  rec.r = (rec.r || 0) + 1; rec.t = r;
+  S.c[n] = rec; persist();
+}
+
+/* ---------- session state ---------- */
+let mode = S.set.mode === 'flip' ? 'flip' : 'smart';
+let round = null, flipList = [], idx = 0, flipped = false, focusN = null;
+
+function buildRound(opts = {}) {
+  const list = opts.only ? opts.only.map(n => BYN.get(n)) : filtered();
+  const t = today(), R = +S.set.round || 20;
+  let due = shuffle(list.filter(c => box(c.n) > 0 && (opts.cram || opts.only || S.c[c.n].d <= t)));
+  due.sort((a, b) => (box(a.n) - box(b.n)) || ((S.c[b.n].t === 1) - (S.c[a.n].t === 1)));
+  let fresh = list.filter(c => box(c.n) === 0);
+  if (S.set.shuffle) shuffle(fresh);
+  const cap = opts.only ? Infinity : R;
+  const nNew = Math.min(fresh.length, Math.max(cap - due.length, Math.ceil(R / 4)));
+  due = due.slice(0, Math.max(0, cap - nNew));
+  fresh = fresh.slice(0, Math.max(0, cap - due.length));
+  const q = []; let i = 0, j = 0;
+  while (i < due.length || j < fresh.length) {
+    if (i < due.length) q.push(due[i++].n);
+    if (i < due.length) q.push(due[i++].n);
+    if (j < fresh.length) q.push(fresh[j++].n);
+  }
+  round = { q, total: q.length, ids: new Set(q), missed: new Set(), again: new Set(), counts: { 1: 0, 2: 0, 3: 0 } };
+}
+function buildFlip(keepN) {
+  flipList = filtered().map(c => c.n);
+  if (S.set.shuffle) shuffle(flipList);
+  const k = keepN != null ? flipList.indexOf(keepN) : -1;
+  idx = k >= 0 ? k : Math.min(idx, Math.max(0, flipList.length - 1));
+}
+const cur = () => mode === 'smart' ? (round && round.q[0]) : flipList[idx];
+
+/* ---------- rendering ---------- */
+const stage = $('stage'), card = $('card'), sayBox = $('say');
+function fillCard(c) {
+  const code = 'AM.III.' + c.k, topic = CODE[c.k].name, area = AREA[c.a].name;
+  card.querySelectorAll('.cd').forEach(e => e.textContent = code);
+  card.querySelectorAll('.tp').forEach(e => { e.textContent = topic; e.title = area + ': ' + topic; });
+  card.querySelectorAll('.qn').forEach(e => e.textContent = 'Q' + c.n);
+  $('qText').textContent = c.q;
+  $('back').classList.toggle('nojep', !c.je);
+  $('jLab').hidden = $('jText').hidden = !c.je;
+  $('jLab').textContent = c.je ? 'Jeppesen answer' + (c.j ? ', JSPT ' + c.j : '') : '';
+  $('jText').textContent = c.je || '';
+  $('hbRef').textContent = hbLabel(c);
+  $('hbText').textContent = c.h;
+  $('jRef').textContent = c.s ? 'Supplemental: not in the Jeppesen list' : '';
+  const s = status(c.n), tag = $('stTag');
+  tag.className = 'tag ' + s; tag.querySelector('span').textContent = STLAB[s];
+  $('supTag').hidden = !c.s;
+  const st = $('star'); st.setAttribute('aria-pressed', stars.has(c.n)); st.setAttribute('aria-label', stars.has(c.n) ? 'Unstar this card' : 'Star this card');
+}
+function setFlipped(v) {
+  flipped = v;
+  card.classList.toggle('flipped', v);
+  stage.classList.toggle('fl', v);
+  $('front').setAttribute('aria-hidden', v);
+  $('back').setAttribute('aria-hidden', !v);
+  card.setAttribute('aria-label', v ? 'Flashcard, answer side. Press Space to see the question.' : 'Flashcard, question side. Press Space to flip.');
+  const c = BYN.get(cur());
+  sayBox.classList.toggle('wait', !v);
+  $('sayText').textContent = v && c ? c.y : 'Answer out loud first. Then flip the card and check yourself against this.';
+  $('listen').hidden = !(v && 'speechSynthesis' in window);
+  stopSpeech();
+  renderRate();
+}
+function render(animate) {
+  const n = cur();
+  const empty = n == null;
+  $('studyArea').hidden = empty; sayBox.hidden = empty; $('rate').hidden = empty;
+  document.querySelector('.keys').hidden = empty;
+  $('done').hidden = !empty;
+  if (empty) { renderDone(); renderStatus(); return; }
+  fillCard(BYN.get(n));
+  if (animate && !RM.matches) { stage.classList.remove('in'); void stage.offsetWidth; stage.classList.add('in'); }
+  setFlipped(false);
+  renderStatus();
+}
+function rateLabel(n, r) {
+  if (r === 1) return mode === 'smart' ? 'back in a few cards' : 'back to box 1';
+  if (r === 2) return mode === 'smart' && round && !round.again.has(n) ? 'once more, then tomorrow' : 'tomorrow';
+  return days(IV[nextBox(n, 3)]);
+}
+function renderRate() {
+  const el = $('rate'), n = cur(); if (n == null) { el.innerHTML = ''; return; }
+  const nav = mode === 'flip';
+  const prev = nav ? `<button class="nav" data-act="prev" aria-label="Previous card"><svg class="i"><use href="#i-prev"/></svg></button>` : '';
+  const next = nav ? `<button class="nav" data-act="next" aria-label="Next card"><svg class="i"><use href="#i-next"/></svg></button>` : '';
+  el.innerHTML = prev + (flipped
+    ? `<button class="r1" data-r="1"><b>Not yet<kbd>1</kbd></b><small>${rateLabel(n, 1)}</small></button>` +
+      `<button class="r2" data-r="2"><b>Almost<kbd>2</kbd></b><small>${rateLabel(n, 2)}</small></button>` +
+      `<button class="r3" data-r="3"><b>100% confident<kbd>3</kbd></b><small>${rateLabel(n, 3)}</small></button>`
+    : `<button class="show" data-act="flip"><b>Show answer<kbd>Space</kbd></b></button>`) + next;
+}
+function renderStatus() {
+  const el = $('status');
+  if (mode === 'smart') {
+    if (!round || !round.total) { el.innerHTML = ''; return; }
+    const left = new Set(round.q);
+    let nw = 0, rv = 0; left.forEach(n => box(n) ? rv++ : nw++);
+    const pct = Math.round(100 * (round.total - left.size) / round.total);
+    el.innerHTML = left.size
+      ? `<span><b>${left.size}</b> left in this round</span><span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span>${nw} new, ${rv} review</span>`
+      : `<span><b>Round complete</b></span><span class="bar" aria-hidden="true"><i style="width:100%"></i></span>`;
+  } else {
+    if (!flipList.length) { el.innerHTML = ''; return; }
+    const pct = Math.round(100 * (idx + 1) / flipList.length);
+    el.innerHTML = `<span>Card <b>${idx + 1}</b> of ${flipList.length}</span><span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
+  }
+}
+function renderDone() {
+  const el = $('done'), f = S.set.filter, label = f === 'all' ? 'all 187 cards' : f.length === 1 ? AREA[f].name : 'AM.III.' + f;
+  const list = filtered();
+  if (!list.length) {
+    el.innerHTML = `<h2>No cards here yet</h2><p>${S.set.starOnly ? 'Star cards with the star in the corner of a card, or turn off Starred.' : 'Pick another set of cards.'}</p><div class="acts">${S.set.starOnly ? '<button class="pri" data-act="unstar">Show all cards</button>' : ''}</div>`;
+    return;
+  }
+  if (mode === 'flip') { el.innerHTML = ''; return; }
+  if (round && round.total) {
+    const conf = [...round.ids].filter(n => status(n) === 'conf').length, miss = round.missed.size;
+    el.innerHTML = `<h2>Round complete</h2><p>${round.total} card${round.total > 1 ? 's' : ''} done. ${conf} ${conf === 1 ? 'is' : 'are'} now confident${miss ? `, and ${miss} needed another try` : ''}.</p>` +
+      `<div class="acts"><button class="pri" data-act="next-round">Start next round</button>${miss ? `<button data-act="retry">Go over the ${miss} missed</button>` : ''}<button data-act="to-flip">Flip through ${esc(label)}</button></div>`;
+    return;
+  }
+  const t = today(), future = list.filter(c => box(c.n) > 0 && S.c[c.n].d > t).map(c => S.c[c.n].d);
+  const nextD = future.length ? Math.min(...future) : null;
+  const when = nextD != null ? ` The next card${future.filter(d => d === nextD).length > 1 ? 's come' : ' comes'} due ${nextD - t === 1 ? 'tomorrow' : dayDate(nextD).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}.` : '';
+  el.innerHTML = `<h2>All caught up</h2><p>Nothing is due in ${esc(label)} right now.${when}</p><div class="acts"><button class="pri" data-act="cram">Review these anyway</button><button data-act="to-flip">Flip through them</button></div>`;
+}
+
+/* ---------- actions ---------- */
+function flip() { if (cur() == null) return; setFlipped(!flipped); }
+function rate(r) {
+  const n = cur(); if (n == null || !flipped) return;
+  grade(n, r); pomoCount();
+  if (mode === 'smart') {
+    round.q.shift(); round.counts[r]++;
+    if (r === 1) { round.missed.add(n); round.q.splice(Math.min(3, round.q.length), 0, n); }
+    else if (r === 2 && !round.again.has(n)) { round.again.add(n); round.q.splice(Math.min(8, round.q.length), 0, n); }
+    if (round.q.length && round.q[0] === n && new Set(round.q).size > 1) { round.q.push(round.q.shift()); }
+  } else {
+    if (idx < flipList.length - 1) idx++; else { idx = 0; toast('That was the last card. Starting again from the top.'); }
+  }
+  render(true); renderProgress();
+}
+function step(d) {
+  if (mode !== 'flip' || !flipList.length) return;
+  idx = (idx + d + flipList.length) % flipList.length; render(true);
+}
+function setMode(m, keepN) {
+  mode = m; S.set.mode = m; persist();
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  if (m === 'smart') buildRound(); else buildFlip(keepN);
+  render(true);
+}
+function setFilter(f) {
+  S.set.filter = f; persist();
+  $('filter').value = f;
+  if (mode === 'smart') buildRound(); else { idx = 0; buildFlip(); }
+  render(true); renderProgress();
+}
+function toggleStar() {
+  const n = cur(); if (n == null) return;
+  stars.has(n) ? stars.delete(n) : stars.add(n); persist();
+  fillCard(BYN.get(n)); renderFind();
+}
+function openCard(n) {
+  const c = BYN.get(n); if (!c) return;
+  if (!inFilter(c)) { S.set.starOnly = 0; $('starOnly').setAttribute('aria-pressed', false); S.set.filter = 'all'; $('filter').value = 'all'; }
+  setMode('flip', n); renderProgress();
+  if (innerWidth <= 980) $('study').scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+/* ---------- speech ---------- */
+function stopSpeech() { if ('speechSynthesis' in window && speechSynthesis.speaking) speechSynthesis.cancel(); $('listen').setAttribute('aria-pressed', false); }
+function listen() {
+  if (!('speechSynthesis' in window) || !flipped) return;
+  if (speechSynthesis.speaking) { stopSpeech(); return; }
+  const u = new SpeechSynthesisUtterance(BYN.get(cur()).y);
+  u.rate = 0.98; u.onend = u.onerror = () => $('listen').setAttribute('aria-pressed', false);
+  speechSynthesis.speak(u); $('listen').setAttribute('aria-pressed', true);
+}
+
+/* ---------- toast ---------- */
+let toastT = 0;
+function toast(text, act, fn) {
+  $('toastText').textContent = text;
+  const b = $('toastAct'); b.hidden = !act; if (act) { b.textContent = act; b.onclick = () => { fn(); hideToast(); }; }
+  $('toast').hidden = false; clearTimeout(toastT);
+  if (!act) toastT = setTimeout(hideToast, 7000);
+}
+function hideToast() { $('toast').hidden = true; }
+$('toastX').onclick = hideToast;
+
+/* ---------- progress panel ---------- */
+function segs(list) {
+  let c = 0, l = 0, w = 0; list.forEach(x => { const s = status(x.n); s === 'conf' ? c++ : s === 'learn' ? l++ : w++; });
+  return { c, l, w, t: list.length };
+}
+const barHTML = s => `<i style="width:${100 * s.c / s.t}%;background:var(--conf)"></i><i style="width:${100 * s.l / s.t}%;background:var(--learn)"></i>`;
+function renderProgress() {
+  const all = segs(CARDS);
+  $('ovBar').innerHTML = barHTML(all);
+  $('ovLeg').innerHTML = `<span style="--c:var(--conf)"><b>${all.c}</b> confident</span><span style="--c:var(--learn)"><b>${all.l}</b> learning</span><span style="--c:var(--new)"><b>${all.w}</b> new</span>`;
+  const f = S.set.filter;
+  let h = `<button class="crow" data-k="all" aria-current="${f === 'all'}"><span class="ck">All</span><span class="cn">All 21 codes</span><span class="cb">${barHTML(all)}</span><span class="cc">${all.c}/${all.t}</span></button>`;
+  D.areas.forEach(a => {
+    const as = segs(CARDS.filter(c => c.a === a.id));
+    h += `<div class="arh"><b>${a.id}</b><span>${esc(a.name)}</span></div>`;
+    D.codes.filter(k => k.a === a.id).forEach(k => {
+      const s = segs(CARDS.filter(c => c.k === k.k));
+      h += `<button class="crow" data-k="${k.k}" aria-current="${f === k.k}" title="AM.III.${k.k} ${esc(k.name)}"><span class="ck">${k.k}</span><span class="cn">${esc(k.name)}</span><span class="cb" aria-hidden="true">${barHTML(s)}</span><span class="cc">${s.c}/${s.t}</span></button>`;
+    });
+  });
+  $('codes').innerHTML = h;
+}
+function fillFilter() {
+  let h = `<option value="all">All 187 cards</option>`;
+  D.areas.forEach(a => {
+    const n = CARDS.filter(c => c.a === a.id).length;
+    h += `<optgroup label="${a.id}. ${esc(a.name)}"><option value="${a.id}">All of ${a.id}: ${esc(a.name)} (${n})</option>`;
+    D.codes.filter(k => k.a === a.id).forEach(k => { h += `<option value="${k.k}">${k.k} ${esc(k.name)} (${CARDS.filter(c => c.k === k.k).length})</option>`; });
+    h += `</optgroup>`;
+  });
+  $('filter').innerHTML = h; $('filter').value = S.set.filter;
+}
+function renderFind() {
+  if (!$('findBox').open) return;
+  const q = $('find').value.trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const hits = CARDS.filter(c => { if (!words.length) return true; const hay = ('q' + c.n + ' ' + c.k + ' ' + c.q + ' ' + (c.je || '') + ' ' + c.y + ' ' + c.h).toLowerCase(); return words.every(w => hay.includes(w)); });
+  $('flist').innerHTML = hits.map(c => `<li><button data-n="${c.n}"><span class="fn">Q${c.n}</span><span>${esc(c.q)}${stars.has(c.n) ? ' <span aria-label="starred">★</span>' : ''}</span><span class="fd ${status(c.n)}" title="${STLAB[status(c.n)]}"></span></button></li>`).join('');
+  $('fcount').textContent = words.length ? `${hits.length} match${hits.length === 1 ? '' : 'es'}` : 'All 187 cards. Pick one to open it.';
+}
+
+/* ---------- pomodoro ---------- */
+const PRE = { '25': { focus: 25, short: 5, long: 15 }, '50': { focus: 50, short: 10, long: 20 } };
+const PLAB = { focus: 'Focus', short: 'Short break', long: 'Long break' };
+const dur = ph => (PRE[S.set.pomo] || PRE['25'])[ph] * 6e4;
+let P = load(PKEY) || {};
+P = Object.assign({ ph: 'focus', run: 0, end: 0, left: null, done: 0, cards: 0 }, P);
+if (P.left == null || P.left > dur(P.ph)) P.left = dur(P.ph);
+let pTimer = 0, AC = null;
+const savePomo = () => store(PKEY, P);
+const remain = () => P.run ? Math.max(0, P.end - Date.now()) : P.left;
+const mmss = ms => { const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const baseTitle = document.title;
+function drawPomo() {
+  const r = remain(), total = dur(P.ph);
+  $('pTime').textContent = mmss(r);
+  $('pLab').textContent = PLAB[P.ph];
+  $('pArc').style.strokeDashoffset = 100 * (1 - r / total);
+  $('pomo').dataset.ph = P.ph;
+  $('pIco').setAttribute('href', P.run ? '#i-pause' : '#i-play');
+  $('pPlay').setAttribute('aria-label', (P.run ? 'Pause ' : 'Start ') + (P.ph === 'focus' ? 'focus timer' : 'break timer'));
+  $('pSkip').setAttribute('aria-label', P.ph === 'focus' ? 'Skip to break' : 'Skip to focus');
+  const filled = P.done % 4 === 0 && P.ph === 'long' ? 4 : P.done % 4;
+  [...$('pDots').children].forEach((d, i) => d.classList.toggle('on', i < filled));
+  document.title = P.run ? `${mmss(r)} ${PLAB[P.ph].toLowerCase()} – ${baseTitle}` : baseTitle;
+}
+function loop() { clearInterval(pTimer); if (P.run) pTimer = setInterval(tick, 500); }
+function tick() { if (P.run && remain() <= 0) phaseEnd(false); else drawPomo(); }
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }
+function chime() {
+  if (!S.set.sound || !AC) return;
+  try {
+    const t = AC.currentTime;
+    [[784, 0], [1046.5, .16], [1318.5, .32]].forEach(([f, dt]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.07, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 1.4);
+      o.connect(g); g.connect(AC.destination); o.start(t + dt); o.stop(t + dt + 1.5);
+    });
+  } catch (e) {}
+}
+function pomoStart() { audio(); P.end = Date.now() + P.left; P.run = 1; savePomo(); loop(); drawPomo(); }
+function pomoPause() { P.left = remain(); P.run = 0; savePomo(); loop(); drawPomo(); }
+function pomoToggle() { P.run ? pomoPause() : pomoStart(); }
+function pomoReset() { P.run = 0; P.left = dur(P.ph); if (P.ph === 'focus') P.cards = 0; savePomo(); loop(); drawPomo(); }
+function pomoCount() { if (P.run && P.ph === 'focus') { P.cards++; savePomo(); } }
+function phaseEnd(skipped, quiet) {
+  if (P.ph === 'focus') {
+    const cards = P.cards;
+    if (!skipped) P.done++;
+    const ph = !skipped && P.done % 4 === 0 ? 'long' : 'short';
+    P.ph = ph; P.cards = 0; P.left = dur(ph);
+    if (quiet) { P.run = 0; }
+    else { P.end = Date.now() + P.left; P.run = 1; }
+    if (!skipped && !quiet) { chime(); toast(`Focus block done${cards ? `: ${cards} card${cards > 1 ? 's' : ''}` : ''}. ${ph === 'long' ? 'Take a long break' : 'Take a short break'}, back at ${new Date(P.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`); }
+  } else {
+    P.ph = 'focus'; P.left = dur('focus'); P.run = 0;
+    if (!skipped && !quiet) { chime(); toast('Break over. Start the next focus block when you are ready.', 'Start focus', pomoStart); }
+  }
+  savePomo(); loop(); drawPomo();
+}
+if (P.run && remain() <= 0) phaseEnd(false, true);
+$('pPlay').onclick = pomoToggle;
+$('pReset').onclick = pomoReset;
+$('pSkip').onclick = () => phaseEnd(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+/* ---------- swipe (touch) ---------- */
+let drag = null, suppressClick = false;
+function flyOut(dir, cb) {
+  if (RM.matches) { cb(); return; }
+  stage.style.transition = 'transform .2s ease-in, opacity .2s ease-in';
+  stage.style.transform = `translateX(${dir * 115}%) rotate(${dir * 7}deg)`; stage.style.opacity = '0';
+  setTimeout(() => { stage.style.transition = 'none'; stage.style.transform = ''; stage.style.opacity = ''; stage.dataset.sw = ''; void stage.offsetWidth; stage.style.transition = ''; cb(); }, 200);
+}
+function springBack() { stage.style.transition = 'transform .2s ease'; stage.style.transform = ''; stage.dataset.sw = ''; setTimeout(() => stage.style.transition = '', 220); }
+stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.target.closest('.star')) return; drag = { x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId }; });
+stage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) { drag.on = true; try { stage.setPointerCapture(drag.id); } catch (err) {} }
+    else if (Math.abs(dy) > 12) { drag = null; return; }
+  }
+  if (drag.on) {
+    drag.dx = dx;
+    stage.style.transform = `translateX(${dx}px) rotate(${dx / 45}deg)`;
+    stage.dataset.sw = flipped && Math.abs(dx) > 50 ? (dx > 0 ? 'r' : 'l') : '';
+  }
+});
+function endDrag() {
+  if (!drag) return;
+  const { on, dx } = drag; drag = null;
+  if (!on) return;
+  suppressClick = true; setTimeout(() => suppressClick = false, 80);
+  if (Math.abs(dx) > 90 && flipped) flyOut(dx > 0 ? 1 : -1, () => rate(dx > 0 ? 3 : 1));
+  else if (Math.abs(dx) > 90 && mode === 'flip') flyOut(dx > 0 ? 1 : -1, () => step(dx > 0 ? -1 : 1));
+  else springBack();
+}
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', () => { drag = null; springBack(); });
+
+/* ---------- events ---------- */
+card.addEventListener('click', () => { if (!suppressClick) flip(); });
+$('star').onclick = toggleStar;
+$('listen').onclick = listen;
+$('rate').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.r) rate(+b.dataset.r);
+  else if (b.dataset.act === 'flip') flip();
+  else if (b.dataset.act === 'prev') step(-1);
+  else if (b.dataset.act === 'next') step(1);
+});
+$('done').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'next-round') buildRound();
+  else if (a === 'retry') buildRound({ only: [...round.missed] });
+  else if (a === 'cram') buildRound({ cram: true });
+  else if (a === 'to-flip') { setMode('flip'); return; }
+  else if (a === 'unstar') { S.set.starOnly = 0; $('starOnly').setAttribute('aria-pressed', false); persist(); if (mode === 'smart') buildRound(); else buildFlip(); }
+  render(true);
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (b.dataset.mode !== mode) setMode(b.dataset.mode, cur()); });
+$('filter').onchange = e => setFilter(e.target.value);
+$('starOnly').onclick = () => { S.set.starOnly = S.set.starOnly ? 0 : 1; $('starOnly').setAttribute('aria-pressed', !!S.set.starOnly); setFilter(S.set.filter); };
+$('shuffle').onclick = () => { S.set.shuffle = S.set.shuffle ? 0 : 1; $('shuffle').setAttribute('aria-pressed', !!S.set.shuffle); persist(); if (mode === 'flip') { idx = 0; buildFlip(); render(true); } else toast(S.set.shuffle ? 'New cards will come in random order from the next round.' : 'New cards will come in question order from the next round.'); };
+$('codes').addEventListener('click', e => { const b = e.target.closest('.crow'); if (b) setFilter(b.dataset.k); });
+$('findBox').addEventListener('toggle', renderFind);
+$('find').addEventListener('input', renderFind);
+$('flist').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) openCard(+b.dataset.n); });
+
+const segSet = (id, val, fn) => { const g = $(id); const paint = v => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v))); paint(val); g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; paint(b.dataset.v); fn(b.dataset.v); }); };
+segSet('setRound', S.set.round, v => { S.set.round = +v; persist(); $('setMsg').textContent = `Rounds now hold ${v} cards, starting with the next round.`; });
+segSet('setPomo', S.set.pomo, v => { S.set.pomo = v; persist(); if (!P.run) { P.left = dur(P.ph); savePomo(); } drawPomo(); });
+const paintSound = () => { $('setSound').setAttribute('aria-pressed', !!S.set.sound); $('setSound').textContent = S.set.sound ? 'Chime on' : 'Chime off'; };
+$('setSound').onclick = () => { S.set.sound = S.set.sound ? 0 : 1; persist(); paintSound(); if (S.set.sound) { audio(); chime(); } };
+paintSound();
+$('copyCode').onclick = async () => {
+  const code = 'PPC1.' + btoa(unescape(encodeURIComponent(JSON.stringify({ c: S.c, star: [...stars] }))));
+  try { await navigator.clipboard.writeText(code); $('setMsg').textContent = 'Code copied. On the other device, open Settings, choose Paste a code, and load it.'; }
+  catch (e) { $('loadBox').hidden = false; $('loadText').value = code; $('loadText').select(); $('setMsg').textContent = 'Copy the code in the box, then paste it on the other device.'; }
+};
+$('showLoad').onclick = () => { $('loadBox').hidden = !$('loadBox').hidden; if (!$('loadBox').hidden) $('loadText').focus(); };
+$('loadGo').onclick = () => {
+  const raw = $('loadText').value.trim();
+  try {
+    if (!raw.startsWith('PPC1.')) throw 0;
+    const d = JSON.parse(decodeURIComponent(escape(atob(raw.slice(5)))));
+    if (!d || typeof d.c !== 'object') throw 0;
+    const c = {}; Object.keys(d.c).forEach(k => { const n = +k, r = d.c[k]; if (BYN.has(n) && r && Number.isFinite(r.b) && Number.isFinite(r.d)) c[n] = { b: Math.max(0, Math.min(5, r.b | 0)), d: r.d | 0, r: r.r | 0, l: r.l | 0, t: r.t | 0 }; });
+    S.c = c; stars = new Set((d.star || []).map(Number).filter(n => BYN.has(n))); persist();
+    $('setMsg').textContent = `Loaded progress for ${Object.keys(c).length} cards and ${stars.size} stars.`;
+    $('loadBox').hidden = true; $('loadText').value = '';
+    if (mode === 'smart') buildRound(); else buildFlip(cur());
+    render(true); renderProgress(); renderFind();
+  } catch (e) { $('setMsg').textContent = 'That code did not load. Copy the whole code, starting with PPC1., and try again.'; }
+};
+let armT = 0;
+$('resetAll').onclick = () => {
+  const b = $('resetAll');
+  if (!b.classList.contains('arm')) { b.classList.add('arm'); b.textContent = 'Tap again to erase all progress'; clearTimeout(armT); armT = setTimeout(() => { b.classList.remove('arm'); b.textContent = 'Reset all progress'; }, 4000); return; }
+  clearTimeout(armT); b.classList.remove('arm'); b.textContent = 'Reset all progress';
+  S.c = {}; stars = new Set(); persist();
+  $('setMsg').textContent = 'Progress erased. Every card is new again.';
+  if (mode === 'smart') buildRound(); else buildFlip();
+  render(true); renderProgress(); renderFind();
+};
+
+// after a mouse or touch click, hand focus back to the page so Space flips the card instead of pressing the button again
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail > 0 && !b.closest('.flist')) b.blur(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target, tag = t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const k = e.key;
+  if (k === ' ' || k === 'Enter') {
+    if (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY') return;
+    if ($('done').hidden) { e.preventDefault(); flip(); }
+    return;
+  }
+  if (k === '1' || k === '2' || k === '3') { if (flipped) { e.preventDefault(); rate(+k); } return; }
+  if (k === 'ArrowLeft') { step(-1); return; }
+  if (k === 'ArrowRight') { step(1); return; }
+  const lk = k.toLowerCase();
+  if (lk === 's') toggleStar();
+  else if (lk === 'l') listen();
+  else if (lk === 'p') pomoToggle();
+});
+
+/* ---------- links like powerplant-codes.html#M, #H.K8 or #q108 ---------- */
+function fromHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return false;
+  const m = /^q(\d+)$/i.exec(h);
+  if (m && BYN.has(+m[1])) { openCard(+m[1]); return true; }
+  const up = h.toUpperCase();
+  if (AREA[up] || CODE[up]) { S.set.filter = up; persist(); return false; }
+  return false;
+}
+window.addEventListener('hashchange', () => { if (!fromHash()) setFilter(S.set.filter); });
+
+/* ---------- start ---------- */
+if (S.set.filter !== 'all' && !AREA[S.set.filter] && !CODE[S.set.filter]) S.set.filter = 'all';
+const opened = fromHash();
+fillFilter();
+$('starOnly').setAttribute('aria-pressed', !!S.set.starOnly);
+$('shuffle').setAttribute('aria-pressed', !!S.set.shuffle);
+renderProgress(); drawPomo(); loop();
+if (!opened) setMode(mode);
+})();
+</script>
+</body>
+</html>
